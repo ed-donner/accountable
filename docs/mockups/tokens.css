@@ -1,0 +1,89 @@
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+:root {
+  --bg: #F0F4F5;
+  --panel: #FFFFFF;
+  --ink: #073B4C;
+  --ink-muted: rgba(7, 59, 76, 0.62);
+  --ink-faint: rgba(7, 59, 76, 0.38);
+  --grid: rgba(7, 59, 76, 0.08);
+  --hover: rgba(7, 59, 76, 0.04);
+  --sea-mist: #CDD8DB;
+
+  --sea-green: #06D6A0;
+  --sea-green-text: #037A5B;
+  --marigold: #FFC145;
+  --marigold-text: #8A5A00;
+  --coral: #F78C6B;
+  --coral-text: #A8442A;
+  --cerulean: #118AB2;
+  --raspberry: #EF476F;
+  --raspberry-text: #C42350;
+  --neutral-stage: rgba(7, 59, 76, 0.22);
+
+  --tint-new: rgba(7, 59, 76, 0.07);
+  --tint-qualified: rgba(17, 138, 178, 0.12);
+  --tint-proposal: rgba(255, 193, 69, 0.20);
+  --tint-negotiation: rgba(247, 140, 107, 0.18);
+  --tint-won: rgba(6, 214, 160, 0.16);
+  --tint-lost: rgba(239, 71, 111, 0.12);
+
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.06), 0 2px 8px rgba(7, 59, 76, 0.04);
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.serif { font-family: "Instrument Serif", Georgia, serif; }
+.muted { color: var(--ink-muted); }
+.faint { color: var(--ink-faint); }
+
+.panel { background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.c-new { background: var(--neutral-stage); }
+.c-qualified { background: var(--cerulean); }
+.c-proposal { background: var(--marigold); }
+.c-negotiation { background: var(--coral); }
+.c-won { background: var(--sea-green); }
+.c-lost { background: var(--raspberry); }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.badge-late { background: var(--raspberry); color: #fff; }
+.badge-new { background: var(--tint-new); color: var(--ink); }
+.badge-qualified { background: var(--tint-qualified); color: #0B6585; }
+.badge-proposal { background: var(--tint-proposal); color: var(--marigold-text); }
+.badge-negotiation { background: var(--tint-negotiation); color: var(--coral-text); }
+.badge-won { background: var(--tint-won); color: var(--sea-green-text); }
+.badge-lost { background: var(--tint-lost); color: var(--raspberry-text); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 14px; border-radius: 10px; border: 0;
+  font: 600 14px "Instrument Sans", sans-serif; cursor: pointer;
+}
+.btn-primary { background: var(--sea-green); color: var(--ink); }
+.btn-secondary { background: rgba(7, 59, 76, 0.06); color: var(--ink); }
+
+.avatar {
+  display: inline-grid; place-items: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: rgba(7, 59, 76, 0.08); color: var(--ink);
+  font-size: 10px; font-weight: 700; flex: none;
+}
+
+.icon { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup A: Pipeline</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+  .side { padding: 24px 16px; display: flex; flex-direction: column; gap: 28px; position: sticky; top: 0; height: 100vh; }
+  .brand { font-weight: 700; font-size: 20px; letter-spacing: -0.02em; padding: 0 10px; display: flex; align-items: center; gap: 8px; }
+  .brand-mark { width: 22px; height: 22px; border-radius: 7px; background: var(--sea-green); display: grid; place-items: center; }
+  .brand-mark span { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+  nav { display: flex; flex-direction: column; gap: 2px; }
+  nav a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; color: var(--ink-muted); text-decoration: none; font-weight: 500; }
+  nav a.on { background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
+  nav a.on::after { content: ""; margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--sea-green); }
+  .side-foot { margin-top: auto; font-size: 12px; color: var(--ink-faint); padding: 0 12px; }
+
+  main { padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .head h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+  .head .sub { color: var(--ink-muted); margin-top: 2px; }
+  .totals { display: flex; gap: 12px; align-items: center; }
+  .total { padding: 10px 16px; }
+  .total .l { font-size: 11px; font-weight: 600; color: var(--ink-muted); }
+  .total .v { font-size: 18px; font-weight: 600; }
+
+  .board { display: grid; grid-template-columns: repeat(6, minmax(200px, 1fr)); gap: 16px; align-items: start; }
+  .col { border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 640px; }
+  .col.new { background: var(--tint-new); }
+  .col.qualified { background: rgba(17,138,178,0.07); }
+  .col.proposal { background: rgba(255,193,69,0.12); }
+  .col.negotiation { background: rgba(247,140,107,0.10); }
+  .col.won { background: rgba(6,214,160,0.09); }
+  .col.lost { background: rgba(239,71,111,0.06); }
+  .ch { padding: 4px 4px 6px; }
+  .ch .top { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .ch .count { margin-left: auto; font-size: 12px; color: var(--ink-muted); background: rgba(255,255,255,0.7); border-radius: 999px; padding: 1px 8px; }
+  .ch .sum { font-size: 12px; margin-top: 6px; }
+  .ch .sum b { font-weight: 600; }
+  .closed .ch .sum { color: var(--ink-muted); }
+
+  .card { background: var(--panel); border-radius: 12px; box-shadow: var(--shadow); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .card .n { font-weight: 600; line-height: 1.3; }
+  .card .o { font-size: 12px; color: var(--ink-muted); margin-top: -4px; }
+  .card .ft { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+  .card .val { font-weight: 600; }
+  .card .date { font-size: 11px; color: var(--ink-muted); margin-left: auto; white-space: nowrap; }
+  .card .date.late { color: var(--raspberry-text); font-weight: 600; }
+  .card.drag { transform: rotate(-2deg); box-shadow: 0 12px 28px rgba(7,59,76,0.18); }
+  .closed .card { opacity: 0.85; }
+  .drop { height: 3px; border-radius: 2px; background: var(--cerulean); margin: -4px 4px; }
+  .add { display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 10px; color: var(--ink-muted); font-weight: 500; font-size: 13px; }
+  .add .icon { width: 14px; height: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="brand-mark"><span></span></div>Accountable</div>
+    <nav>
+      <a href="a-dashboard.html"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</a>
+      <a class="on" href="#"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7v7M12 7v4M16 7v9"/></svg>Pipeline</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2.1 0 2.9 6 1.5 6 4.3 0 1.2-1.3 2.1-3 2.1-1.4 0-2.6-.6-3.1-1.6M12 6.5v11"/></svg>Deals</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.6.8 2.6 2.7 3 5.5"/></svg>Contacts</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4"/></svg>Organizations</a>
+    </nav>
+    <div class="side-foot">All amounts in US dollars</div>
+  </aside>
+
+  <main>
+    <div class="head">
+      <div><h1>Pipeline</h1><div class="sub">Drag a card to change its stage or its place in a column</div></div>
+      <div class="totals">
+        <div class="panel total"><div class="l">Open value</div><div class="v mono">$375,300</div></div>
+        <div class="panel total"><div class="l">Expected revenue</div><div class="v mono">$179,730</div></div>
+        <button class="btn btn-primary"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add deal</button>
+      </div>
+    </div>
+
+    <div class="board">
+      <section class="col new">
+        <div class="ch"><div class="top"><span class="dot c-new"></span>New<span class="count mono">3</span></div><div class="sum mono"><b>$52,300</b> <span class="muted">/ $5,230 exp.</span></div></div>
+        <div class="card"><div class="n">Pinecrest Clinics scheduling</div><div class="o">Pinecrest Health</div><div class="ft"><span class="avatar">JP</span><span class="val mono">$24,500</span><span class="date mono">30 Jan</span></div></div>
+        <div class="card"><div class="n">Harbor Logistics fleet tracking</div><div class="o">Harbor Logistics</div><div class="ft"><span class="avatar">DK</span><span class="val mono">$18,000</span><span class="date mono">12 Feb</span></div></div>
+        <div class="card"><div class="n">Atlas Outdoor POS rollout</div><div class="o">Atlas Outdoor</div><div class="ft"><span class="avatar">SM</span><span class="val mono">$9,800</span><span class="date mono">3 Mar</span></div></div>
+        <div class="add"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add deal</div>
+      </section>
+      <section class="col qualified">
+        <div class="ch"><div class="top"><span class="dot c-qualified"></span>Qualified<span class="count mono">3</span></div><div class="sum mono"><b>$72,500</b> <span class="muted">/ $18,125 exp.</span></div></div>
+        <div class="card"><div class="n">Northwind annual renewal</div><div class="o">Northwind Traders</div><div class="ft"><span class="avatar">TB</span><span class="val mono">$36,000</span><span class="date mono">15 Jan</span></div></div>
+        <div class="card"><div class="n">Brightline onboarding suite</div><div class="o">Brightline Media</div><div class="ft"><span class="avatar">AR</span><span class="val mono">$22,000</span><span class="badge badge-late" style="margin-left:auto">Late, 20 Nov</span></div></div>
+        <div class="drop"></div>
+        <div class="card"><div class="n">Cobalt Labs analytics pilot</div><div class="o">Cobalt Labs</div><div class="ft"><span class="avatar">PS</span><span class="val mono">$14,500</span><span class="date mono">5 Feb</span></div></div>
+        <div class="add"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add deal</div>
+      </section>
+      <section class="col proposal">
+        <div class="ch"><div class="top"><span class="dot c-proposal"></span>Proposal<span class="count mono">3</span></div><div class="sum mono"><b>$126,000</b> <span class="muted">/ $63,000 exp.</span></div></div>
+        <div class="card"><div class="n">Meridian Foods distribution</div><div class="o">Meridian Foods</div><div class="ft"><span class="avatar">EO</span><span class="val mono">$58,000</span><span class="date mono">18 Dec</span></div></div>
+        <div class="card drag"><div class="n">Greenfield Energy field app</div><div class="o">Greenfield Energy</div><div class="ft"><span class="avatar">LH</span><span class="val mono">$41,000</span><span class="date mono">9 Jan</span></div></div>
+        <div class="card"><div class="n">Summit Legal document hub</div><div class="o">Summit Legal</div><div class="ft"><span class="avatar">RW</span><span class="val mono">$27,000</span><span class="badge badge-late" style="margin-left:auto">Late, 14 Nov</span></div></div>
+        <div class="add"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add deal</div>
+      </section>
+      <section class="col negotiation">
+        <div class="ch"><div class="top"><span class="dot c-negotiation"></span>Negotiation<span class="count mono">3</span></div><div class="sum mono"><b>$124,500</b> <span class="muted">/ $93,375 exp.</span></div></div>
+        <div class="card"><div class="n">Vertex Manufacturing ERP link</div><div class="o">Vertex Manufacturing</div><div class="ft"><span class="avatar">NG</span><span class="val mono">$72,000</span><span class="date mono">12 Dec</span></div></div>
+        <div class="card"><div class="n">Bluewater Hotels guest portal</div><div class="o">Bluewater Hotels</div><div class="ft"><span class="avatar">ML</span><span class="val mono">$33,500</span><span class="badge badge-late" style="margin-left:auto">Late, 25 Nov</span></div></div>
+        <div class="card"><div class="n">Oakridge Schools licences</div><div class="o">Oakridge Schools</div><div class="ft"><span class="avatar">CB</span><span class="val mono">$19,000</span><span class="date mono">20 Dec</span></div></div>
+        <div class="add"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add deal</div>
+      </section>
+      <section class="col won closed">
+        <div class="ch"><div class="top"><span class="dot c-won"></span>Won<span class="count mono">15</span></div><div class="sum mono">$450,000 this year</div></div>
+        <div class="card"><div class="n">Kestrel Aviation support plan</div><div class="o">Kestrel Aviation</div><div class="ft"><span class="avatar">HV</span><span class="val mono">$52,000</span><span class="date mono">6 Nov</span></div></div>
+        <div class="card"><div class="n">Lumen Retail loyalty program</div><div class="o">Lumen Retail</div><div class="ft"><span class="avatar">GA</span><span class="val mono">$29,000</span><span class="date mono">22 Sep</span></div></div>
+        <div class="card"><div class="n">Fairway Insurance claims portal</div><div class="o">Fairway Insurance</div><div class="ft"><span class="avatar">OS</span><span class="val mono">$46,000</span><span class="date mono">3 Sep</span></div></div>
+        <div class="add">Show 12 more</div>
+      </section>
+      <section class="col lost closed">
+        <div class="ch"><div class="top"><span class="dot c-lost"></span>Lost<span class="count mono">6</span></div><div class="sum mono">$98,500 this year</div></div>
+        <div class="card"><div class="n">Redwood Partners CRM migration</div><div class="o">Redwood Partners</div><div class="ft"><span class="avatar">FN</span><span class="val mono">$21,000</span><span class="date mono">14 Oct</span></div></div>
+        <div class="card"><div class="n">Halcyon Spa booking system</div><div class="o">Halcyon Spa</div><div class="ft"><span class="avatar">IT</span><span class="val mono">$8,500</span><span class="date mono">19 Aug</span></div></div>
+        <div class="add">Show 4 more</div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

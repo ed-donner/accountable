@@ -53,7 +53,7 @@ Mature libraries over custom code:
 | Toast messages | Sonner |
 | Icons | Lucide React |
 | Dates | date-fns |
-| Fonts, offline | Fontsource packages for Instrument Sans, Instrument Serif and JetBrains Mono |
+| Fonts, offline | Fontsource packages for Instrument Sans and JetBrains Mono |
 | Backend | FastAPI, Pydantic, SQLAlchemy Core, Uvicorn |
 | Sample data | Faker, with a fixed seed |
 | Running both servers | concurrently |
@@ -268,11 +268,13 @@ The frontend uses TanStack Query. After any change it invalidates the affected q
 
 ### 5.1 Brand foundations
 
+The approved look is the clickable mockup "Accountable mockup B" (https://claude.ai/artifact/DqsBytuUjo1Pk13VYdQjDy, visible to its owner). Where this section and the mockup differ, this section wins.
+
 From the brand skill, which takes priority over general design guidance.
 
 **Fonts** (bundled through Fontsource)
 - Instrument Sans for headings, body and UI.
-- Instrument Serif only as an accent: the dashboard's greeting line and empty-state messages.
+- No Instrument Serif and no italics in the app: headings and empty states stay in plain Instrument Sans, so the interface reads strict and businesslike. The serif is kept for marketing material.
 - JetBrains Mono for numbers that are read as figures: money, percentages, counts in KPI tiles, dates in tables and timelines, record ids. Use tabular figures so columns line up.
 
 **Type scale**: page title 28/600, section title 18/600, body 14/400, small and labels 12/500, KPI figure 32/500 in JetBrains Mono.
@@ -282,7 +284,8 @@ From the brand skill, which takes priority over general design guidance.
 | Token | Value | Use |
 |---|---|---|
 | `--bg` | `#F0F4F5` | page background |
-| `--panel` | `#FFFFFF` | panels, cards, dialogs, sidebar |
+| `--panel` | `#FFFFFF` | panels, cards, dialogs |
+| `--rail` | `#073B4C` Midnight | the navigation rail; its text and icons are Sea Mist `#CDD8DB` |
 | `--ink` | `#073B4C` Midnight | text, icons |
 | `--ink-muted` | Midnight at 65% | secondary text |
 | `--ink-faint` | Midnight at 10% | table row dividers, input outlines, hover fills |
@@ -311,9 +314,9 @@ Raspberry is kept for what needs attention (late, overdue, delete), so it isn't 
 
 **Contact status colors**: Lead = Cerulean, Qualified = Marigold, Customer = Sea Green.
 
-**Surfaces**: panels are white, rounded (12 px radius; 8 px for cards on the board and for inputs), with no outline and a very soft shadow (`0 1px 2px` Midnight at 6%) to lift them off the page. No borders on one edge of a panel, no single-line rule across the top of the page, and no gradient fills except, if at all, a subtle one on the funnel bands.
+**Surfaces**: panels are white, rounded (16 px radius for page panels and pipeline-strip cards; 8 px for cards on the board and for inputs), with no outline and a very soft shadow (`0 1px 2px` Midnight at 6%) to lift them off the page. No borders on one edge of a panel, no single-line rule across the top of the page, and no gradient fills except, if at all, a subtle one on the funnel bands.
 
-**Spacing**: 4 px base. Page padding 32 px; gaps between panels 24 px; panel padding 24 px.
+**Spacing**: 4 px base. Page padding 32 px top and 40 px sides; gaps between panels 24 px; panel padding 24–32 px.
 
 ### 5.2 Tone and formatting
 
@@ -325,8 +328,8 @@ Raspberry is kept for what needs attention (late, overdue, delete), so it isn't 
 
 ### 5.3 Layout and navigation
 
-- Fixed left sidebar, 232 px, white panel: the Accountable wordmark at the top, then Dashboard, Pipeline, Deals, Contacts, Organizations, each with a Lucide icon. The current section has a soft Sea Green tint fill and darkened Sea Green text.
-- Main area on the `#F0F4F5` background. Each page starts with a header row: page title on the left; search and the primary action ("Add contact") on the right.
+- Navigation rail: a full-height Midnight column, 88 px wide, fixed to the left edge and staying in place as the page scrolls. At the top, the Accountable mark (a Sea Green rounded square with "A"). Below it, one item each for Dashboard, Pipeline, Deals, Contacts and Organizations: a 22 px Lucide icon over a 10 px label ("Home", "Pipeline", "Deals", "Contacts", "Orgs"), in Sea Mist. The current section has a Sea Green tint fill and Sea Green icon and label. Below 860 px wide the rail becomes a row across the top.
+- Main area on the `#F0F4F5` background, up to 1360 px wide. Each page starts with a header row: page title on the left; search and the primary action ("Add contact") on the right. Page titles are plain: no serif, no italic.
 - Detail pages have a breadcrumb back to their list ("Contacts / Priya Shah").
 - Routes: `/` Dashboard, `/pipeline`, `/deals`, `/deals/:id`, `/contacts`, `/contacts/:id`, `/organizations`, `/organizations/:id`. Table search, sort, filter and page live in the URL query string, so a refresh keeps them.
 
@@ -343,14 +346,14 @@ Raspberry is kept for what needs attention (late, overdue, delete), so it isn't 
 
 ### 5.5 Screens
 
-**Dashboard**
-- Greeting line in Instrument Serif ("Good morning. Here's how sales are going.") with today's date.
-- Row of four KPI tiles: Open pipeline, Expected revenue, Won this month (with change against last month, up in darkened Sea Green, down in Raspberry), Win rate. Each tile: label, big JetBrains Mono figure, a small supporting line.
-- Main grid (two columns, 2:1):
-  - Left: **Revenue won** line chart (Recharts, 12 months, Sea Green line with a soft area beneath, dots on hover, tooltip with month and amount). Below it, **Deals won and lost** bar chart (grouped bars, Sea Green and Midnight 35%).
-  - Right: **Pipeline funnel** (R63): horizontal bands narrowing from New to Won, in stage colors, each labelled with stage, value and count. Below it the **stage breakdown** (R64) as a compact table.
-- Bottom row: **Follow-ups** (Overdue first with a Raspberry count badge, then Coming up) and **Recent activity**, side by side.
-- Every element links through: a funnel band goes to the board, a follow-up to its contact or deal.
+**Dashboard** (approved mockup: "Accountable mockup B", the Midnight rail with the pipeline strip first)
+- Header: "Dashboard · Dec 2026" (the month and year in regular weight, muted), with "Find a contact" (Midnight button) and "Add deal" (Sea Green button) on the right.
+- **Pipeline strip** first, under a "Pipeline" heading with a Raspberry "6 late" badge when deals are late and an "Open the board →" link. Six cards in a row, one per stage, in stage order: the stage badge and deal count; the total value in JetBrains Mono; expected revenue for open stages, "Last 12 months" for Won and Lost; then the first three deals as chips (name and value, or "Late" in Raspberry). Won and Lost cards are slightly translucent so the open stages lead. A card opens the board. This also covers the stage breakdown (R64).
+- **Figures and revenue** in one wide panel: four KPI figures across the top (Open pipeline, Expected revenue, Won this month with its change on last month, Win rate), each with an uppercase 12 px label, a 36 px JetBrains Mono figure and a supporting line. Below them, the **Revenue won** line chart for 12 months (Cerulean line with a soft area beneath, dots with a tooltip, the 12-month total at the top right).
+- Two columns below, 3:2:
+  - Left: **Follow-ups** with a Raspberry "N overdue" badge and an "N this week" badge, as cards in two columns (overdue on a light Raspberry tint, due today on a light Marigold tint, the rest on the page grey), each with a done checkbox, the description, its linked deal and contact, and "3d late", "Today" or a date. Under it, **Recent activity**: the latest entries with a small dot in the type's color, the time and links.
+  - Right: **Pipeline funnel** (R63): bands narrowing from New to Won in stage colors, each labelled with stage and value, with a line saying it counts open deals plus deals won in the last 12 months. Under it, **Deals won and lost**: one column per month, won as Sea Green bars above a baseline and lost as Midnight-35% bars below it.
+- Every element links through: a strip card or funnel band goes to the board, a follow-up to its contact or deal.
 
 **Pipeline**
 - Header: title, the board totals (open value and expected revenue), and "Add deal".
@@ -426,7 +429,7 @@ Tests are necessary but not enough: before the MVP is called done, someone uses 
 
 ## 8. Build order
 
-1. Project skeleton: root `package.json` with workspace and scripts, `pyproject.toml`, FastAPI app with `/api/meta`, Vite app with the brand theme, fonts and sidebar layout. `npm run dev` and `npm test` work.
+1. Project skeleton: root `package.json` with workspace and scripts, `pyproject.toml`, FastAPI app with `/api/meta`, Vite app with the brand theme, fonts and the navigation rail. `npm run dev` and `npm test` work.
 2. Database tables, seed and `npm run seed`.
 3. Organizations, Contacts and Deals: API, tables, forms, deletes, detail pages.
 4. Activities and timelines, including the stage and status rules.

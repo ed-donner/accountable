@@ -12,7 +12,7 @@
     "seed": "uv run python -m accountable.seed",
     "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
     "test:backend": "uv run pytest",
-    "test:frontend": "npm run test -w frontend",
+    "test:frontend": "npm run typecheck -w frontend && npm run test -w frontend",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

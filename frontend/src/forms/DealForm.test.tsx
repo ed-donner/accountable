@@ -11,7 +11,7 @@ const contacts = [contact(10, 'Ann North', 1, 'Northwind'), contact(11, 'Bob Nor
 afterEach(() => vi.unstubAllGlobals())
 
 function setup(props: Partial<Parameters<typeof DealFormDialog>[0]> = {}) {
-  const fetch = mockApi({ 'GET /organizations': orgs, 'GET /contacts': contacts, 'GET /meta': meta, 'POST /deals': (init) => ({ id: 1, ...JSON.parse(String(init?.body)) }) })
+  const fetch = mockApi({ 'GET /organizations': orgs, 'GET /contacts': contacts, 'GET /meta': meta, 'POST /deals': (init: RequestInit | undefined) => ({ id: 1, ...JSON.parse(String(init?.body)) }) })
   renderWithApp(<DealFormDialog open onOpenChange={() => {}} {...props} />)
   return fetch
 }

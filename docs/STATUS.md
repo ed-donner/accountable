@@ -16,6 +16,8 @@ The MVP is being built in phases, following `docs/plan.md`.
 
 - Phase 4, activities and timelines: log, edit and delete notes, calls and emails with follow-ups; a deal's activities also go to its main contact; contact, deal and merged organization timelines; stage and status entries are fixed; a stage selector on the deal page.
 
+- Phase 5, pipeline board: six columns with dnd-kit, drag between and within columns by mouse or keyboard (Left/Right between columns), order kept after a reload, optimistic totals with rollback, "Add deal" per column.
+
 ## Next
 
-Phase 5 of `docs/plan.md`: the pipeline board.
+Phase 6 of `docs/plan.md`: the dashboard.

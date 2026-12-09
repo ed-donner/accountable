@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from . import config, db
-from .routers import meta
+from .routers import contacts, deals, meta, organizations
 
 
 def create_app() -> FastAPI:
@@ -27,7 +27,8 @@ def create_app() -> FastAPI:
         engine.dispose()
 
     app = FastAPI(title="Accountable", lifespan=lifespan)
-    app.include_router(meta.router, prefix="/api")
+    for module in (meta, organizations, contacts, deals):
+        app.include_router(module.router, prefix="/api")
     return app
 
 

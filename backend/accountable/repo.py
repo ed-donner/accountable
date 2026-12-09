@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from fastapi import HTTPException
-from sqlalchemy import Connection, Row, case, func, select
+from sqlalchemy import Connection, Row, case, func, or_, select
 
 from . import config
-from .constants import OPEN_STAGES, STAGE_IDS
-from .db import contacts, deals, organizations
+from .constants import OPEN_STAGES, STAGE_IDS, SYSTEM_TYPE_IDS
+from .db import activities, contacts, deals, organizations
 from .money import to_dollars
 
 org_name = organizations.c.name.label("organization_name")
@@ -156,3 +156,54 @@ def status_counts(conn: Connection) -> dict[str, int]:
 def field_error(field: str, message: str) -> HTTPException:
     """A 422 in FastAPI's validation shape, for checks that need the database."""
     return HTTPException(status_code=422, detail=[{"loc": ["body", field], "msg": message, "type": "value_error"}])
+
+
+# Activities and timelines (R52)
+
+def _activity_select():
+    deal_alias = deals.alias("d")
+    return (
+        select(activities, contacts.c.name.label("contact_name"), deal_alias.c.name.label("deal_name"))
+        .select_from(activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id)
+                     .outerjoin(deal_alias, activities.c.deal_id == deal_alias.c.id))
+    )
+
+
+def activity_out(r: Row) -> dict:
+    m = r._mapping
+    keys = ("id", "type", "description", "occurred_at", "contact_id", "contact_name", "deal_id", "deal_name",
+            "follow_up_date", "done")
+    out = {k: m[k] for k in keys}
+    out["done"] = bool(out["done"])
+    out["system"] = m["type"] in SYSTEM_TYPE_IDS
+    return out
+
+
+def get_activity(conn: Connection, activity_id: int) -> dict:
+    r = conn.execute(_activity_select().where(activities.c.id == activity_id)).first()
+    if r is None:
+        raise not_found("Activity")
+    return activity_out(r)
+
+
+def timeline(conn: Connection, condition, limit: int | None = None) -> list[dict]:
+    """Entries matching `condition`, newest first; entries at the same moment by newest id."""
+    q = _activity_select().where(condition).order_by(activities.c.occurred_at.desc(), activities.c.id.desc())
+    if limit:
+        q = q.limit(limit)
+    return [activity_out(r) for r in conn.execute(q)]
+
+
+def contact_timeline(conn: Connection, contact_id: int) -> list[dict]:
+    return timeline(conn, activities.c.contact_id == contact_id)
+
+
+def deal_timeline(conn: Connection, deal_id: int) -> list[dict]:
+    return timeline(conn, activities.c.deal_id == deal_id)
+
+
+def organization_timeline(conn: Connection, org_id: int) -> list[dict]:
+    """Everything from the organization's contacts' and deals' timelines, each entry once."""
+    org_contacts = select(contacts.c.id).where(contacts.c.organization_id == org_id)
+    org_deals = select(deals.c.id).where(deals.c.organization_id == org_id)
+    return timeline(conn, or_(activities.c.contact_id.in_(org_contacts), activities.c.deal_id.in_(org_deals)))

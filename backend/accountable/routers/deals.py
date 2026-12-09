@@ -85,3 +85,9 @@ def deal_delete_impact(deal_id: int, conn: Connection = Depends(get_conn)) -> di
 @router.delete("/{deal_id}", status_code=204)
 def delete_deal(deal_id: int, conn: Connection = Depends(get_conn)) -> None:
     rules.delete_deal(conn, repo.deal_row(conn, deal_id))
+
+
+@router.get("/{deal_id}/timeline")
+def timeline(deal_id: int, conn: Connection = Depends(get_conn)) -> list[dict]:
+    repo.deal_row(conn, deal_id)
+    return repo.deal_timeline(conn, deal_id)

@@ -186,7 +186,16 @@ def seed(conn: Connection, today: dt.date | None = None) -> dict[str, int]:
 
     activities: list[dict] = []
 
+    deal_start = {d["id"]: d["created_at"] for d in deals}
+
     def add(type_: str, text: str, when: dt.datetime, contact_id=None, deal_id=None, follow_up=None, done=False):
+        if deal_id and type_ in ("note", "call", "email") and when.isoformat() < deal_start[deal_id]:
+            # Nothing is logged on a deal before it existed: move it to just after the deal began.
+            shift = dt.datetime.fromisoformat(deal_start[deal_id]) + dt.timedelta(hours=2) - when
+            when += shift
+            follow_up = follow_up + shift if follow_up and follow_up < when.date() else follow_up
+            if when.date() >= today:
+                return
         activities.append({"type": type_, "description": text, "occurred_at": _iso(when), "contact_id": contact_id,
                            "deal_id": deal_id, "follow_up_date": _iso(follow_up) if follow_up else None, "done": done,
                            "created_at": _iso(when), "updated_at": _iso(when)})

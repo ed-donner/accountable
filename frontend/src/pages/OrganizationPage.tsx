@@ -5,6 +5,7 @@ import { ApiError } from '../api/client'
 import { useOrganization } from '../api/hooks'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
+import { TimelinePanel } from '../components/TimelinePanel'
 import { ContactsMiniTable, DealsMiniTable } from '../components/RecordTables'
 import { ErrorPanel, PageSkeleton } from '../components/Skeleton'
 import { useDelete } from '../components/useDelete'
@@ -85,12 +86,7 @@ export function OrganizationPage() {
             <DealsMiniTable deals={o.deals} empty={<EmptyState title="No deals with this organization yet." />} />
           </section>
         </div>
-        <section className="panel" aria-labelledby="org-timeline">
-          <div className="panel-head">
-            <h2 id="org-timeline">Timeline</h2>
-          </div>
-          <EmptyState title="Timeline coming in the next step." />
-        </section>
+        <TimelinePanel kind="organizations" id={o.id} canLog={false} />
       </div>
       <OrganizationFormDialog open={dialog === 'edit'} onOpenChange={close} organization={o} />
       <ContactFormDialog open={dialog === 'contact'} onOpenChange={close} defaults={{ organization_id: o.id }} />

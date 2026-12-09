@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from sqlalchemy import Connection, insert, select, update
+from sqlalchemy import Connection, insert, update
 
 from .. import repo, rules
 from ..db import get_conn, organizations
@@ -47,3 +47,9 @@ def organization_delete_impact(org_id: int, conn: Connection = Depends(get_conn)
 def delete_organization(org_id: int, conn: Connection = Depends(get_conn)) -> None:
     _exists(conn, org_id)
     rules.delete_organization(conn, org_id)
+
+
+@router.get("/{org_id}/timeline")
+def timeline(org_id: int, conn: Connection = Depends(get_conn)) -> list[dict]:
+    _exists(conn, org_id)
+    return repo.organization_timeline(conn, org_id)

@@ -143,3 +143,9 @@ dl.fields dd { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Activity type picker */
+.seg-option { display: inline-block; border-radius: var(--radius-sm); padding: 6px 14px; font-weight: 500; }
+input:checked + .seg-option { background: #fff; box-shadow: var(--shadow); font-weight: 600; }
+input:focus-visible + .seg-option { outline: 2px solid var(--info); outline-offset: 2px; }
+.timeline .done-text { text-decoration: line-through; color: var(--ink-muted); }

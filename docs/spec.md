@@ -172,7 +172,7 @@ Default sort: name ascending, except deals, which sort by close date ascending.
 
 ### Forms
 
-Add and edit happen in a dialog over the current page. Required fields are marked. Errors show under the field when you try to save. Saving closes the dialog, shows a short confirmation ("Deal saved") and refreshes what's on screen. Escape or Cancel closes without saving. Organization and contact pickers are selects you can type into to search.
+Add and edit happen in a dialog over the current page. Required fields are marked. Errors show under the field when you try to save. If the save itself fails, its message shows inside the form and the dialog stays open. Saving closes the dialog, shows a short confirmation at the top center of the page ("Deal saved") and refreshes what's on screen. Escape or Cancel closes without saving. Organization and contact pickers are selects you can type into to search. Optional pickers start with "No organization" or "No contact" to clear the choice.
 
 The activity form has the type as a three-way switch (Note, Call, Email), the description, "happened at" (default now), and an optional follow-up date. It is always linked to the record it's opened from.
 
@@ -279,7 +279,9 @@ React with TypeScript and Vite, in `frontend/`. Vite's dev server sends `/api` t
 | Tables, search and sorting | TanStack Table |
 | Charts | Recharts |
 | Drag and drop | dnd-kit (with keyboard support) |
-| Dialogs, menus, selects | Radix UI primitives |
+| Dialogs, menus, popovers | Radix UI primitives |
+| Type-to-search pickers | cmdk, in a Radix popover |
+| Short confirmations (toasts) | sonner |
 | Icons | Lucide |
 | Fonts | Fontsource |
 

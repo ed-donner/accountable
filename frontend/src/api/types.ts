@@ -87,3 +87,25 @@ export interface Meta {
   statuses: { id: StatusId; label: string }[]
   activity_types: { id: 'note' | 'call' | 'email'; label: string }[]
 }
+
+export interface DashboardData {
+  today: string
+  kpis: {
+    open_value: number
+    open_count: number
+    expected_revenue: number
+    won_this_month: number
+    won_last_month: number
+    won_this_month_count: number
+    win_rate: number | null
+    won_12m_count: number
+    lost_12m_count: number
+    late_count: number
+  }
+  monthly: { month: string; revenue_won: number; won_count: number; lost_count: number }[]
+  funnel: { stage: StageId; value: number; count: number }[]
+  stages: { stage: StageId; count: number; value: number; expected: number | null; late: number; top: { id: number; name: string; value: number; is_late: boolean }[] }[]
+  overdue: Activity[]
+  upcoming: Activity[]
+  recent: Activity[]
+}

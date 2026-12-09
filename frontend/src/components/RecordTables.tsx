@@ -1,3 +1,4 @@
+import { Email } from './Email'
 import { Link } from 'react-router'
 import type { Contact, Deal } from '../api/types'
 import { StageBadge, StatusBadge } from './Badge'
@@ -62,7 +63,9 @@ export function ContactsMiniTable({ contacts }: { contacts: Contact[] }) {
                 <Link to={`/contacts/${c.id}`}>{c.name}</Link>
               </td>
               <td>{c.job_title ?? '—'}</td>
-              <td>{c.email ?? '—'}</td>
+              <td>
+                <Email value={c.email} />
+              </td>
               <td>
                 <StatusBadge status={c.status} />
               </td>

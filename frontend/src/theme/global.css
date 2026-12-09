@@ -68,7 +68,7 @@ p { margin: 0; }
 .segmented { display: inline-flex; gap: 4px; background: var(--bg); border-radius: 10px; padding: 4px; flex-wrap: wrap; }
 .segmented button { border: 0; background: none; border-radius: var(--radius-sm); padding: 6px 12px; cursor: pointer; font-weight: 500; }
 .segmented button[aria-pressed='true'] { background: #fff; box-shadow: var(--shadow); font-weight: 600; }
-.table-scroll { overflow-x: auto; }
+.table-scroll { position: relative; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th { text-align: left; font-size: 12px; font-weight: 500; color: var(--ink-muted); padding: 0 10px 8px; white-space: nowrap; }
 th button { border: 0; background: none; padding: 4px 0; cursor: pointer; color: inherit; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
@@ -215,4 +215,10 @@ input:focus-visible + .seg-option { outline: 2px solid var(--info); outline-offs
 }
 @media (max-width: 860px) {
   .strip, .follow-cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1100px) {
+  .panel:has(.table-scroll) { padding-left: 16px; padding-right: 16px; }
+  th { padding: 0 5px 8px; }
+  td { padding: 0 5px; }
+  td.row-actions { width: 72px; }
 }

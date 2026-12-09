@@ -65,3 +65,10 @@ export function initials(name: string | null | undefined): string {
 export function plural(count: number, one: string, many = `${one}s`): string {
   return `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`
 }
+
+/** An email split so it wraps at the "@" rather than mid-word in narrow tables. */
+export function emailParts(email: string | null): [string, string] | null {
+  if (!email) return null
+  const at = email.indexOf('@')
+  return at < 0 ? [email, ''] : [email.slice(0, at), email.slice(at)]
+}

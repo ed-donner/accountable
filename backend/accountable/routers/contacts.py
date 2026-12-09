@@ -64,3 +64,9 @@ def contact_delete_impact(contact_id: int, conn: Connection = Depends(get_conn))
 def delete_contact(contact_id: int, conn: Connection = Depends(get_conn)) -> None:
     _exists(conn, contact_id)
     rules.delete_contact(conn, contact_id)
+
+
+@router.get("/{contact_id}/timeline")
+def timeline(contact_id: int, conn: Connection = Depends(get_conn)) -> list[dict]:
+    _exists(conn, contact_id)
+    return repo.contact_timeline(conn, contact_id)

@@ -6,6 +6,7 @@ import { useContact } from '../api/hooks'
 import { StatusBadge } from '../components/Badge'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
+import { TimelinePanel } from '../components/TimelinePanel'
 import { DealsMiniTable } from '../components/RecordTables'
 import { ErrorPanel, PageSkeleton } from '../components/Skeleton'
 import { useDelete } from '../components/useDelete'
@@ -71,12 +72,7 @@ export function ContactPage() {
             <DealsMiniTable deals={c.deals} empty={<EmptyState title="Not the main contact on any deal yet." />} />
           </section>
         </div>
-        <section className="panel" aria-labelledby="contact-timeline">
-          <div className="panel-head">
-            <h2 id="contact-timeline">Timeline</h2>
-          </div>
-          <EmptyState title="Timeline coming in the next step." />
-        </section>
+        <TimelinePanel kind="contacts" id={c.id} canLog={true} />
       </div>
       <ContactFormDialog open={dialog === 'edit'} onOpenChange={close} contact={c} />
       <DealFormDialog open={dialog === 'deal'} onOpenChange={close} defaults={{ contact_id: c.id, organization_id: c.organization_id }} />

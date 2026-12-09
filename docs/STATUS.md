@@ -14,6 +14,8 @@ The MVP is being built in phases, following `docs/plan.md`.
 
 - Phase 3, organizations, contacts and deals: CRUD API with validation, the stage rule (R31–R34) on deal edits, explicit deletes with impact counts; tables with search, sort and paging kept in the URL, forms with searchable selects, delete confirmations that state the effect, and detail pages with linked records.
 
+- Phase 4, activities and timelines: log, edit and delete notes, calls and emails with follow-ups; a deal's activities also go to its main contact; contact, deal and merged organization timelines; stage and status entries are fixed; a stage selector on the deal page.
+
 ## Next
 
-Phase 4 of `docs/plan.md`: activities and timelines.
+Phase 5 of `docs/plan.md`: the pipeline board.

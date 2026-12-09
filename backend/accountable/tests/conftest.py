@@ -82,3 +82,7 @@ class Api:
 @pytest.fixture
 def api(client):
     return Api(client)
+
+
+def log(api, **body):
+    return api.ok(api.c.post("/api/activities", json={"type": "call", "description": "Called", **body}), 201)

@@ -74,7 +74,7 @@ Everything below is new, except the files marked *existing*. `README.md` is the 
 | File | Purpose |
 |---|---|
 | `fixtures.ts` | a `page` fixture that fails the test on any console error or warning, page error, or request to a host other than localhost |
-| `global-setup.ts` | resets the test database to the sample data before the run |
+| `helpers.ts` | shared steps: unique names, choosing from a searchable select, reading the API |
 | `*.spec.ts` | the end-to-end tests listed in each phase below |
 
 ### Docs
@@ -171,7 +171,7 @@ End to end (Playwright):
 - The four tables, with their indexes and the check on activities. *Spec: R2, R23, §3*
 - A new database is created and seeded on startup; an existing one is never reseeded. *Spec: R1, R2, §1*
 - `seed.py` and `npm run seed`. *Spec: R4, §6*
-- The e2e global setup seeds the test database. *Spec: §7*
+- The e2e test server resets the test database to the sample data before it starts. *Spec: §7*
 
 **Proof**
 

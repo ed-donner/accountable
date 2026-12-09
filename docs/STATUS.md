@@ -12,6 +12,8 @@ The MVP is being built in phases, following `docs/plan.md`.
 
 - Phase 2, database and sample data: four SQLAlchemy Core tables, a new database is created and seeded on startup, `npm run seed` resets to the sample data (50 organizations, 150 contacts, 100 deals, 400 notes, calls and emails plus the matching stage and status entries).
 
+- Phase 3, organizations, contacts and deals: CRUD API with validation, the stage rule (R31–R34) on deal edits, explicit deletes with impact counts; tables with search, sort and paging kept in the URL, forms with searchable selects, delete confirmations that state the effect, and detail pages with linked records.
+
 ## Next
 
-Phase 3 of `docs/plan.md`: organizations, contacts and deals.
+Phase 4 of `docs/plan.md`: activities and timelines.

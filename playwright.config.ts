@@ -35,7 +35,8 @@ export default defineConfig({
     },
     {
       name: 'web',
-      command: 'npm run dev -w frontend',
+      // --bypass-lock lets this run beside your own `npm run dev` (Vite allows one per project otherwise).
+      command: 'npm run dev -w frontend -- --bypass-lock',
       url: `http://127.0.0.1:${WEB_PORT}`,
       env,
       reuseExistingServer: false,

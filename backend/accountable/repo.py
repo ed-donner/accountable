@@ -1,0 +1,158 @@
+"""Reads: list and detail queries, shaped for the API. Money leaves here in dollars."""
+
+from __future__ import annotations
+
+from fastapi import HTTPException
+from sqlalchemy import Connection, Row, case, func, select
+
+from . import config
+from .constants import OPEN_STAGES, STAGE_IDS
+from .db import contacts, deals, organizations
+from .money import to_dollars
+
+org_name = organizations.c.name.label("organization_name")
+contact_name = contacts.c.name.label("contact_name")
+
+
+def not_found(what: str) -> HTTPException:
+    return HTTPException(status_code=404, detail=f"{what} not found")
+
+
+def is_late(stage: str, close_date: str | None) -> bool:
+    """R35: open, with a close date before today."""
+    return stage in OPEN_STAGES and close_date is not None and close_date < config.today().isoformat()
+
+
+def _deal_select():
+    return (
+        select(deals, org_name, contact_name)
+        .select_from(deals.outerjoin(organizations, deals.c.organization_id == organizations.c.id)
+                     .outerjoin(contacts, deals.c.contact_id == contacts.c.id))
+    )
+
+
+def deal_out(r: Row) -> dict:
+    m = r._mapping
+    value = to_dollars(m["value_cents"])
+    return {
+        "id": m["id"], "name": m["name"],
+        "organization_id": m["organization_id"], "organization_name": m["organization_name"],
+        "contact_id": m["contact_id"], "contact_name": m["contact_name"],
+        "stage": m["stage"], "value": value, "probability": m["probability"],
+        "expected_value": round(value * m["probability"] / 100, 2),
+        "close_date": m["close_date"], "position": m["position"],
+        "is_late": is_late(m["stage"], m["close_date"]),
+        "created_at": m["created_at"], "updated_at": m["updated_at"],
+    }
+
+
+def list_deals(conn: Connection, *where) -> list[dict]:
+    stage_order = case({s: i for i, s in enumerate(STAGE_IDS)}, value=deals.c.stage)
+    q = _deal_select().order_by(stage_order, deals.c.position)
+    if where:
+        q = q.where(*where)
+    return [deal_out(r) for r in conn.execute(q)]
+
+
+def get_deal(conn: Connection, deal_id: int) -> dict:
+    r = conn.execute(_deal_select().where(deals.c.id == deal_id)).first()
+    if r is None:
+        raise not_found("Deal")
+    return deal_out(r)
+
+
+def deal_row(conn: Connection, deal_id: int) -> dict:
+    r = conn.execute(select(deals).where(deals.c.id == deal_id)).first()
+    if r is None:
+        raise not_found("Deal")
+    return dict(r._mapping)
+
+
+# Organizations
+
+def _org_out(r: Row) -> dict:
+    m = r._mapping
+    return {k: m[k] for k in ("id", "name", "website", "industry", "notes", "created_at", "updated_at")}
+
+
+def list_organizations(conn: Connection) -> list[dict]:
+    contact_counts = (select(contacts.c.organization_id.label("oid"), func.count().label("n"))
+                      .group_by(contacts.c.organization_id).subquery())
+    deal_counts = (select(deals.c.organization_id.label("oid"), func.count().label("n"),
+                          func.coalesce(func.sum(deals.c.value_cents).filter(deals.c.stage.in_(OPEN_STAGES)), 0).label("open_cents"))
+                   .group_by(deals.c.organization_id).subquery())
+    q = (select(organizations, contact_counts.c.n.label("contact_count"), deal_counts.c.n.label("deal_count"),
+                deal_counts.c.open_cents)
+         .select_from(organizations.outerjoin(contact_counts, contact_counts.c.oid == organizations.c.id)
+                      .outerjoin(deal_counts, deal_counts.c.oid == organizations.c.id))
+         .order_by(organizations.c.name))
+    out = []
+    for r in conn.execute(q):
+        o = _org_out(r)
+        o["contact_count"] = r.contact_count or 0
+        o["deal_count"] = r.deal_count or 0
+        o["open_value"] = to_dollars(r.open_cents)
+        out.append(o)
+    return out
+
+
+def get_organization(conn: Connection, org_id: int) -> dict:
+    r = conn.execute(select(organizations).where(organizations.c.id == org_id)).first()
+    if r is None:
+        raise not_found("Organization")
+    o = _org_out(r)
+    o["contacts"] = list_contacts(conn, contacts.c.organization_id == org_id)
+    o["deals"] = list_deals(conn, deals.c.organization_id == org_id)
+    return o
+
+
+def organization_exists(conn: Connection, org_id: int) -> bool:
+    return conn.execute(select(organizations.c.id).where(organizations.c.id == org_id)).first() is not None
+
+
+# Contacts
+
+def _contact_select():
+    return select(contacts, org_name).select_from(
+        contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id))
+
+
+def _contact_out(r: Row) -> dict:
+    m = r._mapping
+    keys = ("id", "name", "email", "phone", "job_title", "organization_id", "organization_name", "status",
+            "created_at", "updated_at")
+    return {k: m[k] for k in keys}
+
+
+def list_contacts(conn: Connection, *where) -> list[dict]:
+    q = _contact_select().order_by(contacts.c.name)
+    if where:
+        q = q.where(*where)
+    return [_contact_out(r) for r in conn.execute(q)]
+
+
+def get_contact(conn: Connection, contact_id: int) -> dict:
+    r = conn.execute(_contact_select().where(contacts.c.id == contact_id)).first()
+    if r is None:
+        raise not_found("Contact")
+    c = _contact_out(r)
+    c["deals"] = list_deals(conn, deals.c.contact_id == contact_id)
+    return c
+
+
+def contact_row(conn: Connection, contact_id: int) -> dict | None:
+    r = conn.execute(select(contacts).where(contacts.c.id == contact_id)).first()
+    return dict(r._mapping) if r else None
+
+
+def status_counts(conn: Connection) -> dict[str, int]:
+    rows = conn.execute(select(contacts.c.status, func.count()).group_by(contacts.c.status)).all()
+    counts = {"lead": 0, "qualified": 0, "customer": 0}
+    counts.update({s: n for s, n in rows})
+    return counts
+
+
+
+def field_error(field: str, message: str) -> HTTPException:
+    """A 422 in FastAPI's validation shape, for checks that need the database."""
+    return HTTPException(status_code=422, detail=[{"loc": ["body", field], "msg": message, "type": "value_error"}])

@@ -1,0 +1,23 @@
+import { test as base, expect, type Page } from '@playwright/test'
+
+/**
+ * Every spec imports `test` from here. The page fails the test on any console error or
+ * warning, any uncaught page error, and any request that leaves localhost (R3, R6).
+ */
+export const test = base.extend<{ page: Page }>({
+  page: async ({ page }, use) => {
+    const problems: string[] = []
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' || msg.type() === 'warning') problems.push(`console ${msg.type()}: ${msg.text()}`)
+    })
+    page.on('pageerror', (err) => problems.push(`page error: ${err.message}`))
+    await page.route(/^(?!https?:\/\/(127\.0\.0\.1|localhost)[:/]).*/, (route) => {
+      problems.push(`external request: ${route.request().url()}`)
+      return route.abort()
+    })
+    await use(page)
+    expect(problems, 'no console errors, warnings or external requests').toEqual([])
+  },
+})
+
+export { expect }

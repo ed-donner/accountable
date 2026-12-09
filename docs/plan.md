@@ -345,7 +345,7 @@ Unit, frontend:
   - `applyMove` gives the same order as the backend for moves within and across columns
   - column count, total and expected revenue (expected only for open stages)
   - board totals count open deals only (R73)
-- `pages/pipeline/Board.test.tsx`
+- `pages/pipeline/useMoveDeal.test.tsx`
   - totals change at once after a move
   - when the save fails, the board rolls back and an error toast is shown (R73)
 - `pages/pipeline/Card.test.tsx`

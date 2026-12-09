@@ -397,9 +397,9 @@ End to end:
 - `dashboard.spec.ts`
   - every section shows data (success criterion 1)
   - open pipeline and expected revenue match totals computed from `GET /api/deals` in the test (success criterion 6)
-  - winning a deal on the board raises "Won this month" and adds an entry to recent activity
+  - winning a deal from its page raises "Won this month" and adds an entry to recent activity (R67)
   - a follow-up due tomorrow, added on a contact, appears under Coming up; marking it done removes it (R65, R67)
-  - a strip card and a follow-up link go to the right pages
+  - a strip card, a funnel band and a follow-up link go to the right pages
 
 ### Phase 7: Journey, manual pass and polish
 

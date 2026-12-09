@@ -18,6 +18,8 @@ The MVP is being built in phases, following `docs/plan.md`.
 
 - Phase 5, pipeline board: six columns with dnd-kit, drag between and within columns by mouse or keyboard (Left/Right between columns), order kept after a reload, optimistic totals with rollback, "Add deal" per column.
 
+- Phase 6, dashboard: `GET /api/dashboard` (KPIs, 12 months of revenue and won/lost, funnel, stage strip, follow-ups, recent activity); the screen per spec §5.5 with Recharts, a hidden table behind each chart, follow-ups that can be ticked done, every section refreshed after any change.
+
 ## Next
 
-Phase 6 of `docs/plan.md`: the dashboard.
+Phase 7 of `docs/plan.md`: the end-to-end journey, layout checks, polish and a manual pass.

@@ -170,3 +170,49 @@ input:focus-visible + .seg-option { outline: 2px solid var(--info); outline-offs
 .deal-card.placeholder { opacity: 0.35; outline: 2px dashed rgba(6, 214, 160, 0.8); outline-offset: -2px; }
 .deal-card.lifted { cursor: grabbing; box-shadow: 0 12px 28px rgba(7, 59, 76, 0.25); transform: rotate(1deg); }
 .initials { width: 26px; height: 26px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-size: 11px; font-weight: 700; flex: none; }
+
+/* Dashboard (§5.5) */
+.strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.strip-card { background: #fff; border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 6px; color: var(--ink); box-shadow: var(--shadow); }
+.strip-card:hover { text-decoration: none; color: var(--ink); box-shadow: 0 4px 14px rgba(7, 59, 76, 0.12); }
+.strip-card.closed { background: rgba(255, 255, 255, 0.6); }
+.strip-top { display: flex; justify-content: space-between; align-items: center; }
+.strip-value { font-size: 18px; font-weight: 500; }
+.chips { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.chip { background: var(--bg); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 12px; display: flex; justify-content: space-between; gap: 6px; }
+.chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.kpi-label { text-transform: uppercase; letter-spacing: 0.04em; font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+.kpi-value { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: clamp(24px, 2.4vw, 36px); font-weight: 500; margin: 6px 0 2px; white-space: nowrap; }
+.kpi-sub { font-size: 13px; color: var(--ink-muted); }
+.kpi-sub.up { color: var(--primary-text); }
+.kpi-sub.down { color: var(--alert-text); }
+.chart-tip { background: #fff; border-radius: 10px; box-shadow: 0 8px 24px rgba(7, 59, 76, 0.18); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.follow-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.follow-group { display: flex; flex-direction: column; gap: 10px; }
+.follow-group-title { text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+.follow-card { display: flex; gap: 12px; align-items: flex-start; border-radius: 10px; padding: 12px 14px; font-size: 14px; background: var(--bg); }
+.follow-card.overdue { background: rgba(239, 71, 111, 0.1); }
+.follow-card.today { background: rgba(255, 193, 69, 0.18); }
+.follow-card .check { margin-top: 2px; }
+.follow-when { white-space: nowrap; font-family: var(--font-mono); }
+.follow-when.overdue { color: var(--alert-text); font-weight: 600; font-family: var(--font-sans); }
+.follow-card.done { opacity: 0.6; }
+.recent { list-style: none; margin: 0; padding: 0; }
+.recent li { display: grid; grid-template-columns: 10px 96px 1fr; gap: 4px 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--ink-faint); font-size: 14px; }
+.recent li:last-child { border-bottom: 0; }
+.recent .dot { width: 8px; height: 8px; }
+.recent-links { grid-column: 3; }
+.funnel { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.funnel li { width: 100%; display: flex; justify-content: center; }
+.funnel-band { border-radius: var(--radius-sm); padding: 9px 12px; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; transition: width 150ms; }
+.funnel-band:hover { text-decoration: none; filter: brightness(0.97); color: inherit; }
+.legend { display: flex; gap: 14px; align-items: center; }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 1200px) {
+  .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .strip, .follow-cards { grid-template-columns: minmax(0, 1fr); }
+}

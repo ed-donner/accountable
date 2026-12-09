@@ -3,18 +3,28 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 from fastapi import FastAPI
 
-from . import config
+from . import config, db
 from .routers import meta
 
 
-def create_app(db_file: Path | None = None) -> FastAPI:
+def create_app() -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        path = config.db_path()
+        is_new = not path.exists()
+        engine = db.make_engine(path)
+        db.create_tables(engine)
+        if is_new:
+            from .seed import seed
+
+            with engine.begin() as conn:
+                seed(conn)
+        app.state.engine = engine
         yield
+        engine.dispose()
 
     app = FastAPI(title="Accountable", lifespan=lifespan)
     app.include_router(meta.router, prefix="/api")

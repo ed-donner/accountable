@@ -181,7 +181,7 @@ Unit, backend:
   - starting with an existing database, even an empty one, leaves it as it is (spec §1)
   - an activity with neither a contact nor a deal is rejected by the check
 - `test_seed.py`
-  - counts: about 50 organizations, 150 contacts, 100 deals and 400 activities, within ±10%
+  - counts: about 50 organizations, 150 contacts, 100 deals and 400 notes, calls and emails, within ±10%, plus the stage and status entries that match the deals' histories
   - at least eight industries
   - status mix about 50% lead, 25% qualified, 25% customer
   - about 35 open deals, 5–8 of them late; about 40 won and 25 lost, all within the last 12 months; won deals' contacts are customers

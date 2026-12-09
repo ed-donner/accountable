@@ -10,6 +10,8 @@ The MVP is being built in phases, following `docs/plan.md`.
 - `docs/plan.md`: files, order of work, risks, and seven phases with the tests that prove each.
 - Phase 1, project skeleton: npm workspace and scripts, uv project, FastAPI with `/api/meta`, Vite + React app with brand tokens, bundled fonts and the navigation rail; pytest, Vitest and Playwright wired into `npm test`.
 
+- Phase 2, database and sample data: four SQLAlchemy Core tables, a new database is created and seeded on startup, `npm run seed` resets to the sample data (50 organizations, 150 contacts, 100 deals, 400 notes, calls and emails plus the matching stage and status entries).
+
 ## Next
 
-Phase 2 of `docs/plan.md`: database and sample data.
+Phase 3 of `docs/plan.md`: organizations, contacts and deals.

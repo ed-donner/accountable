@@ -109,11 +109,11 @@ Each activity entry shows an icon for its type, its description, when it happene
 
 ## Screens
 
-A fixed sidebar on the left links to the five sections. Each page has a heading with its main action on the right, such as "New deal".
+A slim Midnight icon rail on the left links to the five sections. Each page has a heading with its main actions on the right, such as "New deal".
 
 ### Dashboard (`/`)
 
-Above the charts, a row of four figures:
+At the top, a Midnight summary band holds four figures and the pipeline-by-stage bars:
 
 | Figure | Definition |
 | --- | --- |
@@ -126,13 +126,13 @@ Charts, all over the last 12 months ending with the current month:
 
 - **Revenue won (line chart):** value of deals won in each month, as a Sea Green line with a light area fill under it.
 - **Deals won and lost (bar chart):** count of deals won (Sea Green) and lost (Sea Mist) in each month, side by side.
-- **Sales funnel (pipeline visual):** for each stage from New to Won, the value of deals that reached it, as bars narrowing from top to bottom in the stage colors, with the share kept from each stage to the next. A deal reached a stage if its current stage, or any stage in its history, is that stage or later in the order New, Qualified, Proposal, Negotiation, Won. A lost deal counts up to the furthest stage it reached before Lost.
-- **Pipeline by stage:** for each open stage, its deal count, total value and expected revenue, as a horizontal stacked bar in the stage colors. Clicking it opens the pipeline.
+- **Sales funnel (pipeline visual):** for each stage from New to Won, the value of deals that reached it, as a classic funnel: centered bands narrowing from top to bottom in the stage colors, joined by faint tapers, with the stage name on the left and the value and share kept from the stage before on the right. A deal reached a stage if its current stage, or any stage in its history, is that stage or later in the order New, Qualified, Proposal, Negotiation, Won. A lost deal counts up to the furthest stage it reached before Lost.
+- **Expected revenue by open stage (in the summary band):** one horizontal bar per open stage, labeled with the stage and its expected revenue. Negotiation's bar is Sea Mist here, since Midnight doesn't show on the band. Clicking it opens the pipeline.
 
 Lists:
 
-- **Follow-ups:** overdue first (oldest first, the date in Raspberry with "3 days overdue"), then upcoming (soonest first). Each shows the type icon, the description, the contact or deal it's on (as a link), the date, and a checkbox to mark it done. When it's marked done it leaves the list. An empty list says "No follow-ups due this week."
-- **Recent activity:** the 10 newest timeline entries across all records, activities and stage changes, each linked to its record.
+- **Follow-ups:** a tall column on the right, overdue first (oldest first, on a faint Raspberry tint, with "3d late" in Raspberry), then "Next 7 days" (soonest first). Each shows the type icon, the description, the contact or deal it's on (as a link), the date, and a checkbox to mark it done. When it's marked done it leaves the list. An empty list says "No follow-ups due this week."
+- **Recent activity:** the 10 newest timeline entries across all records, activities and stage changes, as a table with What, On (a link to the record) and When.
 
 Every figure is worked out by the backend from the data on each visit, so it always matches the data.
 
@@ -150,9 +150,9 @@ Table columns: Name, Organization, Main contact, Stage (chip), Value, Probabilit
 
 ### Pipeline (`/pipeline`)
 
-- Six columns, one per stage, in order. Each column header shows the stage name and color, the deal count, the total value and the expected revenue.
-- Above the board: total value and expected revenue of all open deals.
-- Each card shows the deal's name, organization, value, probability and close date. A late card shows the Raspberry "Late" chip and its close date in Raspberry. Clicking a card opens the deal.
+- Six columns, one per stage, in order. Their headers sit together in a Midnight strip above the board: each shows the stage's color dot, name and deal count, a "+" button, the total value and the expected revenue.
+- In the page heading: total value and expected revenue of all open deals.
+- Each card shows a probability ring in the stage color with the percentage inside, the deal's name, organization, value and close date. A late card has a faint Raspberry tint, a "Late · 4d" chip under the organization and its close date in Raspberry. Clicking a card opens the deal.
 - Drag a card to any place in any column. It stays exactly where it was dropped. Every figure on the board updates the moment the card lands, and the change is saved in the background. If the save fails, the card goes back and an error message shows.
 - Each column has a "+" button that opens the new deal form with the stage set to that column.
 - The board scrolls sideways if the window is too narrow for six columns, and each column scrolls on its own.
@@ -184,12 +184,12 @@ The brand skill comes first. These are its choices for this app.
 
 - Instrument Sans for headings, labels and body text.
 - JetBrains Mono for money, counts, percentages and dates in tables, cards and figures.
-- Instrument Serif only for small accents, such as a greeting on the dashboard ("Good morning") and empty-state messages.
+- Instrument Serif only for small accents, such as empty-state messages.
 - Fonts are bundled with the app (the Fontsource packages), so it works without an internet connection.
 
 ### Color
 
-- Page background `#F0F4F5`. Panels and cards are white, rounded (12 px for panels, 10 px for cards), with no outline. A very soft shadow may separate cards from the page. No borders on one edge of a panel, and no line across the top of the page.
+- Page background `#F0F4F5`. Panels and cards are white, rounded (16 px for panels, 18 px for the Midnight bands, 12 px for cards), with no outline. A very soft shadow may separate cards from the page. No borders on one edge of a panel, and no line across the top of the page.
 - Text in Midnight `#073B4C`, with a lighter Midnight for secondary text.
 - Primary buttons in Sea Green with Midnight text. Destructive buttons in Raspberry with white text. Links and focus rings in Cerulean.
 - Stage colors as in Concern 1. Chips use the stage color as the fill, with the brand's text color for it (Midnight on Sea Green, Marigold, Coral and Sea Mist; white on Cerulean and Midnight).
@@ -198,10 +198,24 @@ The brand skill comes first. These are its choices for this app.
 - Sea Green and Marigold are too light for small text on white. Where they color text, a darker shade is used.
 - Gradients sparingly: at most the soft area fill under the revenue line.
 
+### Chosen mockup
+
+Mockup C, "Command center" (`docs/mockups/c-command.html` and its screenshot), is the look to build. The other two (A Classic, B Editorial) stay in `docs/mockups/` for reference only. Where the spec and the mockup differ, the spec wins; the mockup shows the look, not every detail. What C brings:
+
+- a slim icon rail instead of a full sidebar
+- a dense layout with Midnight bands for the headline figures, on the dashboard and the pipeline
+- a classic funnel shape
+- follow-ups as a tall task column
+- pipeline cards with a probability ring
+
 ### Layout
 
-- The sidebar is Midnight with Sea Mist text, the Accountable wordmark at the top and an icon and label for each section. The current section is shown in Sea Green.
-- The content area is a 12-column grid with 24 px gaps. The dashboard puts the four figures across the top, the revenue line and won/lost bars side by side below, then the funnel and the pipeline-by-stage bar beside the follow-ups and recent activity.
+- The icon rail is 76 px wide and Midnight. The Accountable logo (a Sea Green rounded square with an "A") is at the top, then an icon with a small Sea Mist label for each section. The current section's icon sits on a Sea Green tile.
+- Midnight bands use Sea Mist for labels and white for figures. They're used only for the dashboard's summary and the pipeline's stage strip.
+- The content area is a 12-column grid with 18 px gaps. The dashboard has:
+  - the summary band across the top
+  - then revenue won (5 columns), deals won and lost (4 columns) and follow-ups (3 columns, two rows tall)
+  - then the sales funnel (4 columns) and recent activity (5 columns)
 - Icons from Lucide, at one size and weight throughout.
 
 ### Tone

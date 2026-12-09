@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable mockup B: Editorial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F0F4F5; --ink: #073B4C; --muted: #5E7F89; --faint: #E4EBED;
+    --green: #06D6A0; --green-text: #04805F; --cerulean: #118AB2; --raspberry: #EF476F; --mist: #CDD8DB;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #DCE4E6; font-family: 'Instrument Sans', sans-serif; color: var(--ink); width: 1440px; padding: 32px 0; }
+  .caption { font: 500 13px 'JetBrains Mono', monospace; color: var(--muted); padding: 0 0 12px 32px; }
+  .screen { width: 1440px; min-height: 940px; background: var(--page); margin-bottom: 48px; padding: 20px 40px 40px; }
+  .mono, .tick, .point { font-family: 'JetBrains Mono', monospace; }
+  .tick { font-size: 11px; fill: var(--muted); }
+  .point { font-size: 12px; font-weight: 600; fill: var(--ink); }
+
+  .topbar { display: flex; align-items: center; background: #fff; border-radius: 16px; padding: 10px 12px 10px 20px; margin-bottom: 32px; }
+  .wordmark { font-family: 'Instrument Serif', serif; font-size: 26px; margin-right: 40px; display: flex; align-items: center; gap: 10px; }
+  .mark { width: 12px; height: 12px; border-radius: 4px; background: var(--green); }
+  .tabs { display: flex; gap: 4px; flex: 1; }
+  .tabs a { padding: 9px 16px; border-radius: 10px; font-size: 14.5px; font-weight: 500; color: var(--muted); }
+  .tabs a.on { background: var(--ink); color: #fff; }
+  .search { display: flex; align-items: center; gap: 8px; background: var(--page); border-radius: 10px; padding: 9px 14px; width: 260px; color: var(--muted); font-size: 14px; margin-right: 10px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--green); color: var(--ink); font: 600 14px 'Instrument Sans'; padding: 10px 16px; border-radius: 10px; }
+  .btn.light { background: #fff; }
+
+  .hello { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; }
+  .hello h1 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 52px; line-height: 1; }
+  .hello p { color: var(--muted); margin-top: 8px; font-size: 15px; }
+
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+  .panel { background: #fff; border-radius: 18px; padding: 26px 28px; }
+  .panel h2 { font-size: 15px; font-weight: 600; }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .hero { grid-column: span 8; }
+  .hero .big { font: 600 48px 'JetBrains Mono', monospace; letter-spacing: -.03em; margin: 14px 0 4px; }
+  .delta { display: inline-flex; gap: 6px; align-items: center; background: rgba(6, 214, 160, .14); color: var(--green-text); font-weight: 600; font-size: 13px; padding: 3px 9px; border-radius: 8px; margin-left: 10px; vertical-align: 12px; }
+  .side { grid-column: span 4; display: grid; gap: 20px; }
+  .stat .label { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .stat .value { font: 600 32px 'JetBrains Mono', monospace; letter-spacing: -.02em; margin: 6px 0 4px; }
+  .stat .note { font-size: 13px; color: var(--muted); }
+  .stat.split { display: flex; justify-content: space-between; align-items: center; }
+
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; align-items: end; height: 220px; margin-top: 8px; }
+  .step { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; padding: 0 10px; }
+  .step .fig { font: 600 18px 'JetBrains Mono'; }
+  .step .name { font-size: 13px; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .step .col { border-radius: 10px 10px 4px 4px; }
+  .step .keep { background: var(--page); font: 600 11.5px 'JetBrains Mono'; padding: 2px 7px; border-radius: 6px; color: var(--ink); margin-left: 4px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+  .seg { display: flex; gap: 2px; height: 12px; margin: 18px 0 10px; }
+  .seg div { border-radius: 4px; }
+  .seg-legend { display: flex; gap: 20px; font-size: 13px; color: var(--muted); }
+  .seg-legend b { font: 600 13px 'JetBrains Mono'; color: var(--ink); margin-left: 4px; }
+
+  .span-4 { grid-column: span 4; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .item { display: flex; gap: 12px; padding: 11px 0; align-items: flex-start; }
+  .item + .item { border-top: 1px solid var(--faint); }
+  .box { width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--mist); flex-shrink: 0; margin-top: 1px; }
+  .body { flex: 1; font-size: 14px; }
+  .meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; display: flex; gap: 6px; align-items: center; }
+  .meta a { color: var(--cerulean); font-weight: 500; }
+  .tag { font: 600 11.5px 'JetBrains Mono'; padding: 2px 7px; border-radius: 6px; background: var(--page); color: var(--muted); white-space: nowrap; }
+  .tag.late { background: var(--raspberry); color: #fff; }
+  .chip { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+  .rail { width: 28px; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+  .rail span { width: 28px; height: 28px; border-radius: 50%; background: var(--page); display: grid; place-items: center; }
+
+  /* Pipeline */
+  .board-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; }
+  .board-head h1 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 52px; line-height: 1; }
+  .figs { display: flex; gap: 36px; }
+  .figs .label { font-size: 13px; color: var(--muted); }
+  .figs .mono { font-size: 24px; font-weight: 600; }
+  .valuebar { display: flex; gap: 2px; height: 10px; margin-bottom: 24px; }
+  .valuebar div { border-radius: 4px; }
+  .board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; align-items: start; }
+  .column { background: #fff; border-radius: 18px; padding: 14px; }
+  .column.closed { background: rgba(255, 255, 255, .55); }
+  .col-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .stage-chip { padding: 5px 11px; border-radius: 9px; font-weight: 600; font-size: 13.5px; }
+  .n { font: 500 12px 'JetBrains Mono'; color: var(--muted); margin-left: 8px; }
+  .plus { width: 28px; height: 28px; border-radius: 9px; background: var(--page); display: grid; place-items: center; color: var(--muted); }
+  .col-sum { font: 12.5px 'JetBrains Mono'; color: var(--muted); margin-bottom: 14px; line-height: 1.6; }
+  .col-sum b { color: var(--ink); font-weight: 600; font-size: 15px; }
+  .card { background: var(--page); border-radius: 12px; padding: 13px; margin-bottom: 8px; }
+  .card .name { font-weight: 600; font-size: 14px; }
+  .card .org { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+  .card .val { font: 600 16px 'JetBrains Mono'; margin: 10px 0 8px; }
+  .prob { height: 4px; border-radius: 2px; background: #DCE4E6; margin-bottom: 8px; }
+  .prob div { height: 100%; border-radius: 2px; }
+  .card .foot { display: flex; justify-content: space-between; font: 12px 'JetBrains Mono'; color: var(--muted); }
+  .card.lifted { background: #fff; box-shadow: 0 14px 30px rgba(7, 59, 76, .2); transform: rotate(-2deg); }
+  .slot { height: 6px; border-radius: 3px; background: var(--cerulean); margin: 4px 0 10px; }
+  .more { text-align: center; font-size: 13px; color: var(--muted); padding: 6px; }
+</style>
+</head>
+<body>
+
+<div class="caption">Mockup B · Editorial · Dashboard</div>
+<div class="screen">
+  <div class="topbar" id="top1"></div>
+  <div class="hello">
+    <div><h1>Good morning</h1><p>Tuesday, December 9. Three follow-ups are overdue and three deals are running late.</p></div>
+    <div style="display:flex;gap:10px"><span class="btn light" id="b1"></span><span class="btn" id="b2"></span></div>
+  </div>
+  <div class="grid">
+    <div class="panel hero">
+      <h2>Revenue won this month</h2>
+      <div class="big">$84,000<span class="delta">▲ 11% from November</span></div>
+      <div class="sub">Revenue won by month, last 12 months · $614,000 in total</div>
+      <div id="line" style="margin-top:10px"></div>
+    </div>
+    <div class="side">
+      <div class="panel stat"><div class="label">Open pipeline</div><div class="value">$989,000</div><div class="note">15 open deals across four stages</div></div>
+      <div class="panel stat"><div class="label">Expected revenue</div><div class="value">$464,075</div><div class="note">Each open deal's value × its probability</div></div>
+      <div class="panel stat split"><div><div class="label">Win rate</div><div class="value">71%</div><div class="note">12 won, 5 lost in 12 months</div></div><div id="ring"></div></div>
+    </div>
+
+    <div class="panel" style="grid-column: span 12">
+      <div style="display:flex;justify-content:space-between">
+        <div><h2>Sales funnel</h2><div class="sub">Value of deals that reached each stage, with the share kept from the stage before</div></div>
+        <div style="width:520px"><h2>Open pipeline by stage</h2>
+          <div class="seg" id="seg"></div><div class="seg-legend" id="segl"></div></div>
+      </div>
+      <div class="steps" id="steps"></div>
+    </div>
+
+    <div class="panel span-4"><h2>Deals won and lost</h2><div class="sub">By month, last 12 months</div>
+      <div class="legend"><span><i style="background:var(--green)"></i>Won</span><span><i style="background:var(--mist)"></i>Lost</span></div>
+      <div id="bars"></div></div>
+    <div class="panel span-4"><h2>Follow-ups</h2><div class="sub">3 overdue, 4 due this week</div><div id="follow" style="margin-top:8px"></div></div>
+    <div class="panel span-4"><h2>Recent activity</h2><div class="sub">Across every contact and deal</div><div id="recent" style="margin-top:8px"></div></div>
+  </div>
+</div>
+
+<div class="caption">Mockup B · Editorial · Pipeline (a card being dragged into Proposal)</div>
+<div class="screen">
+  <div class="topbar" id="top2"></div>
+  <div class="board-head">
+    <h1>Pipeline</h1>
+    <div class="figs">
+      <div><div class="label">Open pipeline</div><div class="mono">$989,000</div></div>
+      <div><div class="label">Expected revenue</div><div class="mono">$464,075</div></div>
+      <div><div class="label">Open deals</div><div class="mono">15</div></div>
+    </div>
+  </div>
+  <div class="valuebar" id="valuebar"></div>
+  <div class="board" id="board"></div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  const tabs = ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline'];
+  const topbar = (on) => `<div class="wordmark"><span class="mark"></span>Accountable</div><div class="tabs">${tabs.map((t) => `<a class="${t === on ? 'on' : ''}">${t}</a>`).join('')}</div>
+    <div class="search">${icon('search', 15)}Search</div><span class="btn">${icon('plus', 16)}New deal</span>`;
+  top1.innerHTML = topbar('Dashboard'); top2.innerHTML = topbar('Pipeline');
+  b1.innerHTML = icon('plus', 16) + 'Log activity'; b2.innerHTML = icon('pipeline', 16) + 'Open pipeline';
+
+  lineChart(line, { values: DATA.revenue, labels: DATA.months, height: 270 });
+  barChart(bars, { won: DATA.won, lost: DATA.lost, labels: DATA.months.map((m) => m[0]), height: 220 });
+
+  const r = 34, c = 2 * Math.PI * r;
+  ring.innerHTML = `<svg width="88" height="88"><circle cx="44" cy="44" r="${r}" fill="none" stroke="#CDD8DB" stroke-width="10"/>
+    <circle cx="44" cy="44" r="${r}" fill="none" stroke="#06D6A0" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c * 0.71} ${c}" transform="rotate(-90 44 44)"/></svg>`;
+
+  const first = DATA.funnel[0].value;
+  steps.innerHTML = DATA.funnel.map((f, i) => {
+    const s = stage(f.stage), prev = i ? DATA.funnel[i - 1].value : 0;
+    return `<div class="step">
+      <div class="name"><span class="dot" style="background:${s.color}"></span>${f.stage}${i ? `<span class="keep">${Math.round((f.value / prev) * 100)}% kept</span>` : ''}</div><div class="fig">${money(f.value)}</div>
+      <div class="col" style="height:${(f.value / first) * 150}px;background:${s.color};margin-top:10px"></div></div>`;
+  }).join('');
+
+  const open = ['New', 'Qualified', 'Proposal', 'Negotiation'];
+  const segHtml = open.map((n) => `<div style="flex:${DATA.board[n].total};background:${stage(n).color}"></div>`).join('');
+  seg.innerHTML = segHtml; valuebar.innerHTML = segHtml;
+  segl.innerHTML = open.map((n) => `<span><span class="dot" style="background:${stage(n).color};margin-right:6px"></span>${n}<b>${money(DATA.board[n].total, true)}</b></span>`).join('');
+
+  follow.innerHTML = DATA.followups.slice(0, 6).map((f) => `<div class="item"><span class="box"></span><div class="body">${f.text}
+      <div class="meta">${icon(f.type, 13)} <a>${f.on}</a></div></div>
+      <span class="tag ${f.overdue ? 'late' : ''}">${f.overdue ? f.overdue + 'd overdue' : f.date}</span></div>`).join('');
+
+  recent.innerHTML = DATA.recent.slice(0, 5).map((e) => {
+    const body = e.kind === 'stage'
+      ? `<span class="chip" style="background:${stage(e.from).color};color:${stage(e.from).ink}">${e.from}</span> → <span class="chip" style="background:${stage(e.to).color};color:${stage(e.to).ink}">${e.to}</span>`
+      : e.text;
+    return `<div class="item"><div class="rail"><span>${icon(e.kind, 14)}</span></div><div class="body">${body}<div class="meta"><a>${e.on}</a> · ${e.when}</div></div></div>`;
+  }).join('');
+
+  board.innerHTML = STAGES.map((s) => {
+    const b = DATA.board[s.name], closed = s.name === 'Won' || s.name === 'Lost';
+    let cards = b.deals.map((d, i) => {
+      const lifted = s.name === 'Qualified' && i === 2;
+      return `${s.name === 'Proposal' && i === 1 ? '<div class="slot"></div>' : ''}<div class="card ${lifted ? 'lifted' : ''}">
+        <div class="name">${d.name}</div><div class="org">${d.org}</div>
+        <div class="val">${money(d.value)}</div>
+        ${closed ? '' : `<div class="prob"><div style="width:${s.prob}%;background:${s.color}"></div></div>`}
+        <div class="foot"><span style="${d.late ? 'color:var(--raspberry);font-weight:600' : ''}">${d.close}</span>${d.late ? `<span class="tag late">Late · ${d.late}d</span>` : `<span>${s.prob}%</span>`}</div></div>`;
+    }).join('');
+    if (b.more) cards += `<div class="more">${b.more} more</div>`;
+    return `<div class="column ${closed ? 'closed' : ''}"><div class="col-top"><span><span class="stage-chip" style="background:${s.color};color:${s.ink}">${s.name}</span><span class="n">${b.count}</span></span><span class="plus">${icon('plus', 15)}</span></div>
+      <div class="col-sum"><b>${money(b.total)}</b><br>Expected ${money(b.expected)}</div>${cards}</div>`;
+  }).join('');
+</script>
+</body>
+</html>

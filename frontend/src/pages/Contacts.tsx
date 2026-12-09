@@ -1,3 +1,4 @@
+import { Email } from '../components/Email'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Plus } from 'lucide-react'
@@ -27,7 +28,7 @@ const columns = h.columns([
       ),
   }),
   h.accessor('job_title', { header: 'Job title', cell: (c) => c.getValue() ?? '—' }),
-  h.accessor('email', { header: 'Email', cell: (c) => c.getValue() ?? '—' }),
+  h.accessor('email', { header: 'Email', cell: (c) => <Email value={c.getValue()} /> }),
   h.accessor('phone', { header: 'Phone', cell: (c) => <span className="num">{c.getValue() ?? '—'}</span> }),
   h.accessor('status', { header: 'Status', cell: (c) => <StatusBadge status={c.getValue()} /> }),
 ])

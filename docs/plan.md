@@ -486,7 +486,7 @@ Every requirement in the spec, the phase that builds it, and the tests that prov
 | R70 | Six columns, scroll sideways | 5 | `pipeline.spec.ts`, `layout.spec.ts` |
 | R71 | Card contents, late marker, opens the deal | 5 | `Card.test.tsx`, `pipeline.spec.ts` |
 | R72 | Drag between and within columns; order kept | 5 | `test_move.py`, `board.test.ts`, `pipeline.spec.ts` |
-| R73 | Board and column totals, optimistic with rollback | 5 | `board.test.ts`, `Board.test.tsx`, `pipeline.spec.ts` |
+| R73 | Board and column totals, optimistic with rollback | 5 | `board.test.ts`, `useMoveDeal.test.tsx`, `pipeline.spec.ts` |
 | R74 | "Add deal" per column, at the top | 5 | `test_move.py`, `pipeline.spec.ts` |
 | R75 | Keyboard dragging | 5 | `pipeline.spec.ts` |
 

@@ -42,6 +42,8 @@ The MVP in `docs/spec.md` is complete.
 
 - CI: `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It installs gitleaks (checksum verified) and scans every commit on every branch before installing anything else, then installs Node 26 and the latest uv and runs `npm run check`, with the end-to-end tests in the runner's own Google Chrome. If it fails, the Playwright HTML report (written only in CI) and the test results are uploaded. It uses no secrets.
 
+- Harness discipline: `docs/IMPROVE.md`, followed at Deploy after the review fixes and before the merge, as `AGENTS.md` says.
+
 ## How to run it
 
 Needs Node 20+, [uv](https://docs.astral.sh/uv/), Google Chrome (for the end-to-end tests) and [gitleaks](https://github.com/gitleaks/gitleaks#installing) (for `npm run check`: `brew install gitleaks` on a Mac, `winget install -e --id Gitleaks.Gitleaks` on Windows).

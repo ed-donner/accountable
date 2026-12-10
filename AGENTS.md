@@ -45,4 +45,6 @@ Hooks run some of these for you:
 
 Don't weaken a check to make it pass: no disabling a rule, lowering a limit or excluding code. Fix the code. If a rule doesn't suit this project, ask first.
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md` to improve the harness.
+
 Update `docs/STATUS.md` when you finish a piece of work

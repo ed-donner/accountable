@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from fastapi import HTTPException
-from sqlalchemy import Connection, Row, case, func, or_, select
+from sqlalchemy import Connection, Row, and_, case, func, or_, select
 
 from . import config
 from .constants import OPEN_STAGES, STAGE_IDS, SYSTEM_TYPE_IDS
@@ -194,8 +194,15 @@ def timeline(conn: Connection, condition, limit: int | None = None) -> list[dict
     return [activity_out(r) for r in conn.execute(q)]
 
 
+def _stage_changes_of(deal_ids):
+    return and_(activities.c.type == "stage_change", activities.c.deal_id.in_(deal_ids))
+
+
 def contact_timeline(conn: Connection, contact_id: int) -> list[dict]:
-    return timeline(conn, activities.c.contact_id == contact_id)
+    """R52: the contact's own entries, plus the stage changes of deals they are now the main
+    contact of, including changes made before they became the main contact."""
+    their_deals = select(deals.c.id).where(deals.c.contact_id == contact_id)
+    return timeline(conn, or_(activities.c.contact_id == contact_id, _stage_changes_of(their_deals)))
 
 
 def deal_timeline(conn: Connection, deal_id: int) -> list[dict]:
@@ -206,4 +213,6 @@ def organization_timeline(conn: Connection, org_id: int) -> list[dict]:
     """Everything from the organization's contacts' and deals' timelines, each entry once."""
     org_contacts = select(contacts.c.id).where(contacts.c.organization_id == org_id)
     org_deals = select(deals.c.id).where(deals.c.organization_id == org_id)
-    return timeline(conn, or_(activities.c.contact_id.in_(org_contacts), activities.c.deal_id.in_(org_deals)))
+    contacts_deals = select(deals.c.id).where(deals.c.contact_id.in_(org_contacts))
+    return timeline(conn, or_(activities.c.contact_id.in_(org_contacts), activities.c.deal_id.in_(org_deals),
+                              _stage_changes_of(contacts_deals)))

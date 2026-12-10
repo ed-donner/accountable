@@ -50,3 +50,17 @@ def test_newest_first_with_ties_broken_by_id(api, client):
 def test_missing_record_timelines_are_404(client):
     for kind in ("contacts", "deals", "organizations"):
         assert client.get(f"/api/{kind}/999/timeline").status_code == 404
+
+
+def test_a_new_main_contact_sees_the_deals_earlier_stage_changes(api, client):
+    """R52: a contact's timeline has the stage changes of deals they are now the main contact of."""
+    org = api.org()
+    first = api.contact(name="First Contact")
+    second = api.contact(name="Second Contact", organization_id=org["id"])
+    d = api.deal(contact_id=first["id"])
+    d = api.put_deal(d, stage="qualified")
+    api.put_deal(d, contact_id=second["id"])
+    second_tl = [e["description"] for e in client.get(f"/api/contacts/{second['id']}/timeline").json()]
+    assert second_tl == ["Moved from New to Qualified"]
+    org_tl = [e["description"] for e in client.get(f"/api/organizations/{org['id']}/timeline").json()]
+    assert org_tl == ["Moved from New to Qualified"]

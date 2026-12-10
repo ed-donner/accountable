@@ -93,3 +93,17 @@ def test_the_deal_moves_to_the_top_of_its_new_column(api, client):
     assert api.put_deal(d, stage="proposal")["position"] == 0
     positions = sorted(x["position"] for x in api.ok(client.get("/api/deals")) if x["stage"] == "proposal")
     assert positions == [0, 1]
+
+
+def test_changing_contact_and_stage_together_uses_the_new_contact(api, client):
+    """Review finding 1: the entry and the promotion go to the contact the deal has after the edit."""
+    old = api.contact(name="Old Contact")
+    new = api.contact(name="New Contact")
+    d = api.deal(stage="negotiation", contact_id=old["id"])
+    api.put_deal(d, stage="won", contact_id=new["id"])
+    assert client.get(f"/api/contacts/{new['id']}").json()["status"] == "customer"
+    assert client.get(f"/api/contacts/{old['id']}").json()["status"] == "lead"
+    new_tl = [e["description"] for e in client.get(f"/api/contacts/{new['id']}/timeline").json()]
+    assert "Moved from Negotiation to Won" in new_tl
+    assert "Status changed from Lead to Customer" in new_tl
+    assert client.get(f"/api/contacts/{old['id']}/timeline").json() == []

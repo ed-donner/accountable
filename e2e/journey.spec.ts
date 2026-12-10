@@ -8,7 +8,8 @@ interface Dashboard {
 }
 
 const toNumber = (s: string | null) => Number((s ?? '').replace(/[^0-9.]/g, ''))
-const nav = (page: Page, label: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: label }).click()
+const nav = (page: Page, label: string) =>
+  page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: label }).click()
 const timeline = (page: Page) => page.getByRole('list', { name: 'Timeline' })
 
 function nextDay(iso: string): string {
@@ -79,7 +80,12 @@ test('a salesperson works one deal from first contact to won (success criteria 1
   }
   await page.keyboard.press('Space')
   await expect(card.first()).not.toHaveAttribute('aria-pressed', 'true')
-  await expect.poll(async () => (await apiGet<{ name: string; stage: string }[]>(page, '/deals')).find((d) => d.name === dealName)?.stage).toBe('won')
+  await expect
+    .poll(
+      async () =>
+        (await apiGet<{ name: string; stage: string }[]>(page, '/deals')).find((d) => d.name === dealName)?.stage,
+    )
+    .toBe('won')
 
   // 5. The contact is now a customer, the timelines show each step, the dashboard has changed.
   const check = async () => {
@@ -101,7 +107,9 @@ test('a salesperson works one deal from first contact to won (success criteria 1
     await expect(timeline(page)).toContainText('Moved from New to Won')
 
     await nav(page, 'Home')
-    await expect.poll(async () => toNumber(await page.getByTestId('kpi-won-month').textContent())).toBe(wonBefore + 23456)
+    await expect
+      .poll(async () => toNumber(await page.getByTestId('kpi-won-month').textContent()))
+      .toBe(wonBefore + 23456)
     await expect(page.getByRole('group', { name: 'Coming up' })).toContainText(call)
   }
   await check()

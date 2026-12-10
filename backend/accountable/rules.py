@@ -16,6 +16,7 @@ def now_iso() -> str:
 
 # Board positions: a dense 0..n-1 order within each stage.
 
+
 def column_size(conn: Connection, stage: str, exclude: int | None = None) -> int:
     q = select(func.count()).where(deals.c.stage == stage)
     if exclude is not None:
@@ -24,22 +25,39 @@ def column_size(conn: Connection, stage: str, exclude: int | None = None) -> int
 
 
 def close_gap(conn: Connection, stage: str, position: int) -> None:
-    conn.execute(update(deals).where(and_(deals.c.stage == stage, deals.c.position > position))
-                 .values(position=deals.c.position - 1))
+    conn.execute(
+        update(deals)
+        .where(and_(deals.c.stage == stage, deals.c.position > position))
+        .values(position=deals.c.position - 1)
+    )
 
 
 def open_slot(conn: Connection, stage: str, position: int) -> None:
-    conn.execute(update(deals).where(and_(deals.c.stage == stage, deals.c.position >= position))
-                 .values(position=deals.c.position + 1))
+    conn.execute(
+        update(deals)
+        .where(and_(deals.c.stage == stage, deals.c.position >= position))
+        .values(position=deals.c.position + 1)
+    )
 
 
 # Timeline entries written by the system.
 
+
 def add_entry(conn: Connection, type_: str, description: str, contact_id: int | None, deal_id: int | None) -> None:
     stamp = now_iso()
-    conn.execute(insert(activities).values(type=type_, description=description, occurred_at=stamp,
-                                           contact_id=contact_id, deal_id=deal_id, follow_up_date=None,
-                                           done=False, created_at=stamp, updated_at=stamp))
+    conn.execute(
+        insert(activities).values(
+            type=type_,
+            description=description,
+            occurred_at=stamp,
+            contact_id=contact_id,
+            deal_id=deal_id,
+            follow_up_date=None,
+            done=False,
+            created_at=stamp,
+            updated_at=stamp,
+        )
+    )
 
 
 def promote_to_customer(conn: Connection, contact_id: int | None) -> None:
@@ -50,8 +68,13 @@ def promote_to_customer(conn: Connection, contact_id: int | None) -> None:
     if row is None or STATUS_RANK[row.status] >= STATUS_RANK["customer"]:
         return
     conn.execute(update(contacts).where(contacts.c.id == contact_id).values(status="customer", updated_at=now_iso()))
-    add_entry(conn, "status_change",
-              f"Status changed from {STATUS_LABEL[row.status]} to {STATUS_LABEL['customer']}", contact_id, None)
+    add_entry(
+        conn,
+        "status_change",
+        f"Status changed from {STATUS_LABEL[row.status]} to {STATUS_LABEL['customer']}",
+        contact_id,
+        None,
+    )
 
 
 def change_stage(conn: Connection, deal: dict, new_stage: str, index: int = 0) -> dict:
@@ -66,13 +89,22 @@ def change_stage(conn: Connection, deal: dict, new_stage: str, index: int = 0) -
     close_gap(conn, old_stage, deal["position"])
     index = min(index, column_size(conn, new_stage))
     open_slot(conn, new_stage, index)
-    values = {"stage": new_stage, "position": index, "probability": STAGE_PROBABILITY[new_stage],
-              "updated_at": now_iso()}
+    values = {
+        "stage": new_stage,
+        "position": index,
+        "probability": STAGE_PROBABILITY[new_stage],
+        "updated_at": now_iso(),
+    }
     if new_stage in ("won", "lost"):
         values["close_date"] = config.today().isoformat()
     conn.execute(update(deals).where(deals.c.id == deal["id"]).values(**values))
-    add_entry(conn, "stage_change", f"Moved from {STAGE_LABEL[old_stage]} to {STAGE_LABEL[new_stage]}",
-              deal["contact_id"], deal["id"])
+    add_entry(
+        conn,
+        "stage_change",
+        f"Moved from {STAGE_LABEL[old_stage]} to {STAGE_LABEL[new_stage]}",
+        deal["contact_id"],
+        deal["id"],
+    )
     if new_stage == "won":
         promote_to_customer(conn, deal["contact_id"])
     return values
@@ -93,6 +125,7 @@ def move_deal(conn: Connection, deal: dict, stage: str, index: int) -> None:
 
 # Deletes (R40–R42), each in the request's one transaction.
 
+
 def organization_impact(conn: Connection, org_id: int) -> dict:
     n_contacts = conn.execute(select(func.count()).where(contacts.c.organization_id == org_id)).scalar_one()
     n_deals = conn.execute(select(func.count()).where(deals.c.organization_id == org_id)).scalar_one()
@@ -106,10 +139,12 @@ def delete_organization(conn: Connection, org_id: int) -> None:
 
 
 def contact_impact(conn: Connection, contact_id: int) -> dict:
-    only = conn.execute(select(func.count()).where(and_(activities.c.contact_id == contact_id,
-                                                        activities.c.deal_id.is_(None)))).scalar_one()
-    kept = conn.execute(select(func.count()).where(and_(activities.c.contact_id == contact_id,
-                                                        activities.c.deal_id.isnot(None)))).scalar_one()
+    only = conn.execute(
+        select(func.count()).where(and_(activities.c.contact_id == contact_id, activities.c.deal_id.is_(None)))
+    ).scalar_one()
+    kept = conn.execute(
+        select(func.count()).where(and_(activities.c.contact_id == contact_id, activities.c.deal_id.isnot(None)))
+    ).scalar_one()
     n_deals = conn.execute(select(func.count()).where(deals.c.contact_id == contact_id)).scalar_one()
     return {"activities_deleted": only, "activities_kept": kept, "deals_unlinked": n_deals}
 

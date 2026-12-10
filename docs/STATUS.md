@@ -1,13 +1,13 @@
 # Status
 
-The MVP is being built in phases, following `docs/plan.md`.
+The MVP was built in phases, following `docs/changes/mvp/plan.md`.
 
 ## Done
 
-- `docs/intent.md`: the MVP intent, with open points settled by interviewing the product owner.
+- `docs/changes/mvp/intent.md`: the MVP intent, with open points settled by interviewing the product owner.
 - `docs/spec.md`: requirements and design for the MVP.
 - Design direction chosen from three clickable mockups: the Midnight navigation rail with the pipeline strip first on the dashboard, plain type with no italics. `docs/spec.md` §5 records it.
-- `docs/plan.md`: files, order of work, risks, and seven phases with the tests that prove each.
+- `docs/changes/mvp/plan.md`: files, order of work, risks, and seven phases with the tests that prove each.
 - Phase 1, project skeleton: npm workspace and scripts, uv project, FastAPI with `/api/meta`, Vite + React app with brand tokens, bundled fonts and the navigation rail; pytest, Vitest and Playwright wired into `npm test`.
 
 - Phase 2, database and sample data: four SQLAlchemy Core tables, a new database is created and seeded on startup, `npm run seed` resets to the sample data (50 organizations, 150 contacts, 100 deals, 400 notes, calls and emails plus the matching stage and status entries).
@@ -31,9 +31,22 @@ The MVP is being built in phases, following `docs/plan.md`.
 
 The MVP in `docs/spec.md` is complete.
 
+- Docs reorganized for future changes: `docs/spec.md` now describes the whole product as it stands, with the problem statement, and is the source of truth; the MVP's intent and plan moved to `docs/changes/mvp/`; each future change gets `docs/changes/<branch name>/`. `AGENTS.md` and `docs/review.md` updated to match, and both point to the coding standards in `docs/standards.md`.
+
+- Enforced standards: `npm run check` (and `check:quick` without the end-to-end tests) runs Prettier, ESLint with the recommended TypeScript, React Hooks and jsx-a11y rules, ruff format and ruff check, a complexity limit of 15 per function, tsc and ty, gitleaks, and the tests with at least 80% unit coverage; `npm run format` fixes the formatting. What the checks found was fixed without loosening any rule:
+  - the backend's routes take their database connection as FastAPI's `Annotated` dependency; inserts read the new id with `RETURNING`; stages are a typed dictionary; the sample data generator is split into steps and still produces exactly the same data;
+  - the deal, contact and timeline components are split into smaller pieces; form dialogs no longer use `autoFocus`, since the dialog already focuses its first field (in the activity form that's now the Type choice); the organization and contact pickers say which list they control;
+  - unit tests for the list pages, the three detail pages and the pipeline board, taking frontend coverage from about 50% to over 85% on every measure.
+
+- Feedback in the loop: a lefthook pre-commit hook (`lefthook.yml`, installed by `npm install`) formats the staged files, then runs ESLint, ruff check, tsc, ty and gitleaks on the staged changes; two Claude Code hooks in `.claude/settings.json`, one running `npm run check:quick` at the end of each turn and sending failures back once, the other refusing edits to `.env`. The scripts are in `scripts/hooks/`.
+
+- CI: `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It installs gitleaks (checksum verified) and scans every commit on every branch before installing anything else, then installs Node 26 and the latest uv and runs `npm run check`, with the end-to-end tests in the runner's own Google Chrome. If it fails, the Playwright HTML report (written only in CI) and the test results are uploaded. It uses no secrets.
+
+- Harness discipline: `docs/IMPROVE.md`, followed at Deploy after the review fixes and before the merge, as `AGENTS.md` says.
+
 ## How to run it
 
-Needs Node 20+, [uv](https://docs.astral.sh/uv/) and Google Chrome (for the end-to-end tests).
+Needs Node 20+, [uv](https://docs.astral.sh/uv/), Google Chrome (for the end-to-end tests) and [gitleaks](https://github.com/gitleaks/gitleaks#installing) (for `npm run check`: `brew install gitleaks` on a Mac, `winget install -e --id Gitleaks.Gitleaks` on Windows).
 
 ```bash
 npm install        # frontend and test tooling
@@ -45,7 +58,10 @@ The first start creates `backend/data/accountable.db` and loads the sample data.
 
 ```bash
 npm run seed       # wipe the database and load the sample data again
-npm test           # backend (pytest), frontend (typecheck + Vitest), then end to end (Playwright in Chrome)
+npm test           # backend (pytest), frontend (Vitest), then end to end (Playwright in Chrome), with unit coverage ≥ 80%
+npm run check      # every check: formatting, linting, complexity, types, secrets, then npm test
+npm run check:quick  # the same without the end-to-end tests
+npm run format     # fix the formatting
 ```
 
 The end-to-end tests start their own servers on ports 8100 and 5180 with a separate database in `e2e/.data/`, so they don't touch your data.
@@ -56,4 +72,4 @@ Done in Chrome at 1440 px and 1024 px with the console open: dashboard, pipeline
 
 ## Next
 
-Ideas beyond the MVP are listed in `docs/intent.md`.
+What the product doesn't do yet is listed in `docs/spec.md` §8. Each new change starts with its own intent in `docs/changes/<branch name>/`.

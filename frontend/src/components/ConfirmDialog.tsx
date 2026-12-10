@@ -14,7 +14,13 @@ interface Props {
 export function ConfirmDialog({ open, onOpenChange, name, effect, onConfirm, busy }: Props) {
   const cancel = useRef<HTMLButtonElement>(null)
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={`Delete ${name}?`} description={effect} initialFocus={cancel}>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`Delete ${name}?`}
+      description={effect}
+      initialFocus={cancel}
+    >
       <div className="dialog-foot">
         <button ref={cancel} type="button" className="btn ghost" onClick={() => onOpenChange(false)}>
           Cancel

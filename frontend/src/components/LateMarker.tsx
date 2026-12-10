@@ -14,5 +14,9 @@ export function CloseDate({ date, late }: { date: string | null; late: boolean }
 /** "Late · 12 days" for board cards (R71). */
 export function LatePill({ date, today = new Date() }: { date: string; today?: Date | string }) {
   const days = daysBetween(date, today)
-  return <span className="badge late">Late · {days} {days === 1 ? 'day' : 'days'}</span>
+  return (
+    <span className="badge late">
+      Late · {days} {days === 1 ? 'day' : 'days'}
+    </span>
+  )
 }

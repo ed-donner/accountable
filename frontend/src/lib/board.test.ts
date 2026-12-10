@@ -12,7 +12,8 @@ const board = [
   deal({ id: 5, name: 'y', stage: 'proposal', position: 1, value: 4000, probability: 40, expected_value: 1600 }),
   deal({ id: 6, name: 'w', stage: 'won', position: 0, value: 9000, probability: 100, expected_value: 9000 }),
 ]
-const names = (deals: ReturnType<typeof applyMove>, stage: keyof ReturnType<typeof groupByStage>) => groupByStage(deals)[stage].map((d) => `${d.name}${d.position}`)
+const names = (deals: ReturnType<typeof applyMove>, stage: keyof ReturnType<typeof groupByStage>) =>
+  groupByStage(deals)[stage].map((d) => `${d.name}${d.position}`)
 
 describe('applyMove matches the backend (R72)', () => {
   it('reorders within a column with dense positions', () => {

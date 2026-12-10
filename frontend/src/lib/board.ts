@@ -18,7 +18,10 @@ export interface Totals {
 }
 
 export function totals(deals: Deal[]): Totals {
-  return deals.reduce((t, d) => ({ count: t.count + 1, value: t.value + d.value, expected: t.expected + d.expected_value }), { count: 0, value: 0, expected: 0 })
+  return deals.reduce(
+    (t, d) => ({ count: t.count + 1, value: t.value + d.value, expected: t.expected + d.expected_value }),
+    { count: 0, value: 0, expected: 0 },
+  )
 }
 
 /** R73: the board header counts open deals only. */
@@ -31,7 +34,14 @@ export function openTotals(deals: Deal[]): Totals {
  * so the screen can update before the server answers (R73). Across columns the deal takes the
  * stage's usual probability (from /api/meta) and Won or Lost close today (R31).
  */
-export function applyMove(deals: Deal[], id: number, stage: StageId, index: number, usualProbability: Record<string, number>, today: string): Deal[] {
+export function applyMove(
+  deals: Deal[],
+  id: number,
+  stage: StageId,
+  index: number,
+  usualProbability: Record<string, number>,
+  today: string,
+): Deal[] {
   const moving = deals.find((d) => d.id === id)
   if (!moving) return deals
   const cols = groupByStage(deals)

@@ -53,7 +53,11 @@ export function Pipeline() {
       ) : (
         <Board deals={deals.data} onMove={(v) => move.mutate(v)} onAdd={setAdding} />
       )}
-      <DealFormDialog open={adding !== null} onOpenChange={(o) => !o && setAdding(null)} fixedStage={adding && adding !== 'any' ? adding : undefined} />
+      <DealFormDialog
+        open={adding !== null}
+        onOpenChange={(o) => !o && setAdding(null)}
+        fixedStage={adding && adding !== 'any' ? adding : undefined}
+      />
     </>
   )
 }

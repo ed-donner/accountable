@@ -6,12 +6,22 @@ import { mockApi, renderWithApp } from '../test/render'
 import { contact, meta, org } from '../test/fixtures'
 
 const orgs = [org(1, 'Northwind'), org(2, 'Globex')]
-const contacts = [contact(10, 'Ann North', 1, 'Northwind'), contact(11, 'Bob North', 1, 'Northwind'), contact(20, 'Gina Globex', 2, 'Globex'), contact(30, 'Solo Person', null)]
+const contacts = [
+  contact(10, 'Ann North', 1, 'Northwind'),
+  contact(11, 'Bob North', 1, 'Northwind'),
+  contact(20, 'Gina Globex', 2, 'Globex'),
+  contact(30, 'Solo Person', null),
+]
 
 afterEach(() => vi.unstubAllGlobals())
 
 function setup(props: Partial<Parameters<typeof DealFormDialog>[0]> = {}) {
-  const fetch = mockApi({ 'GET /organizations': orgs, 'GET /contacts': contacts, 'GET /meta': meta, 'POST /deals': (init: RequestInit | undefined) => ({ id: 1, ...JSON.parse(String(init?.body)) }) })
+  const fetch = mockApi({
+    'GET /organizations': orgs,
+    'GET /contacts': contacts,
+    'GET /meta': meta,
+    'POST /deals': (init: RequestInit | undefined) => ({ id: 1, ...JSON.parse(String(init?.body)) }),
+  })
   renderWithApp(<DealFormDialog open onOpenChange={() => {}} {...props} />)
   return fetch
 }
@@ -66,6 +76,11 @@ describe('DealFormDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(fetch.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(true))
     const post = fetch.mock.calls.find(([, init]) => init?.method === 'POST')!
-    expect(JSON.parse(String(post[1]!.body))).toMatchObject({ name: 'Scanners', stage: 'proposal', value: 48500, probability: null })
+    expect(JSON.parse(String(post[1]!.body))).toMatchObject({
+      name: 'Scanners',
+      stage: 'proposal',
+      value: 48500,
+      probability: null,
+    })
   })
 })

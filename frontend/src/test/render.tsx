@@ -22,7 +22,7 @@ export function mockApi(routes: Record<string, unknown | Handler>) {
     const key = `${init?.method ?? 'GET'} ${url}`
     if (!(key in routes)) return new Response(JSON.stringify({ detail: `no mock for ${key}` }), { status: 500 })
     const r = routes[key]
-    const body = await (typeof r === "function" ? (r as Handler)(init, url) : r)
+    const body = await (typeof r === 'function' ? (r as Handler)(init, url) : r)
     if (body instanceof Response) return body
     return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
   })

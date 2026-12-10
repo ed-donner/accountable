@@ -12,8 +12,20 @@ interface Contact {
 async function newContactWithDeal(page: Page, status: 'lead' | 'qualified') {
   const orgs = await apiGet<{ id: number; name: string }[]>(page, '/organizations')
   const org = orgs[0]
-  const contact = await (await page.request.post('/api/contacts', { data: { name: uniq('Tess Timeline'), status, organization_id: org.id } })).json()
-  const deal = await (await page.request.post('/api/deals', { data: { name: uniq('Timeline Deal'), value: 12000, contact_id: contact.id, organization_id: org.id, stage: 'negotiation' } })).json()
+  const contact = await (
+    await page.request.post('/api/contacts', { data: { name: uniq('Tess Timeline'), status, organization_id: org.id } })
+  ).json()
+  const deal = await (
+    await page.request.post('/api/deals', {
+      data: {
+        name: uniq('Timeline Deal'),
+        value: 12000,
+        contact_id: contact.id,
+        organization_id: org.id,
+        stage: 'negotiation',
+      },
+    })
+  ).json()
   return { org, contact, deal }
 }
 
@@ -58,22 +70,39 @@ test('log, edit, complete and delete activities on a contact and a deal (R50–R
   const call = timeline(page).getByRole('listitem').filter({ hasText: 'Discussed delivery dates' })
   await call.getByRole('button', { name: /Actions for/ }).click()
   await page.getByRole('menuitem', { name: 'Edit' }).click()
-  await page.getByRole('dialog').getByLabel(/What happened/).fill('Agreed delivery dates')
+  await page
+    .getByRole('dialog')
+    .getByLabel(/What happened/)
+    .fill('Agreed delivery dates')
   await save(page)
   const edited = timeline(page).getByRole('listitem').filter({ hasText: 'Agreed delivery dates' })
   await edited.getByRole('checkbox').check()
   await expect(edited).toContainText('Done')
   await page.reload()
-  await expect(timeline(page).getByRole('listitem').filter({ hasText: 'Agreed delivery dates' }).getByRole('checkbox')).toBeChecked()
-  await timeline(page).getByRole('listitem').filter({ hasText: 'Agreed delivery dates' }).getByRole('checkbox').uncheck()
-  await expect(timeline(page).getByRole('listitem').filter({ hasText: 'Agreed delivery dates' })).not.toContainText('Done')
-  await timeline(page).getByRole('listitem').filter({ hasText: 'Agreed delivery dates' }).getByRole('button', { name: /Actions for/ }).click()
+  await expect(
+    timeline(page).getByRole('listitem').filter({ hasText: 'Agreed delivery dates' }).getByRole('checkbox'),
+  ).toBeChecked()
+  await timeline(page)
+    .getByRole('listitem')
+    .filter({ hasText: 'Agreed delivery dates' })
+    .getByRole('checkbox')
+    .uncheck()
+  await expect(timeline(page).getByRole('listitem').filter({ hasText: 'Agreed delivery dates' })).not.toContainText(
+    'Done',
+  )
+  await timeline(page)
+    .getByRole('listitem')
+    .filter({ hasText: 'Agreed delivery dates' })
+    .getByRole('button', { name: /Actions for/ })
+    .click()
   await page.getByRole('menuitem', { name: 'Delete' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
   await expect(timeline(page)).not.toContainText('Agreed delivery dates')
 })
 
-test('a stage change from the deal page shows on the deal and the contact; winning makes a lead a customer (R31)', async ({ page }) => {
+test('a stage change from the deal page shows on the deal and the contact; winning makes a lead a customer (R31)', async ({
+  page,
+}) => {
   const { contact, deal } = await newContactWithDeal(page, 'lead')
   await page.goto(`/deals/${deal.id}`)
   await page.getByRole('region', { name: 'Details' }).getByRole('combobox').selectOption('won')

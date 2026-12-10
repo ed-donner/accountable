@@ -12,7 +12,11 @@ interface Row {
 }
 
 const h = columnHelper<Row>()
-const columns = h.columns([h.accessor('name', { header: 'Name' }), h.accessor('city', { header: 'City' }), h.accessor('value', { header: 'Value' })])
+const columns = h.columns([
+  h.accessor('name', { header: 'Name' }),
+  h.accessor('city', { header: 'City' }),
+  h.accessor('value', { header: 'Value' }),
+])
 
 const rows: Row[] = Array.from({ length: 30 }, (_, i) => ({
   id: i + 1,
@@ -21,17 +25,24 @@ const rows: Row[] = Array.from({ length: 30 }, (_, i) => ({
   value: (i * 7) % 30,
 }))
 
-let location = ''
+/** Shows the current query string, so the tests can check what's kept in the URL. */
 function Spy() {
-  location = useLocation().search
-  return null
+  return <output data-testid="location">{useLocation().search}</output>
 }
+const search = () => screen.getByTestId('location').textContent ?? ''
 
 function renderTable(url = '/', data = rows) {
   const handlers = { onOpen: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn() }
   render(
     <MemoryRouter initialEntries={[url]}>
-      <DataTable data={data} columns={columns} noun="person" searchLabel="Search people" rowLabel={(r: Row) => r.name} {...handlers} />
+      <DataTable
+        data={data}
+        columns={columns}
+        noun="person"
+        searchLabel="Search people"
+        rowLabel={(r: Row) => r.name}
+        {...handlers}
+      />
       <Spy />
     </MemoryRouter>,
   )
@@ -49,7 +60,7 @@ describe('DataTable', () => {
     expect(screen.getByText('Page 1 of 2')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Next page' }))
     expect(bodyRows()).toHaveLength(5)
-    expect(location).toContain('page=2')
+    expect(search()).toContain('page=2')
   })
 
   it('searches any column, ignoring case (R10)', async () => {
@@ -57,7 +68,7 @@ describe('DataTable', () => {
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search people' }), 'LISBON')
     expect(bodyRows()).toHaveLength(10)
     expect(screen.getByText('10 persons of 30')).toBeInTheDocument()
-    expect(location).toContain('q=LISBON')
+    expect(search()).toContain('q=LISBON')
   })
 
   it('says when nothing matches', async () => {
@@ -75,10 +86,10 @@ describe('DataTable', () => {
     await userEvent.click(heading)
     expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'descending')
     expect(firstCell()).toBe('Person 30')
-    expect(location).toContain('sort=-name')
+    expect(search()).toContain('sort=-name')
     await userEvent.click(heading)
     expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'none')
-    expect(location).not.toContain('sort')
+    expect(search()).not.toContain('sort')
   })
 
   it('reads search, sort and page from the URL', () => {

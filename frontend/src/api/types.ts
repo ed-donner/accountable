@@ -104,7 +104,14 @@ export interface DashboardData {
   }
   monthly: { month: string; revenue_won: number; won_count: number; lost_count: number }[]
   funnel: { stage: StageId; value: number; count: number }[]
-  stages: { stage: StageId; count: number; value: number; expected: number | null; late: number; top: { id: number; name: string; value: number; is_late: boolean }[] }[]
+  stages: {
+    stage: StageId
+    count: number
+    value: number
+    expected: number | null
+    late: number
+    top: { id: number; name: string; value: number; is_late: boolean }[]
+  }[]
   overdue: Activity[]
   upcoming: Activity[]
   recent: Activity[]

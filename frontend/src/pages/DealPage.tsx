@@ -26,7 +26,15 @@ export function DealPage() {
   // R31: the same backend rule as the board and the edit form.
   const move = useChange(
     ({ d, stage }: { d: Deal; stage: StageId }) =>
-      api.put<Deal>(`/deals/${d.id}`, { name: d.name, organization_id: d.organization_id, contact_id: d.contact_id, stage, value: d.value, probability: d.probability, close_date: d.close_date }),
+      api.put<Deal>(`/deals/${d.id}`, {
+        name: d.name,
+        organization_id: d.organization_id,
+        contact_id: d.contact_id,
+        stage,
+        value: d.value,
+        probability: d.probability,
+        close_date: d.close_date,
+      }),
     { what: 'deal', success: 'Stage changed' },
   )
 
@@ -62,7 +70,18 @@ export function DealPage() {
             <h2 id="deal-details">Details</h2>
             <label className="field" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <span>Stage</span>
-              <select value={d.stage} disabled={move.isPending} onChange={(e) => move.mutate({ d, stage: e.target.value as StageId })} style={{ minHeight: 36, padding: '4px 10px', border: '1px solid rgba(7,59,76,.2)', borderRadius: 8, background: '#fff' }}>
+              <select
+                value={d.stage}
+                disabled={move.isPending}
+                onChange={(e) => move.mutate({ d, stage: e.target.value as StageId })}
+                style={{
+                  minHeight: 36,
+                  padding: '4px 10px',
+                  border: '1px solid rgba(7,59,76,.2)',
+                  borderRadius: 8,
+                  background: '#fff',
+                }}
+              >
                 {STAGE_IDS.map((s) => (
                   <option key={s} value={s}>
                     {STAGE_LABELS[s]}
@@ -73,7 +92,9 @@ export function DealPage() {
           </div>
           <dl className="fields">
             <dt>Organization</dt>
-            <dd>{d.organization_id ? <Link to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link> : '—'}</dd>
+            <dd>
+              {d.organization_id ? <Link to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link> : '—'}
+            </dd>
             <dt>Main contact</dt>
             <dd>{d.contact_id ? <Link to={`/contacts/${d.contact_id}`}>{d.contact_name}</Link> : '—'}</dd>
             <dt>Value</dt>

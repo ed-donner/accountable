@@ -43,7 +43,10 @@ export function Contacts() {
   const del = useDelete('contacts')
 
   const all = contacts.data ?? []
-  const counts = Object.fromEntries(STATUS_IDS.map((s) => [s, all.filter((c) => c.status === s).length])) as Record<StatusId, number>
+  const counts = Object.fromEntries(STATUS_IDS.map((s) => [s, all.filter((c) => c.status === s).length])) as Record<
+    StatusId,
+    number
+  >
   const shown = status ? all.filter((c) => c.status === status) : all
 
   const setStatus = (s: StatusId | null) =>
@@ -103,7 +106,12 @@ export function Contacts() {
           }
         />
       )}
-      <ContactFormDialog open={adding || !!editing} onOpenChange={(o) => !o && (setAdding(false), setEditing(null))} contact={editing} defaults={{ status: status ?? 'lead' }} />
+      <ContactFormDialog
+        open={adding || !!editing}
+        onOpenChange={(o) => !o && (setAdding(false), setEditing(null))}
+        contact={editing}
+        defaults={{ status: status ?? 'lead' }}
+      />
       {del.dialog}
     </>
   )

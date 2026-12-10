@@ -16,7 +16,13 @@ export function Rail() {
         A
       </div>
       {ITEMS.map(({ to, label, title, icon: Icon, end }) => (
-        <NavLink key={to} to={to} end={end} title={title} className={({ isActive }) => `rail-link${isActive ? ' active' : ''}`}>
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          title={title}
+          className={({ isActive }) => `rail-link${isActive ? ' active' : ''}`}
+        >
           <Icon size={22} strokeWidth={1.8} aria-hidden />
           <span>{label}</span>
         </NavLink>

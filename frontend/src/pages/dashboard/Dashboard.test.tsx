@@ -24,8 +24,24 @@ const task = (id: number, follow_up_date: string, description: string): Activity
 
 const data: DashboardData = {
   today: '2026-06-15',
-  kpis: { open_value: 7000, open_count: 3, expected_revenue: 3500, won_this_month: 500, won_last_month: 400, won_this_month_count: 1, win_rate: 75, won_12m_count: 3, lost_12m_count: 1, late_count: 2 },
-  monthly: Array.from({ length: 12 }, (_, i) => ({ month: `2026-${String(i + 1).padStart(2, '0')}`, revenue_won: i * 100, won_count: i % 3, lost_count: i % 2 })),
+  kpis: {
+    open_value: 7000,
+    open_count: 3,
+    expected_revenue: 3500,
+    won_this_month: 500,
+    won_last_month: 400,
+    won_this_month_count: 1,
+    win_rate: 75,
+    won_12m_count: 3,
+    lost_12m_count: 1,
+    late_count: 2,
+  },
+  monthly: Array.from({ length: 12 }, (_, i) => ({
+    month: `2026-${String(i + 1).padStart(2, '0')}`,
+    revenue_won: i * 100,
+    won_count: i % 3,
+    lost_count: i % 2,
+  })),
   funnel: [
     { stage: 'new', value: 9100, count: 6 },
     { stage: 'qualified', value: 8100, count: 5 },
@@ -47,7 +63,13 @@ const data: DashboardData = {
 }
 
 function setup() {
-  return mockApi({ 'GET /dashboard': data, 'GET /meta': meta, 'PATCH /activities/1/done': { id: 1 }, 'GET /organizations': [], 'GET /contacts': [] })
+  return mockApi({
+    'GET /dashboard': data,
+    'GET /meta': meta,
+    'PATCH /activities/1/done': { id: 1 },
+    'GET /organizations': [],
+    'GET /contacts': [],
+  })
 }
 
 describe('Dashboard', () => {
@@ -84,7 +106,12 @@ describe('Dashboard', () => {
     expect(within(coming).getByText('Today')).toBeInTheDocument()
     expect(within(coming).getByText('18 Jun')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('checkbox', { name: 'Mark done: Chase the contract' }))
-    await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/activities/1/done', expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ done: true }) })))
+    await waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith(
+        '/api/activities/1/done',
+        expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ done: true }) }),
+      ),
+    )
   })
 
   it('shows each follow-up type and the due date of overdue ones (R65)', async () => {
@@ -104,7 +131,12 @@ describe('Dashboard', () => {
     expect(undo).toBeChecked()
     expect(screen.queryByText('1 overdue')).not.toBeInTheDocument()
     await userEvent.click(undo)
-    await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/activities/1/done', expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ done: false }) })))
+    await waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith(
+        '/api/activities/1/done',
+        expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ done: false }) }),
+      ),
+    )
     expect(await screen.findByRole('checkbox', { name: 'Mark done: Chase the contract' })).not.toBeChecked()
     expect(screen.getByText('1 overdue')).toBeInTheDocument()
   })

@@ -59,11 +59,14 @@ class Api:
         return self.ok(self.c.post("/api/deals", json={"name": "Scanners", "value": 1000, **kw}), 201)
 
     def put_deal(self, deal, **changes):
-        body = {k: deal[k] for k in ("name", "organization_id", "contact_id", "stage", "value", "probability", "close_date")}
+        body = {
+            k: deal[k] for k in ("name", "organization_id", "contact_id", "stage", "value", "probability", "close_date")
+        }
         return self.ok(self.c.put(f"/api/deals/{deal['id']}", json={**body, **changes}))
 
     def entries(self, engine, **where):
         from sqlalchemy import select
+
         q = select(db.activities).order_by(db.activities.c.id)
         for k, v in where.items():
             q = q.where(db.activities.c[k] == v)
@@ -72,11 +75,20 @@ class Api:
 
     def activity(self, engine, contact_id=None, deal_id=None, type_="note", description="Called"):
         from sqlalchemy import insert
+
         with engine.begin() as conn:
-            return conn.execute(insert(db.activities).values(
-                type=type_, description=description, occurred_at="2026-06-01T10:00:00", contact_id=contact_id,
-                deal_id=deal_id, done=False, created_at="2026-06-01T10:00:00", updated_at="2026-06-01T10:00:00",
-            )).inserted_primary_key[0]
+            return conn.execute(
+                insert(db.activities).values(
+                    type=type_,
+                    description=description,
+                    occurred_at="2026-06-01T10:00:00",
+                    contact_id=contact_id,
+                    deal_id=deal_id,
+                    done=False,
+                    created_at="2026-06-01T10:00:00",
+                    updated_at="2026-06-01T10:00:00",
+                )
+            ).inserted_primary_key[0]
 
 
 @pytest.fixture

@@ -32,7 +32,11 @@ test('the status filter shows counts and filters the table (R16)', async ({ page
   const counts = await apiGet<Record<string, number>>(page, '/contacts/status-counts')
   await page.goto('/contacts')
   const filter = page.getByRole('group', { name: 'Filter by status' })
-  for (const [label, key] of [['Lead', 'lead'], ['Qualified', 'qualified'], ['Customer', 'customer']]) {
+  for (const [label, key] of [
+    ['Lead', 'lead'],
+    ['Qualified', 'qualified'],
+    ['Customer', 'customer'],
+  ]) {
     const button = filter.getByRole('button', { name: new RegExp(`^${label}`) })
     await expect(button).toContainText(String(counts[key]))
     await button.click()

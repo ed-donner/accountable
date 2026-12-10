@@ -24,8 +24,14 @@ def test_logged_from_a_contact_links_the_contact_only(api):
 
 def test_fields(api, client):
     c = api.contact()
-    a = log(api, contact_id=c["id"], type="email", description="Sent the proposal", occurred_at="2026-06-10T14:30:00",
-            follow_up_date="2026-06-20")
+    a = log(
+        api,
+        contact_id=c["id"],
+        type="email",
+        description="Sent the proposal",
+        occurred_at="2026-06-10T14:30:00",
+        follow_up_date="2026-06-20",
+    )
     assert a["occurred_at"] == "2026-06-10T14:30:00" and a["follow_up_date"] == "2026-06-20"
     assert a["done"] is False and a["system"] is False
     assert log(api, contact_id=c["id"])["occurred_at"] == "2026-06-15T12:00:00"  # defaults to now
@@ -49,8 +55,12 @@ def test_validation(api, client):
 def test_edit_and_delete(api, client):
     c = api.contact()
     a = log(api, contact_id=c["id"])
-    edited = api.ok(client.put(f"/api/activities/{a['id']}", json={"type": "note", "description": "Changed",
-                                                                  "occurred_at": a["occurred_at"]}))
+    edited = api.ok(
+        client.put(
+            f"/api/activities/{a['id']}",
+            json={"type": "note", "description": "Changed", "occurred_at": a["occurred_at"]},
+        )
+    )
     assert (edited["type"], edited["description"], edited["contact_id"]) == ("note", "Changed", c["id"])
     assert client.delete(f"/api/activities/{a['id']}").status_code == 204
     assert client.delete(f"/api/activities/{a['id']}").status_code == 404

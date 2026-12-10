@@ -21,11 +21,25 @@ const columns = h.columns([
   h.accessor('name', { header: 'Name', cell: (c) => <strong>{c.getValue()}</strong> }),
   h.accessor('organization_name', {
     header: 'Organization',
-    cell: (c) => (c.row.original.organization_id ? <Link to={`/organizations/${c.row.original.organization_id}`} onClick={stopping}>{c.getValue()}</Link> : '—'),
+    cell: (c) =>
+      c.row.original.organization_id ? (
+        <Link to={`/organizations/${c.row.original.organization_id}`} onClick={stopping}>
+          {c.getValue()}
+        </Link>
+      ) : (
+        '—'
+      ),
   }),
   h.accessor('contact_name', {
     header: 'Contact',
-    cell: (c) => (c.row.original.contact_id ? <Link to={`/contacts/${c.row.original.contact_id}`} onClick={stopping}>{c.getValue()}</Link> : '—'),
+    cell: (c) =>
+      c.row.original.contact_id ? (
+        <Link to={`/contacts/${c.row.original.contact_id}`} onClick={stopping}>
+          {c.getValue()}
+        </Link>
+      ) : (
+        '—'
+      ),
   }),
   // Sort stages in pipeline order, not alphabetically.
   h.accessor((d) => STAGE_IDS.indexOf(d.stage), {
@@ -35,9 +49,15 @@ const columns = h.columns([
     meta: { searchText: (d: Deal) => STAGE_LABELS[d.stage] },
   }),
   h.accessor('value', { header: 'Value', cell: (c) => <Money value={c.getValue()} /> }),
-  h.accessor('probability', { header: 'Probability', cell: (c) => <span className="num">{formatPercent(c.getValue())}</span> }),
+  h.accessor('probability', {
+    header: 'Probability',
+    cell: (c) => <span className="num">{formatPercent(c.getValue())}</span>,
+  }),
   h.accessor('expected_value', { header: 'Expected revenue', cell: (c) => <Money value={c.getValue()} /> }),
-  h.accessor('close_date', { header: 'Close date', cell: (c) => <CloseDate date={c.getValue()} late={c.row.original.is_late} /> }),
+  h.accessor('close_date', {
+    header: 'Close date',
+    cell: (c) => <CloseDate date={c.getValue()} late={c.row.original.is_late} />,
+  }),
 ])
 
 export function Deals() {
@@ -81,7 +101,11 @@ export function Deals() {
           }
         />
       )}
-      <DealFormDialog open={adding || !!editing} onOpenChange={(o) => !o && (setAdding(false), setEditing(null))} deal={editing} />
+      <DealFormDialog
+        open={adding || !!editing}
+        onOpenChange={(o) => !o && (setAdding(false), setEditing(null))}
+        deal={editing}
+      />
       {del.dialog}
     </>
   )

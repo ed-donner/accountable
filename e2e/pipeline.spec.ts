@@ -42,7 +42,14 @@ const deal = (page: Page, id: number) => apiGet<Deal>(page, `/deals/${id}`)
 
 test('six columns, New to Lost; late cards marked; a card opens its deal (R70, R71)', async ({ page }) => {
   await page.goto('/pipeline')
-  await expect(page.locator('.board-column h2')).toHaveText(['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost'])
+  await expect(page.locator('.board-column h2')).toHaveText([
+    'New',
+    'Qualified',
+    'Proposal',
+    'Negotiation',
+    'Won',
+    'Lost',
+  ])
   await expect(page.locator('.deal-card', { hasText: /Late · \d+ days?/ }).first()).toBeVisible()
   const first = column(page, 'New').locator('.deal-card').first()
   const name = (await first.locator('.deal-card-name').textContent())!
@@ -89,12 +96,13 @@ test('dragging within a column reorders it, and the order is kept after a reload
   await page.goto('/pipeline')
   const col = column(page, 'Qualified')
   const names = () => col.locator('.deal-card-name').allTextContents()
-  expect((await names()).slice(0, 2)).toEqual([upper.name, lower.name])
+  // The board loads its deals after the page opens, so wait for them rather than reading once.
+  await expect.poll(async () => (await names()).slice(0, 2)).toEqual([upper.name, lower.name])
   await drag(page, card(page, lower.name), card(page, upper.name), 'top')
   await expect.poll(async () => (await names()).slice(0, 2)).toEqual([lower.name, upper.name])
   await expect.poll(async () => (await deal(page, lower.id)).position).toBe(0)
   await page.reload()
-  expect((await names()).slice(0, 2)).toEqual([lower.name, upper.name])
+  await expect.poll(async () => (await names()).slice(0, 2)).toEqual([lower.name, upper.name])
   expect((await deal(page, lower.id)).stage).toBe('qualified')
 })
 

@@ -35,14 +35,23 @@ def build(conn: Connection) -> dict:
 
     deals = repo.list_deals(conn)
     open_deals = [d for d in deals if d["stage"] in OPEN_STAGES]
-    in_window = [d for d in deals if d["stage"] in ("won", "lost") and d["close_date"]
-                 and window_start <= d["close_date"] <= window_end]
+    in_window = [
+        d
+        for d in deals
+        if d["stage"] in ("won", "lost") and d["close_date"] and window_start <= d["close_date"] <= window_end
+    ]
     won = [d for d in in_window if d["stage"] == "won"]
     lost = [d for d in in_window if d["stage"] == "lost"]
 
     def won_in(month: str) -> float:
-        return round(sum(d["value"] for d in deals if d["stage"] == "won" and d["close_date"]
-                         and _month_key(d["close_date"]) == month), 2)
+        return round(
+            sum(
+                d["value"]
+                for d in deals
+                if d["stage"] == "won" and d["close_date"] and _month_key(d["close_date"]) == month
+            ),
+            2,
+        )
 
     last_month = _month_start(today, 1).strftime("%Y-%m")
     kpis = {
@@ -60,12 +69,14 @@ def build(conn: Connection) -> dict:
 
     monthly = []
     for m in months:
-        monthly.append({
-            "month": m,
-            "revenue_won": round(sum(d["value"] for d in won if _month_key(d["close_date"]) == m), 2),
-            "won_count": sum(1 for d in won if _month_key(d["close_date"]) == m),
-            "lost_count": sum(1 for d in lost if _month_key(d["close_date"]) == m),
-        })
+        monthly.append(
+            {
+                "month": m,
+                "revenue_won": round(sum(d["value"] for d in won if _month_key(d["close_date"]) == m), 2),
+                "won_count": sum(1 for d in won if _month_key(d["close_date"]) == m),
+                "lost_count": sum(1 for d in lost if _month_key(d["close_date"]) == m),
+            }
+        )
 
     # R63: how much value reaches each stage: deals now at that stage or later, counting open
     # deals and deals won in the last 12 months; lost deals aren't counted.
@@ -79,14 +90,16 @@ def build(conn: Connection) -> dict:
     for stage in STAGE_IDS:
         items = [d for d in (open_deals if stage in OPEN_STAGES else in_window) if d["stage"] == stage]
         items.sort(key=lambda d: d["position"])
-        stages.append({
-            "stage": stage,
-            "count": len(items),
-            "value": round(sum(d["value"] for d in items), 2),
-            "expected": round(sum(d["expected_value"] for d in items), 2) if stage in OPEN_STAGES else None,
-            "late": sum(1 for d in items if d["is_late"]),
-            "top": [{k: d[k] for k in ("id", "name", "value", "is_late")} for d in items[:3]],
-        })
+        stages.append(
+            {
+                "stage": stage,
+                "count": len(items),
+                "value": round(sum(d["value"] for d in items), 2),
+                "expected": round(sum(d["expected_value"] for d in items), 2) if stage in OPEN_STAGES else None,
+                "late": sum(1 for d in items if d["is_late"]),
+                "top": [{k: d[k] for k in ("id", "name", "value", "is_late")} for d in items[:3]],
+            }
+        )
 
     tasks = and_(activities.c.follow_up_date.isnot(None), activities.c.done.is_(False))
     week = (today + dt.timedelta(days=7)).isoformat()
@@ -95,9 +108,20 @@ def build(conn: Connection) -> dict:
         return sorted(rows, key=lambda a: (a["follow_up_date"], a["occurred_at"], a["id"]))
 
     overdue = by_due(repo.timeline(conn, and_(tasks, activities.c.follow_up_date < today.isoformat())))
-    upcoming = by_due(repo.timeline(conn, and_(tasks, activities.c.follow_up_date >= today.isoformat(),
-                                               activities.c.follow_up_date <= week)))
+    upcoming = by_due(
+        repo.timeline(
+            conn, and_(tasks, activities.c.follow_up_date >= today.isoformat(), activities.c.follow_up_date <= week)
+        )
+    )
     recent = repo.timeline(conn, activities.c.id.isnot(None), limit=10)
 
-    return {"today": today.isoformat(), "kpis": kpis, "monthly": monthly, "funnel": funnel, "stages": stages,
-            "overdue": overdue, "upcoming": upcoming, "recent": recent}
+    return {
+        "today": today.isoformat(),
+        "kpis": kpis,
+        "monthly": monthly,
+        "funnel": funnel,
+        "stages": stages,
+        "overdue": overdue,
+        "upcoming": upcoming,
+        "recent": recent,
+    }

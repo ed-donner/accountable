@@ -53,7 +53,13 @@ export function ContactPage() {
             </div>
             <dl className="fields">
               <dt>Organization</dt>
-              <dd>{c.organization_id ? <Link to={`/organizations/${c.organization_id}`}>{c.organization_name}</Link> : '—'}</dd>
+              <dd>
+                {c.organization_id ? (
+                  <Link to={`/organizations/${c.organization_id}`}>{c.organization_name}</Link>
+                ) : (
+                  '—'
+                )}
+              </dd>
               <dt>Job title</dt>
               <dd>{c.job_title ?? '—'}</dd>
               <dt>Email</dt>
@@ -75,7 +81,11 @@ export function ContactPage() {
         <TimelinePanel kind="contacts" id={c.id} canLog={true} />
       </div>
       <ContactFormDialog open={dialog === 'edit'} onOpenChange={close} contact={c} />
-      <DealFormDialog open={dialog === 'deal'} onOpenChange={close} defaults={{ contact_id: c.id, organization_id: c.organization_id }} />
+      <DealFormDialog
+        open={dialog === 'deal'}
+        onOpenChange={close}
+        defaults={{ contact_id: c.id, organization_id: c.organization_id }}
+      />
       {del.dialog}
     </>
   )

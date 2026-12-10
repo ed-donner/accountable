@@ -25,29 +25,57 @@ export function ContactFormDialog({ open, onOpenChange, contact, defaults }: Pro
   )
 }
 
-function ContactFormBody({ contact, defaults, onDone }: { contact?: Contact | null; defaults?: Props['defaults']; onDone: () => void }) {
+/** The form's starting values: the contact being edited, or the defaults for a new one. */
+export function contactDefaults(contact?: Contact | null, defaults?: Props['defaults']) {
+  if (contact)
+    return {
+      name: contact.name,
+      email: contact.email ?? '',
+      phone: contact.phone ?? '',
+      job_title: contact.job_title ?? '',
+      organization_id: contact.organization_id,
+      status: contact.status,
+    }
+  return {
+    name: '',
+    email: '',
+    phone: '',
+    job_title: '',
+    organization_id: defaults?.organization_id ?? null,
+    status: defaults?.status ?? 'lead',
+  }
+}
+
+function ContactFormBody({
+  contact,
+  defaults,
+  onDone,
+}: {
+  contact?: Contact | null
+  defaults?: Props['defaults']
+  onDone: () => void
+}) {
   const orgs = useOrganizations()
   const form = useForm({
     resolver: zodResolver(contactSchema),
-    defaultValues: {
-      name: contact?.name ?? '',
-      email: contact?.email ?? '',
-      phone: contact?.phone ?? '',
-      job_title: contact?.job_title ?? '',
-      organization_id: contact ? contact.organization_id : (defaults?.organization_id ?? null),
-      status: contact?.status ?? defaults?.status ?? 'lead',
+    defaultValues: contactDefaults(contact, defaults),
+  })
+  const save = useChange(
+    (body: unknown) =>
+      contact ? api.put<Contact>(`/contacts/${contact.id}`, body) : api.post<Contact>('/contacts', body),
+    {
+      what: 'contact',
+      success: 'Contact saved',
     },
-  })
-  const save = useChange((body: unknown) => (contact ? api.put<Contact>(`/contacts/${contact.id}`, body) : api.post<Contact>('/contacts', body)), {
-    what: 'contact',
-    success: 'Contact saved',
-  })
+  )
   const { errors } = form.formState
-  const submit = form.handleSubmit((body) => save.mutate(body, { onSuccess: onDone, onError: (e) => applyServerErrors(e, form.setError) }))
+  const submit = form.handleSubmit((body) =>
+    save.mutate(body, { onSuccess: onDone, onError: (e) => applyServerErrors(e, form.setError) }),
+  )
   return (
     <form onSubmit={submit} noValidate>
       <Field id="contact-name" label="Name" required error={errors.name?.message}>
-        <input id="contact-name" autoFocus aria-invalid={!!errors.name} {...form.register('name')} />
+        <input id="contact-name" aria-invalid={!!errors.name} {...form.register('name')} />
       </Field>
       <div className="two">
         <Field id="contact-email" label="Email" error={errors.email?.message}>

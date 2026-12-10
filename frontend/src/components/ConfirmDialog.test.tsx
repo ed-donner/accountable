@@ -8,7 +8,15 @@ describe('ConfirmDialog (R14, R43)', () => {
   it('names the record, states the effect and starts on Cancel', async () => {
     const onConfirm = vi.fn()
     const onOpenChange = vi.fn()
-    render(<ConfirmDialog open name="Northwind Traders" effect={organizationEffect({ contacts: 4, deals: 3 })} onConfirm={onConfirm} onOpenChange={onOpenChange} />)
+    render(
+      <ConfirmDialog
+        open
+        name="Northwind Traders"
+        effect={organizationEffect({ contacts: 4, deals: 3 })}
+        onConfirm={onConfirm}
+        onOpenChange={onOpenChange}
+      />,
+    )
     expect(screen.getByRole('heading', { name: 'Delete Northwind Traders?' })).toBeInTheDocument()
     expect(screen.getByText('Its 4 contacts and 3 deals will be kept, with no organization.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()

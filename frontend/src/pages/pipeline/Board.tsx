@@ -47,7 +47,8 @@ export const boardKeyboardCoordinates: KeyboardCoordinateGetter = (event, args) 
   return rect ? { x: rect.left, y: rect.top } : undefined
 }
 
-const toOrder = (cols: Columns): Order => Object.fromEntries(STAGE_IDS.map((s) => [s, cols[s].map((d) => d.id)])) as Order
+const toOrder = (cols: Columns): Order =>
+  Object.fromEntries(STAGE_IDS.map((s) => [s, cols[s].map((d) => d.id)])) as Order
 
 /**
  * Six columns with dnd-kit (R70–R75). While a card is dragged, the board keeps its own order so
@@ -64,7 +65,10 @@ export function Board({ deals, onMove, onAdd }: Props) {
   const sensors = useSensors(
     // A small distance before a drag starts, so a click still opens the deal.
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: boardKeyboardCoordinates, keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space'] } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: boardKeyboardCoordinates,
+      keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space'] },
+    }),
   )
 
   const stageOf = (id: UniqueIdentifier, o: Order = order): StageId | undefined => {
@@ -82,8 +86,10 @@ export function Board({ deals, onMove, onAdd }: Props) {
   }
   const announcements: Announcements = {
     onDragStart: ({ active }) => `Picked up ${name(active.id)} in ${where(active.id)}.`,
-    onDragOver: ({ active, over }) => (over ? `${name(active.id)} is over ${where(over.id)}.` : `${name(active.id)} is not over a column.`),
-    onDragEnd: ({ active, over }) => (over ? `Dropped ${name(active.id)} in ${where(active.id)}.` : `Dropped ${name(active.id)}.`),
+    onDragOver: ({ active, over }) =>
+      over ? `${name(active.id)} is over ${where(over.id)}.` : `${name(active.id)} is not over a column.`,
+    onDragEnd: ({ active, over }) =>
+      over ? `Dropped ${name(active.id)} in ${where(active.id)}.` : `Dropped ${name(active.id)}.`,
     onDragCancel: ({ active }) => `Cancelled. ${name(active.id)} is back where it was.`,
   }
 
@@ -140,7 +146,21 @@ export function Board({ deals, onMove, onAdd }: Props) {
   const active = activeId !== null ? byId.get(activeId) : undefined
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={start} onDragOver={over} onDragEnd={end} onDragCancel={cancel} accessibility={{ announcements, screenReaderInstructions: { draggable: 'To move a deal, press Space. Use the arrow keys to move it, Space to drop it, or Escape to cancel.' } }}>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCorners}
+      onDragStart={start}
+      onDragOver={over}
+      onDragEnd={end}
+      onDragCancel={cancel}
+      accessibility={{
+        announcements,
+        screenReaderInstructions: {
+          draggable:
+            'To move a deal, press Space. Use the arrow keys to move it, Space to drop it, or Escape to cancel.',
+        },
+      }}
+    >
       <div className="board">
         {STAGE_IDS.map((s) => (
           <Column key={s} stage={s} deals={order[s].map((id) => byId.get(id)!).filter(Boolean)} onAdd={onAdd} />

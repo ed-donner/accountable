@@ -69,7 +69,7 @@ class DealIn(Model):
     organization_id: int | None = None
     contact_id: int | None = None
     stage: Stage = "new"
-    value: Decimal = Field(ge=0, le=Decimal("1000000000"))
+    value: Decimal = Field(ge=0, le=Decimal(1_000_000_000))
     probability: int | None = Field(default=None, ge=0, le=100)
     close_date: dt.date | None = None
 

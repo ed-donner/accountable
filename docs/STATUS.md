@@ -40,6 +40,8 @@ The MVP in `docs/spec.md` is complete.
 
 - Feedback in the loop: a lefthook pre-commit hook (`lefthook.yml`, installed by `npm install`) formats the staged files, then runs ESLint, ruff check, tsc, ty and gitleaks on the staged changes; two Claude Code hooks in `.claude/settings.json`, one running `npm run check:quick` at the end of each turn and sending failures back once, the other refusing edits to `.env`. The scripts are in `scripts/hooks/`.
 
+- CI: `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It installs gitleaks (checksum verified) and scans every commit on every branch before installing anything else, then installs Node 26 and the latest uv and runs `npm run check`, with the end-to-end tests in the runner's own Google Chrome. If it fails, the Playwright HTML report (written only in CI) and the test results are uploaded. It uses no secrets.
+
 ## How to run it
 
 Needs Node 20+, [uv](https://docs.astral.sh/uv/), Google Chrome (for the end-to-end tests) and [gitleaks](https://github.com/gitleaks/gitleaks#installing) (for `npm run check`: `brew install gitleaks` on a Mac, `winget install -e --id Gitleaks.Gitleaks` on Windows).

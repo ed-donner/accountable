@@ -8,6 +8,7 @@ import {
   money,
   moneyCompact,
   toISODate,
+  websiteUrl,
 } from './format'
 
 describe('money', () => {
@@ -50,4 +51,10 @@ describe('dates, west of UTC', () => {
     expect(formatWhen('2026-12-08T09:00:00', now)).toBe('Yesterday')
     expect(formatWhen('2026-12-07T09:00:00', now)).toBe('Dec 7')
   })
+})
+
+describe('websiteUrl', () => {
+  test('adds https:// to a bare address', () => expect(websiteUrl('acme.example')).toBe('https://acme.example'))
+  test('keeps an address that has its scheme', () => expect(websiteUrl('http://acme.example')).toBe('http://acme.example'))
+  test('never makes a javascript: link', () => expect(websiteUrl('javascript:alert(1)')).toBe('https://javascript:alert(1)'))
 })

@@ -37,6 +37,12 @@ def test_create_without_organization_is_refused(client):
     assert "Organization" in response.json()["detail"]
 
 
+def test_create_with_a_huge_value_is_refused(client, org):
+    response = client.post("/api/deals", json={"name": "Huge", "organization_id": org["id"], "value": 10**20})
+    assert response.status_code == 400
+    assert "Value" in response.json()["detail"]
+
+
 def test_create_without_main_contact(make_deal):
     assert make_deal()["contact_id"] is None
 

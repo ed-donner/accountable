@@ -136,3 +136,58 @@ test('a card can be moved to the next column with the keyboard', async ({ page, 
   await expect(column(page, 'qualified').locator(`[data-deal="${name}"]`)).toBeVisible()
   await expect(card(page, name)).toContainText('25%')
 })
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+const isMove = (r: { url(): string }) => r.url().includes('/move')
+/** Waits for the dropped card to finish landing, so the next drag grabs the right card. */
+const landed = (page: Page) => expect(page.locator('.card.floating')).toHaveCount(0)
+
+test('a second drop stays put while the first drop is still refreshing', async ({ page, request }) => {
+  const first = await makeDeal(request, 'new')
+  const second = await makeDeal(request, 'new')
+  await openBoard(page, second)
+  // Every board refresh is slow, and so is the second move's save.
+  await page.route('**/api/deals', async (route) => {
+    await pause(1500)
+    await route.continue()
+  })
+  let moves = 0
+  await page.route('**/api/deals/*/move', async (route) => {
+    if (++moves === 2) await pause(3000)
+    await route.continue()
+  })
+
+  await drop(page, first, column(page, 'qualified').locator('[data-deal]').first(), 0.25)
+  await landed(page)
+  const firstRefresh = page.waitForResponse((r) => r.url().endsWith('/api/deals'))
+  const secondSaved = page.waitForResponse(isMove)
+  await dragCard(page, card(page, second), column(page, 'qualified').locator('[data-deal]').first(), 0.25)
+  await firstRefresh
+  await pause(200)
+  expect(await order(page, 'qualified')).toContain(second)
+  await secondSaved
+})
+
+test('a failed move puts back only its own card', async ({ page, request, consoleErrors }) => {
+  const first = await makeDeal(request, 'new')
+  const second = await makeDeal(request, 'new')
+  await openBoard(page, second)
+  // The first move fails slowly; the second saves straight away.
+  let moves = 0
+  await page.route('**/api/deals/*/move', async (route) => {
+    if (++moves > 1) return route.continue()
+    await pause(2000)
+    await route.fulfill({ status: 500, json: { detail: 'Server error' } })
+  })
+
+  const firstFailed = page.waitForResponse((r) => isMove(r) && r.status() === 500)
+  await dragCard(page, card(page, first), column(page, 'qualified').locator('[data-deal]').first(), 0.25)
+  await landed(page)
+  await dragCard(page, card(page, second), column(page, 'qualified').locator('[data-deal]').first(), 0.25)
+  await firstFailed
+  await expect(page.getByText('Couldn’t move the deal. Try again.')).toBeVisible()
+  await expect(column(page, 'new').locator(`[data-deal="${first}"]`)).toBeVisible()
+  await expect(column(page, 'qualified').locator(`[data-deal="${second}"]`)).toBeVisible()
+  // The failed save is logged by the browser, as expected here.
+  consoleErrors.splice(0, consoleErrors.length, ...consoleErrors.filter((e) => !e.includes('500')))
+})

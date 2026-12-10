@@ -12,6 +12,9 @@ Required = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)
 Optional = Annotated[str, StringConstraints(strip_whitespace=True)]
 Email = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^$|^[^@\s]+@[^@\s]+\.[^@\s]+$")]
 
+MAX_VALUE = 1_000_000_000_000
+"""The largest deal value, $1 trillion: it fits SQLite and JavaScript numbers."""
+
 
 class Ref(BaseModel):
     id: int
@@ -78,7 +81,7 @@ class DealIn(BaseModel):
     organization_id: int
     contact_id: int | None = None
     stage: Stage = "new"
-    value: int = Field(ge=0)
+    value: int = Field(ge=0, le=MAX_VALUE)
     probability: int | None = Field(default=None, ge=0, le=100)
     close_date: date | None = None
 

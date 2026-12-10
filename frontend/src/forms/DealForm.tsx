@@ -35,6 +35,9 @@ function initial(deal?: Deal, defaults: Props['defaults'] = {}): FormState {
   }
 }
 
+/** The largest deal value, $1 trillion, as the backend allows. */
+const MAX_VALUE = 1_000_000_000_000
+
 const isWhole = (text: string, max = Infinity) => /^\d+$/.test(text.trim()) && Number(text) <= max
 
 export function DealForm({ open, onOpenChange, deal, defaults }: Props) {
@@ -60,7 +63,7 @@ export function DealForm({ open, onOpenChange, deal, defaults }: Props) {
     const next: Errors<Key> = {}
     if (!form.name.trim()) next.name = 'Enter a name.'
     if (!form.organization_id) next.organization_id = 'Choose an organization.'
-    if (!isWhole(form.value)) next.value = 'Enter a whole number of dollars, 0 or more.'
+    if (!isWhole(form.value, MAX_VALUE)) next.value = 'Enter a whole number of dollars, from $0 to $1 trillion.'
     if (!isWhole(form.probability, 100)) next.probability = 'Enter a percentage from 0 to 100.'
     if (!form.close_date) next.close_date = 'Choose a close date.'
     setErrors(next)

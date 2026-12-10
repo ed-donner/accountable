@@ -44,6 +44,16 @@ test('add, search, sort and edit a deal', async ({ page }) => {
   await expect(row(page, name)).toContainText('50%')
 })
 
+test('a value over $1 trillion is refused in the form', async ({ page }) => {
+  await page.goto('/deals')
+  await page.getByRole('button', { name: 'New deal' }).click()
+  await page.getByLabel('Name').fill(uniqueName('Huge deal'))
+  await pick(page, page.locator('#deal-org'), 'atlas', 'Atlas Manufacturing')
+  await page.getByLabel('Value (USD)').fill('100000000000000000000')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('dialog')).toContainText('Enter a whole number of dollars, from $0 to $1 trillion.')
+})
+
 test('a late deal shows Late', async ({ page }) => {
   await page.goto('/deals')
   await expect(row(page, 'Compliance suite').getByText('Late', { exact: true })).toBeVisible()

@@ -75,3 +75,6 @@ export function formatWhen(iso: string, now: Date = new Date()): string {
   if (days === 1) return 'Yesterday'
   return shortDateFmt.format(at)
 }
+
+/** A link for a website as typed, adding `https://` when it has no scheme. */
+export const websiteUrl = (website: string) => (/^https?:\/\//.test(website) ? website : `https://${website}`)

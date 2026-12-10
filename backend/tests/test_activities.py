@@ -29,6 +29,11 @@ def test_mark_done(client, make_contact, make_activity):
     assert ok(client.put(f"/api/activities/{activity['id']}", json={"done": True}))["done"] is True
 
 
+def test_done_needs_a_follow_up(client, make_contact, make_activity):
+    activity = make_activity(contact_id=make_contact()["id"])
+    assert ok(client.put(f"/api/activities/{activity['id']}", json={"done": True}))["done"] is False
+
+
 def test_removing_the_follow_up_clears_done(client, make_contact, make_activity):
     activity = make_activity(contact_id=make_contact()["id"], follow_up_date="2026-06-14", done=True)
     cleared = ok(client.put(f"/api/activities/{activity['id']}", json={"follow_up_date": None}))

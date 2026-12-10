@@ -26,9 +26,9 @@ No Playwright browser download is needed: the tests use the installed Chrome.
 
 ## What's done
 
-- **Backend** (`backend/`): FastAPI with SQLAlchemy Core on SQLite. Every rule about stages, probabilities, close dates, customer status, deletes, timelines and dashboard figures is in the backend and covered by pytest (85 tests).
-- **Frontend** (`frontend/`): React with Vite, TanStack Query and Table, Recharts, dnd-kit, Radix, cmdk and sonner. The dashboard, organizations, contacts, deals and pipeline screens follow mockup C. 39 Vitest tests.
-- **End to end** (`e2e/`): 32 Playwright tests, one or more for each success criterion a browser can check. Each fails on any browser console error.
+- **Backend** (`backend/`): FastAPI with SQLAlchemy Core on SQLite. Every rule about stages, probabilities, close dates, customer status, deletes, timelines and dashboard figures is in the backend and covered by pytest (87 tests).
+- **Frontend** (`frontend/`): React with Vite, TanStack Query and Table, Recharts, dnd-kit, Radix, cmdk and sonner. The dashboard, organizations, contacts, deals and pipeline screens follow mockup C. 42 Vitest tests.
+- **End to end** (`e2e/`): 36 Playwright tests, one or more for each success criterion a browser can check. Each fails on any browser console error.
 
 ## Notes for whoever picks this up
 
@@ -60,3 +60,27 @@ It found and fixed two keyboard gaps: list rows couldn't be opened from the keyb
 Known small quirk: an activity logged in the same minute as a stage change can appear just below it, because the form's time has no seconds.
 
 A person should still try it once in their own Chrome before the MVP is called done.
+
+## Review findings (Dec 10, 2026)
+
+A review of the `mvp` branch against `docs/REVIEW.md` found no Important findings. It found these smaller ones, and all of them are now fixed:
+
+1. **Done without a follow-up:** `PUT /api/activities/{id}` with `{"done": true}` saved `done` on an activity with no follow-up date. The spec allows done only on activities with a follow-up.
+2. **Huge deal value:** a value such as `10**20` overflowed SQLite and gave a 500, so the form showed "Something went wrong" instead of a message about the value.
+3. **Pipeline moves racing:** the optimistic move didn't cancel refetches already under way, so dropping a second card while the first drop's refetch was in flight could briefly put the second card back. A failed move restored a snapshot that could also undo a later, saved move.
+4. **Website in the Organizations table** was plain text. The spec says it's shown as a link.
+5. **`docs/plan.md`** listed `httpx`, but Starlette's test client now needs `httpx2`.
+6. **Nit:** `.mcp.json` ran `@playwright/mcp@latest`, which changes under us.
+7. **Nit:** the local `main` branch was 25 commits behind `origin/main`.
+
+How each was fixed, with a test that failed first:
+
+1. Saving an activity with no follow-up date always clears done (`test_done_needs_a_follow_up`).
+2. A deal's value is at most $1 trillion, in the API (400) and in the form, which says so under the field (`test_create_with_a_huge_value_is_refused`, and an end-to-end test).
+3. A drop cancels any board refresh still under way before it moves the card. A failed move puts the board back, then refetches, so a later saved move comes back. Two end-to-end tests slow down or fail requests to cover both. Without the fix, both fail every time.
+4. The Organizations table links each website, through `websiteUrl` in `lib/format.ts`, which the detail page now shares.
+5. `docs/plan.md` names `httpx2`.
+6. `.mcp.json` uses `@playwright/mcp@0.0.86`.
+7. Local `main` is fast-forwarded to `origin/main`.
+
+Note for end-to-end tests that drag twice: wait for the drop to land (`.card.floating` gone) before the next drag. Otherwise the board is still animating and the second drag can pick up the wrong card.

@@ -31,6 +31,12 @@ test('add, search, sort, edit and keep an organization', async ({ page }) => {
   await expect(page.getByRole('row').filter({ hasText: name })).toContainText('Reinsurance')
 })
 
+test('the website is a link in the table', async ({ page }) => {
+  await page.goto('/organizations')
+  const link = page.getByRole('row').filter({ hasText: 'Cobalt Bank' }).getByRole('link', { name: 'cobalt-bank.example' })
+  await expect(link).toHaveAttribute('href', 'https://cobalt-bank.example')
+})
+
 test('the detail page shows its contacts and deals', async ({ page }) => {
   await page.goto('/organizations')
   await page.getByRole('row').filter({ hasText: 'Cobalt Bank' }).getByText('Cobalt Bank').click()

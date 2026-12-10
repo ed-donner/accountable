@@ -9,10 +9,8 @@ import { ContactForm } from '../forms/ContactForm'
 import { DealForm } from '../forms/DealForm'
 import { DeleteOrganization } from '../forms/DeleteDialogs'
 import { OrganizationForm } from '../forms/OrganizationForm'
-import { money } from '../lib/format'
+import { money, websiteUrl } from '../lib/format'
 import './detail.css'
-
-const href = (website: string) => (/^https?:\/\//.test(website) ? website : `https://${website}`)
 
 export default function OrganizationDetail() {
   const id = Number(useParams().id)
@@ -42,7 +40,7 @@ export default function OrganizationDetail() {
           <h2>Details</h2>
           <dl className="facts">
             <dt>Website</dt>
-            <dd>{org.website ? <a href={href(org.website)} target="_blank" rel="noreferrer">{org.website}</a> : '–'}</dd>
+            <dd>{org.website ? <a href={websiteUrl(org.website)} target="_blank" rel="noreferrer">{org.website}</a> : '–'}</dd>
             <dt>Industry</dt>
             <dd>{org.industry || '–'}</dd>
             <dt>Open deals</dt>

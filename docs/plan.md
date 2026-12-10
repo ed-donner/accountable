@@ -12,7 +12,7 @@ Nothing exists yet apart from `docs/`, so almost every file is new.
 | --- | --- |
 | `package.json` | npm workspace with `frontend/`. Scripts: `dev`, `test`, `test:backend`, `test:frontend`, `test:e2e`, `seed`. Dev dependencies: `concurrently`, `@playwright/test` |
 | `package-lock.json` | Lock file |
-| `pyproject.toml`, `uv.lock` | Python 3.12 project: `fastapi`, `uvicorn`, `sqlalchemy`; dev group: `pytest`, `httpx` |
+| `pyproject.toml`, `uv.lock` | Python 3.12 project: `fastapi`, `uvicorn`, `sqlalchemy`; dev group: `pytest`, `httpx2` (which Starlette's test client needs) |
 | `playwright.config.ts` | End-to-end config: installed Chrome (`channel: 'chrome'`), one worker, two `webServer` entries on test ports with a test database |
 | `AGENTS.md` | Add the three commands |
 | `docs/STATUS.md` | How to install and run, and what's done |

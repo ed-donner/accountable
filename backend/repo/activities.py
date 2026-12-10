@@ -30,11 +30,11 @@ def create(conn: Connection, data: ActivityIn, now: datetime) -> dict:
 
 
 def update_activity(conn: Connection, activity_id: int, data: ActivityUpdate) -> dict:
-    """Change the fields that were sent. Removing the follow-up date clears done."""
-    get(conn, activity_id)
+    """Change the fields that were sent. Done needs a follow-up date, so without one it's cleared."""
+    old = get(conn, activity_id)
     sent = data.model_dump(exclude_unset=True)
     values = {k: v for k, v in sent.items() if v is not None or k == "follow_up_date"}
-    if "follow_up_date" in values and values["follow_up_date"] is None:
+    if values.get("follow_up_date", old["follow_up_date"]) is None:
         values["done"] = False
     if values:
         conn.execute(update(a).where(a.c.id == activity_id).values(**values))

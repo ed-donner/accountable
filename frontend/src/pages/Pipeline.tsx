@@ -83,14 +83,16 @@ export default function Pipeline() {
     const from = findStage(saved, id)!
     if (from === to && saved[from].findIndex((d) => d.id === id) === index) return
 
+    // A refresh still under way from an earlier drop would overwrite this one.
+    await client.cancelQueries({ queryKey: keys.deals })
     const previous = client.getQueryData<Deal[]>(keys.deals)
     client.setQueryData(keys.deals, boardDeals(moveCard(saved, id, to, index)))
     try {
       await moveDeal(id, to, index)
     } catch {
+      // Put the card back at once, then refetch: a later drop may have saved since.
       client.setQueryData(keys.deals, previous)
       toast.error('Couldn’t move the deal. Try again.')
-      return
     }
     await client.invalidateQueries()
   }

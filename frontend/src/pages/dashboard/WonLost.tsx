@@ -42,10 +42,30 @@ export function WonLost({ monthly }: { monthly: DashboardData['monthly'] }) {
       </div>
       <div className="chart" style={{ height: 200 }} role="img" aria-labelledby="wonlost-title">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={rows} stackOffset="sign" margin={{ top: 4, right: 4, bottom: 0, left: 0 }} barCategoryGap="22%">
+          <BarChart
+            data={rows}
+            stackOffset="sign"
+            margin={{ top: 4, right: 4, bottom: 0, left: 0 }}
+            barCategoryGap="22%"
+          >
             <CartesianGrid vertical={false} stroke="rgba(7,59,76,0.08)" />
-            <XAxis dataKey="month" tickFormatter={(m: string) => monthLabel(m).slice(0, 1)} tickLine={false} axisLine={false} tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'rgba(7,59,76,0.65)' }} interval={0} />
-            <YAxis domain={[-top, top]} allowDecimals={false} tickFormatter={(v: number) => String(Math.abs(v))} tickLine={false} axisLine={false} width={28} tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'rgba(7,59,76,0.65)' }} />
+            <XAxis
+              dataKey="month"
+              tickFormatter={(m: string) => monthLabel(m).slice(0, 1)}
+              tickLine={false}
+              axisLine={false}
+              tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'rgba(7,59,76,0.65)' }}
+              interval={0}
+            />
+            <YAxis
+              domain={[-top, top]}
+              allowDecimals={false}
+              tickFormatter={(v: number) => String(Math.abs(v))}
+              tickLine={false}
+              axisLine={false}
+              width={28}
+              tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'rgba(7,59,76,0.65)' }}
+            />
             <Tooltip content={<Tip />} cursor={{ fill: 'rgba(7,59,76,0.05)' }} />
             <ReferenceLine y={0} stroke="rgba(7,59,76,0.3)" strokeWidth={2} />
             <Bar dataKey="won" stackId="a" fill={WON} radius={[4, 4, 0, 0]} isAnimationActive={false} />

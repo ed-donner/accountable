@@ -6,7 +6,8 @@ for (const path of ['/', '/pipeline', '/deals', '/contacts', '/organizations']) 
   test(`${path} loads with only local requests`, async ({ page }) => {
     const remote: string[] = []
     page.on('request', (r) => {
-      if (!/^https?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(r.url()) && !r.url().startsWith('data:')) remote.push(r.url())
+      if (!/^https?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(r.url()) && !r.url().startsWith('data:'))
+        remote.push(r.url())
     })
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

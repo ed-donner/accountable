@@ -37,13 +37,17 @@ export function Timeline({ entries, show, onLog, today = isoDate() }: Props) {
       {
         onError: () =>
           setTicked((t) => {
-            const { [id]: _, ...rest } = t
+            const rest = { ...t }
+            delete rest[id]
             return rest
           }),
       },
     )
   }
-  const remove = useChange((id: number) => api.del(`/activities/${id}`), { what: 'activity', success: 'Activity deleted' })
+  const remove = useChange((id: number) => api.del(`/activities/${id}`), {
+    what: 'activity',
+    success: 'Activity deleted',
+  })
 
   if (!entries.length)
     return (
@@ -59,73 +63,18 @@ export function Timeline({ entries, show, onLog, today = isoDate() }: Props) {
   return (
     <>
       <ol className="timeline" aria-label="Timeline">
-        {entries.map((a) => {
-          const Icon = ICONS[a.type]
-          const color = ACTIVITY_COLORS[a.type]
-          const done = ticked[a.id] ?? a.done
-          const overdue = !!a.follow_up_date && !done && a.follow_up_date < today
-          return (
-            <li key={a.id} className={a.system ? 'system' : undefined}>
-              <span className="icon" style={{ background: color.bg, color: color.fg }} aria-hidden>
-                <Icon size={a.system ? 12 : 15} />
-              </span>
-              <div className="body">
-                <p className="text">{a.description}</p>
-                <div className="meta">
-                  <span className="sr-only">{TYPE_LABEL[a.type]}, </span>
-                  <span className="mono">
-                    {formatDate(a.occurred_at)} · {formatTime(a.occurred_at)}
-                  </span>
-                  {show.deal && a.deal_id && (
-                    <>
-                      {' · '}
-                      <Link to={`/deals/${a.deal_id}`}>{a.deal_name}</Link>
-                    </>
-                  )}
-                  {show.contact && a.contact_id && (
-                    <>
-                      {' · '}
-                      <Link to={`/contacts/${a.contact_id}`}>{a.contact_name}</Link>
-                    </>
-                  )}
-                </div>
-                {a.follow_up_date && (
-                  <label className={`follow-up${overdue ? ' overdue' : ''}`}>
-                    <input
-                      type="checkbox"
-                      className="check"
-                      checked={done}
-                      onChange={(e) => toggle(a.id, e.target.checked)}
-                      aria-label={`Done: follow up ${formatShortDate(a.follow_up_date)}`}
-                    />
-                    <span className={done ? 'done-text' : undefined}>Follow up {formatShortDate(a.follow_up_date)}</span>
-                    {overdue && <span>· Overdue</span>}
-                    {done && <span className="muted">· Done</span>}
-                  </label>
-                )}
-              </div>
-              {!a.system && (
-                <Menu.Root>
-                  <Menu.Trigger asChild>
-                    <button type="button" className="icon-btn" aria-label={`Actions for ${a.description}`}>
-                      <MoreHorizontal size={16} />
-                    </button>
-                  </Menu.Trigger>
-                  <Menu.Portal>
-                    <Menu.Content className="menu" align="end" sideOffset={4}>
-                      <Menu.Item className="menu-item" onSelect={() => setEditing(a)}>
-                        Edit
-                      </Menu.Item>
-                      <Menu.Item className="menu-item danger" onSelect={() => setDeleting(a)}>
-                        Delete
-                      </Menu.Item>
-                    </Menu.Content>
-                  </Menu.Portal>
-                </Menu.Root>
-              )}
-            </li>
-          )
-        })}
+        {entries.map((a) => (
+          <TimelineEntry
+            key={a.id}
+            entry={a}
+            show={show}
+            today={today}
+            done={ticked[a.id] ?? a.done}
+            onToggle={(done) => toggle(a.id, done)}
+            onEdit={() => setEditing(a)}
+            onDelete={() => setDeleting(a)}
+          />
+        ))}
       </ol>
       <ActivityFormDialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)} activity={editing} link={{}} />
       <ConfirmDialog
@@ -137,5 +86,117 @@ export function Timeline({ entries, show, onLog, today = isoDate() }: Props) {
         onConfirm={() => deleting && remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
       />
     </>
+  )
+}
+
+interface EntryProps {
+  entry: Activity
+  show: Props['show']
+  today: string
+  done: boolean
+  onToggle: (done: boolean) => void
+  onEdit: () => void
+  onDelete: () => void
+}
+
+function TimelineEntry({ entry: a, show, today, done, onToggle, onEdit, onDelete }: EntryProps) {
+  const Icon = ICONS[a.type]
+  const color = ACTIVITY_COLORS[a.type]
+  return (
+    <li className={a.system ? 'system' : undefined}>
+      <span className="icon" style={{ background: color.bg, color: color.fg }} aria-hidden>
+        <Icon size={a.system ? 12 : 15} />
+      </span>
+      <div className="body">
+        <p className="text">{a.description}</p>
+        <EntryMeta entry={a} show={show} />
+        {a.follow_up_date && (
+          <FollowUp
+            date={a.follow_up_date}
+            done={done}
+            overdue={!done && a.follow_up_date < today}
+            onToggle={onToggle}
+          />
+        )}
+      </div>
+      {!a.system && <EntryMenu description={a.description} onEdit={onEdit} onDelete={onDelete} />}
+    </li>
+  )
+}
+
+function EntryMeta({ entry: a, show }: { entry: Activity; show: Props['show'] }) {
+  return (
+    <div className="meta">
+      <span className="sr-only">{TYPE_LABEL[a.type]}, </span>
+      <span className="mono">
+        {formatDate(a.occurred_at)} · {formatTime(a.occurred_at)}
+      </span>
+      {show.deal && a.deal_id && (
+        <>
+          {' · '}
+          <Link to={`/deals/${a.deal_id}`}>{a.deal_name}</Link>
+        </>
+      )}
+      {show.contact && a.contact_id && (
+        <>
+          {' · '}
+          <Link to={`/contacts/${a.contact_id}`}>{a.contact_name}</Link>
+        </>
+      )}
+    </div>
+  )
+}
+
+interface FollowUpProps {
+  date: string
+  done: boolean
+  overdue: boolean
+  onToggle: (done: boolean) => void
+}
+
+function FollowUp({ date, done, overdue, onToggle }: FollowUpProps) {
+  return (
+    <label className={`follow-up${overdue ? ' overdue' : ''}`}>
+      <input
+        type="checkbox"
+        className="check"
+        checked={done}
+        onChange={(e) => onToggle(e.target.checked)}
+        aria-label={`Done: follow up ${formatShortDate(date)}`}
+      />
+      <span className={done ? 'done-text' : undefined}>Follow up {formatShortDate(date)}</span>
+      {overdue && <span>· Overdue</span>}
+      {done && <span className="muted">· Done</span>}
+    </label>
+  )
+}
+
+function EntryMenu({
+  description,
+  onEdit,
+  onDelete,
+}: {
+  description: string
+  onEdit: () => void
+  onDelete: () => void
+}) {
+  return (
+    <Menu.Root>
+      <Menu.Trigger asChild>
+        <button type="button" className="icon-btn" aria-label={`Actions for ${description}`}>
+          <MoreHorizontal size={16} />
+        </button>
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content className="menu" align="end" sideOffset={4}>
+          <Menu.Item className="menu-item" onSelect={onEdit}>
+            Edit
+          </Menu.Item>
+          <Menu.Item className="menu-item danger" onSelect={onDelete}>
+            Delete
+          </Menu.Item>
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
   )
 }

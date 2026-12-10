@@ -22,8 +22,21 @@ export const meta: Meta = {
 }
 
 const stamp = '2026-01-01T09:00:00'
-export const org = (id: number, name: string): Organization => ({ id, name, website: null, industry: null, notes: null, created_at: stamp, updated_at: stamp })
-export const contact = (id: number, name: string, organization_id: number | null, organization_name: string | null = null): Contact => ({
+export const org = (id: number, name: string): Organization => ({
+  id,
+  name,
+  website: null,
+  industry: null,
+  notes: null,
+  created_at: stamp,
+  updated_at: stamp,
+})
+export const contact = (
+  id: number,
+  name: string,
+  organization_id: number | null,
+  organization_name: string | null = null,
+): Contact => ({
   id,
   name,
   email: null,

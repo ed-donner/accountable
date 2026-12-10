@@ -21,7 +21,11 @@ export function Column({ stage, deals, onAdd }: Props) {
   const t = totals(deals)
   const open = isOpenStage(stage)
   return (
-    <section className={`board-column${open ? '' : ' closed'}${isOver ? ' over' : ''}`} aria-label={`${STAGE_LABELS[stage]} column`} data-stage={stage}>
+    <section
+      className={`board-column${open ? '' : ' closed'}${isOver ? ' over' : ''}`}
+      aria-label={`${STAGE_LABELS[stage]} column`}
+      data-stage={stage}
+    >
       <header className="board-column-head">
         <div className="board-column-title">
           <span className="dot" style={{ background: STAGE_COLORS[stage].bg }} aria-hidden />
@@ -29,7 +33,13 @@ export function Column({ stage, deals, onAdd }: Props) {
           <span className="num muted" data-testid="column-count">
             {t.count}
           </span>
-          <button type="button" className="icon-btn" aria-label={`Add deal in ${STAGE_LABELS[stage]}`} title={`Add deal in ${STAGE_LABELS[stage]}`} onClick={() => onAdd(stage)}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={`Add deal in ${STAGE_LABELS[stage]}`}
+            title={`Add deal in ${STAGE_LABELS[stage]}`}
+            onClick={() => onAdd(stage)}
+          >
             <Plus size={16} />
           </button>
         </div>
@@ -39,7 +49,10 @@ export function Column({ stage, deals, onAdd }: Props) {
           </span>
           {open && (
             <span className="muted small">
-              Expected <span className="num" data-testid="column-expected">{formatMoney(t.expected)}</span>
+              Expected{' '}
+              <span className="num" data-testid="column-expected">
+                {formatMoney(t.expected)}
+              </span>
             </span>
           )}
         </div>

@@ -16,7 +16,8 @@ export function TimelinePanel({ kind, id, canLog }: Props) {
   const timeline = useTimeline(kind, id)
   const [logging, setLogging] = useState(false)
   const link = kind === 'contacts' ? { contact_id: id } : kind === 'deals' ? { deal_id: id } : {}
-  const show = kind === 'contacts' ? { deal: true } : kind === 'deals' ? { contact: true } : { deal: true, contact: true }
+  const show =
+    kind === 'contacts' ? { deal: true } : kind === 'deals' ? { contact: true } : { deal: true, contact: true }
   return (
     <section className="panel" aria-labelledby={`${kind}-timeline`}>
       <div className="panel-head">

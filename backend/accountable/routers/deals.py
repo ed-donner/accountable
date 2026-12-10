@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from sqlalchemy import Connection, insert, update
 
 from .. import config, repo, rules
 from ..constants import STAGE_PROBABILITY
-from ..db import deals, get_conn
+from ..db import Conn, deals
 from ..money import to_cents
 from ..schemas import DealIn, MoveIn
 
@@ -18,12 +18,12 @@ def _check(conn: Connection, body: DealIn) -> None:
 
 
 @router.get("")
-def list_deals(conn: Connection = Depends(get_conn)) -> list[dict]:
+def list_deals(conn: Conn) -> list[dict]:
     return repo.list_deals(conn)
 
 
 @router.post("", status_code=201)
-def create_deal(body: DealIn, conn: Connection = Depends(get_conn)) -> dict:
+def create_deal(body: DealIn, conn: Conn) -> dict:
     """R74: a new deal goes to the top of its stage's column."""
     _check(conn, body)
     stamp = rules.now_iso()
@@ -31,24 +31,34 @@ def create_deal(body: DealIn, conn: Connection = Depends(get_conn)) -> dict:
     if body.stage in ("won", "lost") and close is None:
         close = config.today().isoformat()
     rules.open_slot(conn, body.stage, 0)
-    new_id = conn.execute(insert(deals).values(
-        name=body.name, organization_id=body.organization_id, contact_id=body.contact_id, stage=body.stage,
-        value_cents=to_cents(body.value),
-        probability=STAGE_PROBABILITY[body.stage] if body.probability is None else body.probability,
-        close_date=close, position=0, created_at=stamp, updated_at=stamp,
-    )).inserted_primary_key[0]
+    new_id = conn.execute(
+        insert(deals)
+        .values(
+            name=body.name,
+            organization_id=body.organization_id,
+            contact_id=body.contact_id,
+            stage=body.stage,
+            value_cents=to_cents(body.value),
+            probability=STAGE_PROBABILITY[body.stage] if body.probability is None else body.probability,
+            close_date=close,
+            position=0,
+            created_at=stamp,
+            updated_at=stamp,
+        )
+        .returning(deals.c.id)
+    ).scalar_one()
     if body.stage == "won":
         rules.promote_to_customer(conn, body.contact_id)
     return repo.get_deal(conn, new_id)
 
 
 @router.get("/{deal_id}")
-def get_deal(deal_id: int, conn: Connection = Depends(get_conn)) -> dict:
+def get_deal(deal_id: int, conn: Conn) -> dict:
     return repo.get_deal(conn, deal_id)
 
 
 @router.put("/{deal_id}")
-def update_deal(deal_id: int, body: DealIn, conn: Connection = Depends(get_conn)) -> dict:
+def update_deal(deal_id: int, body: DealIn, conn: Conn) -> dict:
     """A stage change here goes through the same rule as a board drag (R31). A probability or
     close date the form changed by hand is applied after the rule, so it wins (R32, R33)."""
     _check(conn, body)
@@ -60,8 +70,11 @@ def update_deal(deal_id: int, body: DealIn, conn: Connection = Depends(get_conn)
         # R31: the entry and the promotion go to the main contact the deal has after this edit.
         rules.change_stage(conn, {**before, "contact_id": body.contact_id}, body.stage, 0)
     values = {
-        "name": body.name, "organization_id": body.organization_id, "contact_id": body.contact_id,
-        "value_cents": to_cents(body.value), "updated_at": rules.now_iso(),
+        "name": body.name,
+        "organization_id": body.organization_id,
+        "contact_id": body.contact_id,
+        "value_cents": to_cents(body.value),
+        "updated_at": rules.now_iso(),
     }
     if probability_edited:
         values["probability"] = body.probability
@@ -72,23 +85,23 @@ def update_deal(deal_id: int, body: DealIn, conn: Connection = Depends(get_conn)
 
 
 @router.post("/{deal_id}/move")
-def move_deal(deal_id: int, body: MoveIn, conn: Connection = Depends(get_conn)) -> dict:
+def move_deal(deal_id: int, body: MoveIn, conn: Conn) -> dict:
     rules.move_deal(conn, repo.deal_row(conn, deal_id), body.stage, body.index)
     return repo.get_deal(conn, deal_id)
 
 
 @router.get("/{deal_id}/delete-impact")
-def deal_delete_impact(deal_id: int, conn: Connection = Depends(get_conn)) -> dict:
+def deal_delete_impact(deal_id: int, conn: Conn) -> dict:
     repo.deal_row(conn, deal_id)
     return rules.deal_impact(conn, deal_id)
 
 
 @router.delete("/{deal_id}", status_code=204)
-def delete_deal(deal_id: int, conn: Connection = Depends(get_conn)) -> None:
+def delete_deal(deal_id: int, conn: Conn) -> None:
     rules.delete_deal(conn, repo.deal_row(conn, deal_id))
 
 
 @router.get("/{deal_id}/timeline")
-def timeline(deal_id: int, conn: Connection = Depends(get_conn)) -> list[dict]:
+def timeline(deal_id: int, conn: Conn) -> list[dict]:
     repo.deal_row(conn, deal_id)
     return repo.deal_timeline(conn, deal_id)

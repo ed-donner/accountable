@@ -1,8 +1,22 @@
-# Spec: the Accountable MVP
+# Spec: Accountable
 
-This spec turns `docs/intent.md` into requirements and a design to build from. The intent is the source of truth: where this spec and the intent disagree, the intent wins and this spec gets fixed. The stack is in `docs/TECH_STACK.md` and the look follows the brand skill (`.claude/skills/brand`).
+This spec describes the whole of Accountable as it stands today: what it does, how it's built and how it looks. It is the source of truth for the product. Each change to the product updates this spec as part of the change, so the spec always describes the product as it will be once that change is merged. The stack is in `docs/TECH_STACK.md` and the look follows the brand skill (`.claude/skills/brand`).
 
 Requirements are numbered (R1, R2, …) so tests and reviews can refer to them.
+
+---
+
+## 0. The product
+
+### Problem
+
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
+
+### What Accountable is
+
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one salesperson, running on their own computer: a private Salesforce that does the everyday CRM essentials well, and feels sharp, modern and professional. No other systems are involved.
+
+It has five sections: the **Dashboard** (the landing page, showing how sales are going), **Organizations**, **Contacts** (including leads and customers), **Deals**, and the **Pipeline** board. It keeps four kinds of record: organizations, contacts, deals and activities (notes, calls and emails, with follow-ups). It comes with a large set of realistic sample data, and every change is kept between restarts.
 
 ---
 
@@ -14,24 +28,32 @@ accountable/
 ├── pyproject.toml, uv.lock # Python project at the repo root
 ├── backend/
 │   └── accountable/
-│       ├── main.py         # FastAPI app, mounts the routers under /api
+│       ├── main.py         # FastAPI app, mounts the routers under /api, host check
+│       ├── config.py       # database path, and "today", which tests can freeze
+│       ├── constants.py    # stages, statuses and activity types, served by /api/meta
 │       ├── db.py           # SQLAlchemy Core engine, tables, create_all
+│       ├── repo.py         # shared queries: record lists, timelines
 │       ├── schemas.py      # Pydantic request/response models
+│       ├── money.py        # dollars ↔ cents
 │       ├── rules.py        # business rules: probabilities, stage moves, deletes
-│       ├── routers/        # organizations, contacts, deals, activities, dashboard
+│       ├── dashboard.py    # dashboard figures
+│       ├── routers/        # meta, organizations, contacts, deals, activities, dashboard
 │       ├── seed.py         # sample data generator, `npm run seed`
 │       └── tests/          # pytest
 ├── frontend/
 │   └── src/
 │       ├── api/            # typed fetch client + TanStack Query hooks
 │       ├── components/     # shared UI: DataTable, Badge, Money, Dialogs, Timeline…
+│       ├── forms/          # record forms and their Zod schemas
 │       ├── pages/          # Dashboard, Organizations, Contacts, Deals, Pipeline, detail pages
 │       ├── theme/          # brand tokens (CSS variables), fonts
-│       └── lib/            # formatting (money, dates), stage metadata
-└── e2e/                    # Playwright Test
+│       └── lib/            # formatting (money, dates), stage metadata, board ordering
+├── e2e/                    # Playwright Test
+└── scripts/                # npm run check and its secrets scan
 ```
 
 - The frontend calls the backend's JSON API under `/api`. In development Vite proxies `/api` to the backend, so the browser sees one origin.
+- Both servers listen on 127.0.0.1 only. The API refuses any request whose `Host` isn't `127.0.0.1` or `localhost`, so a web page on another site can't reach it through DNS rebinding.
 - The backend keeps all data in one SQLite file. Its path comes from the `ACCOUNTABLE_DB` environment variable, defaulting to `backend/data/accountable.db` (git-ignored). Tests set their own path.
 - On startup, if the database file doesn't exist yet, the backend creates it with its tables and fills it with the sample data. An existing database is never reseeded by itself, even if the user has deleted everything.
 - All database access goes through SQLAlchemy Core expressions. No raw SQL strings.
@@ -65,9 +87,12 @@ The app must work with no internet connection, so fonts are bundled through Font
 | Command | Does |
 |---|---|
 | `npm install` | One-time setup: installs the frontend and root packages. The backend's packages are installed by `uv` on first run. |
-| `npm run dev` | Starts the backend (port 8000) and the frontend (port 5173) together. The app is at http://localhost:5173. |
+| `npm run dev` | Starts the backend (port 8000) and the frontend (port 5173) together. The app is at http://127.0.0.1:5173. |
 | `npm run seed` | Deletes all data and loads fresh sample data. |
-| `npm test` | Runs backend unit tests, frontend unit tests and the end-to-end tests; fails if any fail. |
+| `npm test` | Runs backend unit tests, frontend unit tests and the end-to-end tests; fails if any fail, or if unit test coverage is under 80%. |
+| `npm run check` | Runs every check in turn and fails if any fails: Prettier and ESLint (recommended TypeScript, React Hooks and jsx-a11y rules) for the frontend, ruff format and ruff check for the backend, a cyclomatic complexity of at most 15 per function, tsc and ty, gitleaks, and `npm test`. Ends with a summary of each check. |
+| `npm run check:quick` | The same, without the end-to-end tests. |
+| `npm run format` | Fixes the formatting with Prettier and ruff. |
 
 All scripts are plain npm scripts calling `uv run …` and Node tools, so they work on Mac, Linux and Windows. `docs/STATUS.md` documents them.
 
@@ -81,7 +106,7 @@ All scripts are plain npm scripts calling `uv run …` and Node tools, so they w
 - **R2** Every change is saved to the database immediately and is still there after a browser refresh and after the app restarts.
 - **R3** The app works with no internet connection.
 - **R4** `npm run seed` resets the data to the sample data.
-- **R5** Light mode only, laid out for laptop and desktop screens (1280 px wide and up; usable down to 1024 px).
+- **R5** Light mode only, laid out for laptop and desktop screens (1280 px wide and up; usable down to 1024 px, where the record tables fit with every column showing).
 - **R6** No errors or warnings in the browser console during normal use.
 
 ### Tables (Organizations, Contacts, Deals)
@@ -93,7 +118,7 @@ All scripts are plain npm scripts calling `uv run …` and Node tools, so they w
 - **R14** Delete opens a confirmation dialog that names the record and says what happens to linked records, with counts (see R40–R42). Nothing is deleted until confirmed.
 - **R15** Tables are paginated at 25 rows, with the total count shown ("150 contacts").
 - **R16** Contacts has a status filter: All, Lead, Qualified, Customer, with the count for each.
-- **R17** In the Deals table, an open deal whose close date is before today is marked late (see Design §4.4).
+- **R17** In the Deals table, an open deal whose close date is before today is marked late (see Design §5.4).
 
 ### Records and fields
 
@@ -112,6 +137,8 @@ All scripts are plain npm scripts calling `uv run …` and Node tools, so they w
   2. a "Moved from {old} to {new}" timeline entry is created, linked to the deal and its main contact;
   3. if the new stage is Won or Lost, the close date becomes today;
   4. if the new stage is Won and the main contact's status isn't customer, it becomes customer, and a "Status changed from {old} to Customer" entry is created on the contact.
+
+  When an edit changes the main contact and the stage together, "main contact" in steps 2 and 4 means the new one.
 - **R32** Probability can be edited by hand in the deal form; that value is kept until the stage changes. If the form changes both the stage and the probability, the stage rule applies first and then the hand-set probability wins.
 - **R33** A deal's close date can still be edited after it's won or lost; revenue counts in the month of that date.
 - **R34** Status is never lowered automatically.
@@ -129,7 +156,7 @@ All scripts are plain npm scripts calling `uv run …` and Node tools, so they w
 - **R50** From a contact's or deal's page, "Log activity" opens a form for a note, call or email with an optional follow-up date.
 - **R51** An activity logged from a deal is linked to the deal and its main contact (if any). One logged from a contact is linked to that contact only.
 - **R52** Timelines show entries newest first, by occurred-at time:
-  - Contact: activities linked to the contact, including deal stage changes for deals where they're the main contact, and their own status changes.
+  - Contact: activities linked to the contact, their own status changes, and every stage change of the deals where they're the main contact now, including changes made before they became the main contact.
   - Deal: activities linked to the deal, including its stage changes.
   - Organization: every entry from its contacts' and its deals' timelines, merged, without duplicates.
 - **R53** Notes, calls and emails can be edited and deleted from the timeline. System entries (stage and status changes) can't be edited or deleted on their own.
@@ -137,7 +164,7 @@ All scripts are plain npm scripts calling `uv run …` and Node tools, so they w
 
 ### Dashboard
 
-- **R60** Figures, all computed by the backend from current data, with "today" as the server's local date:
+- **R60** Figures, all computed by the backend from current data, with "today" as the server's local date. "The last 12 months" always means 12 whole calendar months, from the first day of the month 11 months ago to the last day of the current month, so a deal closed later this month counts in every figure.
   - **Open pipeline**: total value of open deals, and their count.
   - **Expected revenue**: sum of value × probability of open deals.
   - **Won this month**: revenue of deals won with close date in the current month, compared with last month.
@@ -146,7 +173,7 @@ All scripts are plain npm scripts calling `uv run …` and Node tools, so they w
 - **R62** Bar chart: deals won and deals lost per month for the same 12 months.
 - **R63** Pipeline visual: a funnel with one band per open stage plus Won. Each band shows how much value reaches that stage: the value of deals now at that stage or any later stage, counting open deals and deals won in the last 12 months. Lost deals aren't counted. Each band also shows the deal count.
 - **R64** A stage breakdown: for each open stage, the count, total value and expected revenue.
-- **R65** Follow-ups: two lists, **Overdue** (follow-up date before today) and **Coming up** (today to 7 days ahead), not done, soonest first. Each shows the type, description, linked contact/deal (as links) and date, with a checkbox to mark it done.
+- **R65** Follow-ups: two lists, **Overdue** (follow-up date before today) and **Coming up** (today to 7 days ahead), not done, soonest first. Each shows the type, description, linked contact/deal (as links) and due date, with a checkbox to mark it done. One ticked there stays on the list, crossed out, until the page is left, so it can be unticked.
 - **R66** Recent activity: the 10 latest timeline entries of any kind, with links to their records.
 - **R67** The dashboard reflects changes as soon as they're made (a deal won, a follow-up added or done).
 
@@ -297,7 +324,7 @@ From the brand skill, which takes priority over general design guidance.
 | `--primary-text` | Sea Green darkened (around `#047A5B`) | Sea Green used as small text on white |
 | `--secondary-text` | Marigold darkened (around `#8A5A00`) | Marigold used as small text on white |
 
-Darkened values must reach a 4.5:1 contrast ratio on white; check them when building and adjust if needed. Sea Green and Marigold are never used for small text at full brightness.
+Darkened values reach at least a 4.5:1 contrast ratio on white. Sea Green and Marigold are never used for small text at full brightness.
 
 **Stage colors**, used on badges, board column headers, chart series and the funnel:
 
@@ -403,6 +430,10 @@ Raspberry is kept for what needs attention (late, overdue, delete), so it isn't 
 
 `npm test` runs all three suites and fails if any fail. Tests use their own database (`ACCOUNTABLE_DB` pointing at a temporary file), so your data is never touched.
 
+Unit test coverage is at least 80% on each side: the backend's line and branch coverage together (pytest-cov), and each of the frontend's statements, branches, functions and lines (Vitest with v8). The frontend's entry point (`main.tsx`), test helpers and type declarations are not counted.
+
+`npm run check` adds the static checks. Its secrets step scans every commit on every branch, then the files git sees in the working tree, tracked or not. Git-ignored files, such as the `.env` that holds your own keys, aren't scanned there; a `.env` that was ever committed is found by the history scan.
+
 **Backend (pytest)**, against a temporary database through FastAPI's test client:
 - CRUD and validation for each record type (R20–R24).
 - Stage rule R31–R34 from both `PUT` and `move`: probability reset, timeline entry on deal and contact, close date set to today, contact promoted on Won and never demoted, hand-set probability kept until the stage changes.
@@ -414,7 +445,7 @@ Raspberry is kept for what needs attention (late, overdue, delete), so it isn't 
 
 **Frontend (Vitest + Testing Library)**: money, date and relative-date formatting; stage metadata; form validation; table search and sort behaviour; optimistic board update and rollback.
 
-**End to end (Playwright Test with installed Chrome)**: starts the backend and frontend on test ports with a fresh seeded test database, then walks through the success criteria:
+**End to end (Playwright Test with installed Chrome)**: starts the backend and frontend on test ports with a fresh seeded test database, then walks through what a salesperson does:
 1. Landing on the dashboard with sample data showing on every section.
 2. Add, search, sort, edit and delete an organization, a contact and a deal; confirm the delete dialog text; refresh and check the changes are kept.
 3. Filter contacts by status; open each record type and see its linked records.
@@ -423,22 +454,12 @@ Raspberry is kept for what needs attention (late, overdue, delete), so it isn't 
 6. Win a deal and see the dashboard figures and the contact's status change.
 7. Fail the test on any console error.
 
-Tests are necessary but not enough: before the MVP is called done, someone uses every section and action in a real browser and checks each screen by eye (intent success criterion 8).
+Layout tests check 1280 px, 1024 px and below 860 px; an offline test checks that nothing is loaded from the internet and the bundled fonts are used; a seed test checks that `npm run seed` brings back exactly the sample data.
+
+Tests are necessary but not enough: before a change is called done, someone uses every section and action it touches in a real browser, the way a salesperson would, and checks each screen by eye with the console open and empty.
 
 ---
 
-## 8. Build order
+## 8. Not in the product
 
-1. Project skeleton: root `package.json` with workspace and scripts, `pyproject.toml`, FastAPI app with `/api/meta`, Vite app with the brand theme, fonts and the navigation rail. `npm run dev` and `npm test` work.
-2. Database tables, seed and `npm run seed`.
-3. Organizations, Contacts and Deals: API, tables, forms, deletes, detail pages.
-4. Activities and timelines, including the stage and status rules.
-5. Pipeline board with drag and drop and live totals.
-6. Dashboard.
-7. End-to-end tests, a full manual pass in the browser, polish, and `docs/STATUS.md` updated with how to run the app.
-
----
-
-## 9. Out of scope
-
-As in the intent: sign-in, user accounts or several users; dark mode or phone layouts; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+Accountable doesn't have: sign-in, user accounts or several users; dark mode or phone layouts; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data. It runs only on the computer it's started on. Any of these can be added by a future change, which updates this spec.

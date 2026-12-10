@@ -1,6 +1,16 @@
 """Stages, statuses and activity types: the single source the frontend reads via /api/meta."""
 
-STAGES = [
+from typing import TypedDict
+
+
+class Stage(TypedDict):
+    id: str
+    label: str
+    probability: int
+    open: bool
+
+
+STAGES: list[Stage] = [
     {"id": "new", "label": "New", "probability": 10, "open": True},
     {"id": "qualified", "label": "Qualified", "probability": 25, "open": True},
     {"id": "proposal", "label": "Proposal", "probability": 50, "open": True},

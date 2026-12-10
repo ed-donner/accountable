@@ -1,7 +1,9 @@
 import { test, expect } from './fixtures'
 import { row, save, search, uniq } from './helpers'
 
-test('add, find, sort, edit and delete an organization; changes survive a reload (R2, R10–R15, R40, R43)', async ({ page }) => {
+test('add, find, sort, edit and delete an organization; changes survive a reload (R2, R10–R15, R40, R43)', async ({
+  page,
+}) => {
   const name = uniq('Acme Test')
   await page.goto('/organizations')
   await expect(page.getByText(/\d+ organizations/)).toBeVisible()

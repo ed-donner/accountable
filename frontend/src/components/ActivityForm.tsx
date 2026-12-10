@@ -27,7 +27,15 @@ export function ActivityFormDialog({ open, onOpenChange, link, activity }: Props
   )
 }
 
-export function ActivityFormBody({ link, activity, onDone }: { link: Props['link']; activity?: Activity | null; onDone: () => void }) {
+export function ActivityFormBody({
+  link,
+  activity,
+  onDone,
+}: {
+  link: Props['link']
+  activity?: Activity | null
+  onDone: () => void
+}) {
   const form = useForm({
     resolver: zodResolver(activitySchema),
     defaultValues: {
@@ -39,11 +47,15 @@ export function ActivityFormBody({ link, activity, onDone }: { link: Props['link
   })
   const save = useChange(
     (body: Record<string, unknown>) =>
-      activity ? api.put<Activity>(`/activities/${activity.id}`, { ...body, done: activity.done }) : api.post<Activity>('/activities', { ...body, ...link }),
+      activity
+        ? api.put<Activity>(`/activities/${activity.id}`, { ...body, done: activity.done })
+        : api.post<Activity>('/activities', { ...body, ...link }),
     { what: 'activity', success: activity ? 'Activity saved' : 'Activity logged' },
   )
   const { errors } = form.formState
-  const submit = form.handleSubmit((body) => save.mutate(body, { onSuccess: onDone, onError: (e) => applyServerErrors(e, form.setError) }))
+  const submit = form.handleSubmit((body) =>
+    save.mutate(body, { onSuccess: onDone, onError: (e) => applyServerErrors(e, form.setError) }),
+  )
   return (
     <form onSubmit={submit} noValidate>
       <div className="field">
@@ -58,7 +70,7 @@ export function ActivityFormBody({ link, activity, onDone }: { link: Props['link
         </div>
       </div>
       <Field id="activity-description" label="What happened" required error={errors.description?.message}>
-        <textarea id="activity-description" autoFocus aria-invalid={!!errors.description} {...form.register('description')} />
+        <textarea id="activity-description" aria-invalid={!!errors.description} {...form.register('description')} />
       </Field>
       <div className="two">
         <Field id="activity-when" label="When" required error={errors.occurred_at?.message}>

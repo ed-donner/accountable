@@ -61,7 +61,9 @@ def test_deal_delete_removes_all_its_activities(api, client, engine):
 
 
 def test_deal_delete_closes_the_gap_in_its_column(api, client):
-    a, b, c = api.deal(name="a"), api.deal(name="b"), api.deal(name="c")  # c at 0, b at 1, a at 2
+    api.deal(name="a")
+    b = api.deal(name="b")
+    api.deal(name="c")  # c at 0, b at 1, a at 2
     client.delete(f"/api/deals/{b['id']}")
     positions = {x["name"]: x["position"] for x in api.ok(client.get("/api/deals"))}
     assert positions == {"c": 0, "a": 1}

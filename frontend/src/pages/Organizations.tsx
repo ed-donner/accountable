@@ -74,7 +74,11 @@ export function Organizations() {
           }
         />
       )}
-      <OrganizationFormDialog open={adding || !!editing} onOpenChange={(o) => !o && (setAdding(false), setEditing(null))} organization={editing} />
+      <OrganizationFormDialog
+        open={adding || !!editing}
+        onOpenChange={(o) => !o && (setAdding(false), setEditing(null))}
+        organization={editing}
+      />
       {del.dialog}
     </>
   )

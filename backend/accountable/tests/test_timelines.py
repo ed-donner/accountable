@@ -14,7 +14,12 @@ def test_contact_timeline(api, client):
     log(api, contact_id=other["id"], description="Not theirs")
     api.put_deal(d, stage="won")  # stage change + status change, both at 12:00 on the 15th
     t = api.ok(client.get(f"/api/contacts/{c['id']}/timeline"))
-    assert descriptions(t) == ["Status changed from Lead to Customer", "Moved from Negotiation to Won", "On the deal", "Own note"]
+    assert descriptions(t) == [
+        "Status changed from Lead to Customer",
+        "Moved from Negotiation to Won",
+        "On the deal",
+        "Own note",
+    ]
     assert t[0]["system"] and t[1]["system"]
 
 
@@ -24,7 +29,10 @@ def test_deal_timeline(api, client):
     log(api, contact_id=c["id"], description="Contact only", occurred_at="2026-06-01T09:00:00")
     log(api, deal_id=d["id"], description="On the deal", occurred_at="2026-06-02T09:00:00")
     api.put_deal(d, stage="qualified")
-    assert descriptions(api.ok(client.get(f"/api/deals/{d['id']}/timeline"))) == ["Moved from New to Qualified", "On the deal"]
+    assert descriptions(api.ok(client.get(f"/api/deals/{d['id']}/timeline"))) == [
+        "Moved from New to Qualified",
+        "On the deal",
+    ]
 
 
 def test_organization_timeline_merges_without_duplicates(api, client):
@@ -44,7 +52,12 @@ def test_newest_first_with_ties_broken_by_id(api, client):
     for text in ("first", "second", "third"):
         log(api, contact_id=c["id"], description=text, occurred_at="2026-06-01T09:00:00")
     log(api, contact_id=c["id"], description="earlier", occurred_at="2026-05-01T09:00:00")
-    assert descriptions(api.ok(client.get(f"/api/contacts/{c['id']}/timeline"))) == ["third", "second", "first", "earlier"]
+    assert descriptions(api.ok(client.get(f"/api/contacts/{c['id']}/timeline"))) == [
+        "third",
+        "second",
+        "first",
+        "earlier",
+    ]
 
 
 def test_missing_record_timelines_are_404(client):

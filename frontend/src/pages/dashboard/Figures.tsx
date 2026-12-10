@@ -37,22 +37,30 @@ export function Figures({ data }: { data: DashboardData }) {
       <div className="kpis">
         <div className="kpi">
           <div className="kpi-label">Open pipeline</div>
-          <div className="kpi-value" data-testid="kpi-open-pipeline">{formatMoney(k.open_value)}</div>
+          <div className="kpi-value" data-testid="kpi-open-pipeline">
+            {formatMoney(k.open_value)}
+          </div>
           <div className="kpi-sub">{plural(k.open_count, 'open deal')}</div>
         </div>
         <div className="kpi">
           <div className="kpi-label">Expected revenue</div>
-          <div className="kpi-value" data-testid="kpi-expected">{formatMoney(k.expected_revenue)}</div>
+          <div className="kpi-value" data-testid="kpi-expected">
+            {formatMoney(k.expected_revenue)}
+          </div>
           <div className="kpi-sub">Value × probability of open deals</div>
         </div>
         <div className="kpi">
           <div className="kpi-label">Won this month</div>
-          <div className="kpi-value" data-testid="kpi-won-month">{formatMoney(k.won_this_month)}</div>
+          <div className="kpi-value" data-testid="kpi-won-month">
+            {formatMoney(k.won_this_month)}
+          </div>
           <div className={`kpi-sub${c.up === true ? ' up' : c.up === false ? ' down' : ''}`}>{c.text}</div>
         </div>
         <div className="kpi">
           <div className="kpi-label">Win rate</div>
-          <div className="kpi-value" data-testid="kpi-win-rate">{k.win_rate === null ? '—' : formatPercent(k.win_rate)}</div>
+          <div className="kpi-value" data-testid="kpi-win-rate">
+            {k.win_rate === null ? '—' : formatPercent(k.win_rate)}
+          </div>
           <div className="kpi-sub">
             {k.won_12m_count} won, {k.lost_12m_count} lost in 12 months
           </div>
@@ -61,7 +69,10 @@ export function Figures({ data }: { data: DashboardData }) {
       <div className="panel-head" style={{ marginTop: 28 }}>
         <h3 id="revenue-title">Revenue won by month (USD)</h3>
         <span className="muted small">
-          Last 12 months <span className="num" style={{ color: 'var(--ink)', fontSize: 14 }}>{formatMoney(total)}</span>
+          Last 12 months{' '}
+          <span className="num" style={{ color: 'var(--ink)', fontSize: 14 }}>
+            {formatMoney(total)}
+          </span>
         </span>
       </div>
       <div className="chart" style={{ height: 240 }} role="img" aria-labelledby="revenue-title">
@@ -74,10 +85,31 @@ export function Figures({ data }: { data: DashboardData }) {
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} stroke="rgba(7,59,76,0.08)" />
-            <XAxis dataKey="month" tickFormatter={(m: string) => monthLabel(m)} tickLine={false} axisLine={false} tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'rgba(7,59,76,0.65)' }} />
-            <YAxis tickFormatter={(v: number) => formatMoneyCompact(v)} tickLine={false} axisLine={false} width={56} tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'rgba(7,59,76,0.65)' }} />
+            <XAxis
+              dataKey="month"
+              tickFormatter={(m: string) => monthLabel(m)}
+              tickLine={false}
+              axisLine={false}
+              tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'rgba(7,59,76,0.65)' }}
+            />
+            <YAxis
+              tickFormatter={(v: number) => formatMoneyCompact(v)}
+              tickLine={false}
+              axisLine={false}
+              width={56}
+              tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'rgba(7,59,76,0.65)' }}
+            />
             <Tooltip content={<RevenueTip />} cursor={{ stroke: 'rgba(7,59,76,0.3)', strokeWidth: 1 }} />
-            <Area type="monotone" dataKey="revenue_won" stroke={CERULEAN} strokeWidth={2} fill="url(#revenueFill)" dot={{ r: 4, fill: CERULEAN, stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 6, stroke: '#fff', strokeWidth: 2 }} isAnimationActive={false} />
+            <Area
+              type="monotone"
+              dataKey="revenue_won"
+              stroke={CERULEAN}
+              strokeWidth={2}
+              fill="url(#revenueFill)"
+              dot={{ r: 4, fill: CERULEAN, stroke: '#fff', strokeWidth: 2 }}
+              activeDot={{ r: 6, stroke: '#fff', strokeWidth: 2 }}
+              isAnimationActive={false}
+            />
           </AreaChart>
         </ResponsiveContainer>
       </div>

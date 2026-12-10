@@ -19,12 +19,12 @@ def dash(client):
 def data(api):
     """Today is 15 Jun 2026."""
     c = api.contact()
-    api.deal(name="n", stage="new", value=1000, close_date="2026-07-01")                  # expected 100
-    api.deal(name="p", stage="proposal", value=2000, close_date="2026-06-01")             # late, expected 1000
+    api.deal(name="n", stage="new", value=1000, close_date="2026-07-01")  # expected 100
+    api.deal(name="p", stage="proposal", value=2000, close_date="2026-06-01")  # late, expected 1000
     api.deal(name="g", stage="negotiation", value=4000, probability=60, contact_id=c["id"])  # expected 2400
     api.deal(name="w1", stage="won", value=500, close_date="2026-06-02")
     api.deal(name="w2", stage="won", value=700, close_date="2026-05-31")
-    api.deal(name="w3", stage="won", value=900, close_date="2025-07-01")   # first day of the 12-month window
+    api.deal(name="w3", stage="won", value=900, close_date="2025-07-01")  # first day of the 12-month window
     api.deal(name="w-old", stage="won", value=9999, close_date="2025-06-30")  # 13 months ago: outside
     api.deal(name="l1", stage="lost", value=300, close_date="2026-06-10")
     api.deal(name="l-old", stage="lost", value=300, close_date="2025-05-01")
@@ -46,8 +46,20 @@ def test_win_rate_with_nothing_closed(client):
 
 def test_monthly_is_12_months_ending_now_with_zeros(client, data):
     m = dash(client)["monthly"]
-    assert [x["month"] for x in m] == ["2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12",
-                                       "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"]
+    assert [x["month"] for x in m] == [
+        "2025-07",
+        "2025-08",
+        "2025-09",
+        "2025-10",
+        "2025-11",
+        "2025-12",
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+    ]
     by = {x["month"]: x for x in m}
     assert by["2025-07"]["revenue_won"] == 900
     assert by["2026-05"]["revenue_won"] == 700
@@ -56,21 +68,27 @@ def test_monthly_is_12_months_ending_now_with_zeros(client, data):
     assert sum(x["revenue_won"] for x in m) == 2100  # the 13-month-old win is left out
 
 
-@pytest.mark.parametrize("today, last, first", [
-    (dt.date(2026, 6, 1), "2026-06", "2025-07"),
-    (dt.date(2026, 6, 30), "2026-06", "2025-07"),
-    (dt.date(2026, 1, 1), "2026-01", "2025-02"),
-])
+@pytest.mark.parametrize(
+    "today, last, first",
+    [
+        (dt.date(2026, 6, 1), "2026-06", "2025-07"),
+        (dt.date(2026, 6, 30), "2026-06", "2025-07"),
+        (dt.date(2026, 1, 1), "2026-01", "2025-02"),
+    ],
+)
 def test_month_boundaries(client, today, last, first):
     config.freeze(today)
     m = dash(client)["monthly"]
     assert (m[0]["month"], m[-1]["month"], len(m)) == (first, last, 12)
 
 
-@pytest.mark.parametrize("today, this_month, last_month", [
-    (dt.date(2026, 7, 1), "2026-07-01", "2026-06-30"),
-    (dt.date(2026, 7, 31), "2026-07-31", "2026-06-01"),
-])
+@pytest.mark.parametrize(
+    "today, this_month, last_month",
+    [
+        (dt.date(2026, 7, 1), "2026-07-01", "2026-06-30"),
+        (dt.date(2026, 7, 31), "2026-07-31", "2026-06-01"),
+    ],
+)
 def test_won_this_month_on_the_first_and_last_day(api, client, today, this_month, last_month):
     config.freeze(today)
     api.deal(stage="won", value=100, close_date=this_month)
@@ -92,7 +110,12 @@ def test_funnel_counts_value_reaching_each_stage(client, data):
 
 def test_stage_breakdown(client, data):
     s = {x["stage"]: x for x in dash(client)["stages"]}
-    assert (s["proposal"]["count"], s["proposal"]["value"], s["proposal"]["expected"], s["proposal"]["late"]) == (1, 2000, 1000, 1)
+    assert (s["proposal"]["count"], s["proposal"]["value"], s["proposal"]["expected"], s["proposal"]["late"]) == (
+        1,
+        2000,
+        1000,
+        1,
+    )
     assert s["negotiation"]["expected"] == 2400
     assert s["qualified"] == {"stage": "qualified", "count": 0, "value": 0, "expected": 0, "late": 0, "top": []}
     assert (s["won"]["count"], s["won"]["value"], s["won"]["expected"]) == (3, 2100, None)
@@ -101,8 +124,14 @@ def test_stage_breakdown(client, data):
 
 def test_follow_ups(api, client):
     c = api.contact()
-    for due, text in [("2026-06-14", "yesterday"), ("2026-06-01", "two weeks ago"), ("2026-06-15", "today"),
-                      ("2026-06-22", "in a week"), ("2026-06-23", "in eight days"), ("2026-06-16", "tomorrow")]:
+    for due, text in [
+        ("2026-06-14", "yesterday"),
+        ("2026-06-01", "two weeks ago"),
+        ("2026-06-15", "today"),
+        ("2026-06-22", "in a week"),
+        ("2026-06-23", "in eight days"),
+        ("2026-06-16", "tomorrow"),
+    ]:
         log(api, contact_id=c["id"], description=text, follow_up_date=due)
     done = log(api, contact_id=c["id"], description="done one", follow_up_date="2026-06-14")
     client.patch(f"/api/activities/{done['id']}/done", json={"done": True})

@@ -6,7 +6,10 @@ import { Card } from './Card'
 
 export function SortableCard({ deal }: { deal: Deal }) {
   const navigate = useNavigate()
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id, data: { stage: deal.stage } })
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: deal.id,
+    data: { stage: deal.stage },
+  })
   return (
     <Card
       ref={setNodeRef}

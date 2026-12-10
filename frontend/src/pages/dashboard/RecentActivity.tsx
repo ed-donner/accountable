@@ -17,7 +17,11 @@ export function RecentActivity({ entries }: { entries: Activity[] }) {
         <ul className="recent">
           {entries.map((a) => (
             <li key={a.id}>
-              <span className="dot" style={{ background: ACTIVITY_COLORS[a.type].bg, borderRadius: '50%' }} aria-hidden />
+              <span
+                className="dot"
+                style={{ background: ACTIVITY_COLORS[a.type].bg, borderRadius: '50%' }}
+                aria-hidden
+              />
               <span className="mono small muted recent-time">
                 {formatShortDate(a.occurred_at)} {formatTime(a.occurred_at)}
               </span>

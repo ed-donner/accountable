@@ -12,7 +12,10 @@ import { useMoveDeal } from './useMoveDeal'
 
 afterEach(() => vi.unstubAllGlobals())
 
-const deals = [deal({ id: 1, stage: 'new', position: 0, value: 1000, probability: 10, expected_value: 100 }), deal({ id: 2, stage: 'proposal', position: 0, value: 2000, probability: 50, expected_value: 1000 })]
+const deals = [
+  deal({ id: 1, stage: 'new', position: 0, value: 1000, probability: 10, expected_value: 100 }),
+  deal({ id: 2, stage: 'proposal', position: 0, value: 2000, probability: 50, expected_value: 1000 }),
+]
 
 function setup(moveResponse: () => Response | object) {
   let resolveMove: (() => void) | undefined
@@ -28,7 +31,9 @@ function setup(moveResponse: () => Response | object) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
   qc.setQueryData(keys.deals, deals)
   qc.setQueryData(keys.meta, meta)
-  const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+  )
   const { result } = renderHook(() => useMoveDeal(), { wrapper })
   return { qc, result, release: () => resolveMove!() }
 }
@@ -50,7 +55,9 @@ describe('moving a deal on the board (R73)', () => {
     act(() => result.current.mutate({ id: 1, stage: 'won', index: 0 }))
     await waitFor(() => expect(qc.getQueryData<Deal[]>(keys.deals)!.find((d) => d.id === 1)!.stage).toBe('won'))
     release()
-    await waitFor(() => expect(error).toHaveBeenCalledWith("Couldn't move the deal. Check your connection to the app and try again."))
+    await waitFor(() =>
+      expect(error).toHaveBeenCalledWith("Couldn't move the deal. Check your connection to the app and try again."),
+    )
     expect(qc.getQueryData<Deal[]>(keys.deals)!.find((d) => d.id === 1)!.stage).toBe('new')
   })
 })

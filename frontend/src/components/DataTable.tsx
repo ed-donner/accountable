@@ -35,7 +35,9 @@ interface SearchableCell {
 /** Case-insensitive match against every column's value (R10). A column whose value isn't
  * what it shows (such as a stage sorted by pipeline order) gives `meta.searchText`. */
 function matchesAnyColumn(row: { getAllCells: () => SearchableCell[] }, _columnId: string, filter: unknown): boolean {
-  const q = String(filter ?? '').trim().toLowerCase()
+  const q = String(filter ?? '')
+    .trim()
+    .toLowerCase()
   if (!q) return true
   return row.getAllCells().some((cell) => {
     const custom = cell.column.columnDef.meta?.searchText
@@ -81,11 +83,26 @@ interface Props<T extends { id: number }> {
  * Search, sort and paging live in the URL (?q=, ?sort=name or -name, ?page=2), so a refresh
  * keeps them (§5.3). Clicking a heading sorts, again reverses, a third time clears (R11).
  */
-export function DataTable<T extends { id: number }>({ data, columns, noun, searchLabel, onOpen, onEdit, onDelete, rowLabel, toolbar, empty, rightAligned = [] }: Props<T>) {
+export function DataTable<T extends { id: number }>({
+  data,
+  columns,
+  noun,
+  searchLabel,
+  onOpen,
+  onEdit,
+  onDelete,
+  rowLabel,
+  toolbar,
+  empty,
+  rightAligned = [],
+}: Props<T>) {
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const sortParam = params.get('sort')
-  const sorting: SortingState = useMemo(() => (sortParam ? [{ id: sortParam.replace(/^-/, ''), desc: sortParam.startsWith('-') }] : []), [sortParam])
+  const sorting: SortingState = useMemo(
+    () => (sortParam ? [{ id: sortParam.replace(/^-/, ''), desc: sortParam.startsWith('-') }] : []),
+    [sortParam],
+  )
   const pageIndex = Math.max(0, Number(params.get('page') ?? '1') - 1)
   const pagination: PaginationState = { pageIndex, pageSize: PAGE_SIZE }
 
@@ -131,7 +148,12 @@ export function DataTable<T extends { id: number }>({ data, columns, noun, searc
         <label className="search">
           <Search size={16} aria-hidden />
           <span className="sr-only">{searchLabel}</span>
-          <input type="search" placeholder={searchLabel} value={q} onChange={(e) => update({ q: e.target.value, page: null })} />
+          <input
+            type="search"
+            placeholder={searchLabel}
+            value={q}
+            onChange={(e) => update({ q: e.target.value, page: null })}
+          />
         </label>
         {toolbar}
       </div>
@@ -144,7 +166,11 @@ export function DataTable<T extends { id: number }>({ data, columns, noun, searc
                   const dir = header.column.getIsSorted()
                   const right = rightAligned.includes(header.column.id)
                   return (
-                    <th key={header.id} className={right ? 'right' : undefined} aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}>
+                    <th
+                      key={header.id}
+                      className={right ? 'right' : undefined}
+                      aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}
+                    >
                       <button type="button" onClick={header.column.getToggleSortingHandler()}>
                         <table.FlexRender header={header} />
                         {dir === 'asc' && <ArrowUp size={12} aria-label="sorted ascending" />}
@@ -168,10 +194,22 @@ export function DataTable<T extends { id: number }>({ data, columns, noun, searc
                   </td>
                 ))}
                 <td className="row-actions" onClick={(e) => e.stopPropagation()}>
-                  <button type="button" className="icon-btn" aria-label={`Edit ${rowLabel(row.original)}`} title="Edit" onClick={() => onEdit(row.original)}>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={`Edit ${rowLabel(row.original)}`}
+                    title="Edit"
+                    onClick={() => onEdit(row.original)}
+                  >
                     <Pencil size={16} />
                   </button>
-                  <button type="button" className="icon-btn danger" aria-label={`Delete ${rowLabel(row.original)}`} title="Delete" onClick={() => onDelete(row.original)}>
+                  <button
+                    type="button"
+                    className="icon-btn danger"
+                    aria-label={`Delete ${rowLabel(row.original)}`}
+                    title="Delete"
+                    onClick={() => onDelete(row.original)}
+                  >
                     <Trash2 size={16} />
                   </button>
                 </td>
@@ -180,7 +218,15 @@ export function DataTable<T extends { id: number }>({ data, columns, noun, searc
           </tbody>
         </table>
         {rows.length === 0 && (
-          <div className="empty">{q ? <strong>No {noun}s match “{q}”.</strong> : empty}</div>
+          <div className="empty">
+            {q ? (
+              <strong>
+                No {noun}s match “{q}”.
+              </strong>
+            ) : (
+              empty
+            )}
+          </div>
         )}
       </div>
       <div className="table-foot">
@@ -189,13 +235,25 @@ export function DataTable<T extends { id: number }>({ data, columns, noun, searc
         </span>
         {pageCount > 1 && (
           <div className="pager">
-            <button type="button" className="icon-btn" aria-label="Previous page" disabled={pageIndex === 0} onClick={() => table.previousPage()}>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Previous page"
+              disabled={pageIndex === 0}
+              onClick={() => table.previousPage()}
+            >
               <ChevronLeft size={16} />
             </button>
             <span>
               Page {Math.min(pageIndex + 1, pageCount)} of {pageCount}
             </span>
-            <button type="button" className="icon-btn" aria-label="Next page" disabled={pageIndex + 1 >= pageCount} onClick={() => table.nextPage()}>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Next page"
+              disabled={pageIndex + 1 >= pageCount}
+              onClick={() => table.nextPage()}
+            >
               <ChevronRight size={16} />
             </button>
           </div>

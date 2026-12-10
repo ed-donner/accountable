@@ -3,6 +3,7 @@ import os
 import subprocess
 import sys
 from collections import Counter, defaultdict
+from typing import Any
 
 import pytest
 from sqlalchemy import select
@@ -21,8 +22,15 @@ def data(tmp_path):
     with engine.begin() as conn:
         counts = seed(conn, TODAY)
     with engine.connect() as conn:
-        out = {name: [r._asdict() for r in conn.execute(select(t))] for name, t in
-               [("orgs", db.organizations), ("contacts", db.contacts), ("deals", db.deals), ("activities", db.activities)]}
+        out: dict[str, Any] = {
+            name: [r._asdict() for r in conn.execute(select(t))]
+            for name, t in [
+                ("orgs", db.organizations),
+                ("contacts", db.contacts),
+                ("deals", db.deals),
+                ("activities", db.activities),
+            ]
+        }
     out["counts"] = counts
     engine.dispose()
     return out
@@ -137,5 +145,7 @@ def test_the_same_every_time(data, tmp_path):
 
 def test_seed_command_prints_its_summary(tmp_path):
     env = {**os.environ, "ACCOUNTABLE_DB": str(tmp_path / "cli.db")}
-    out = subprocess.run([sys.executable, "-m", "accountable.seed"], env=env, capture_output=True, text=True, check=True)
+    out = subprocess.run(
+        [sys.executable, "-m", "accountable.seed"], env=env, capture_output=True, text=True, check=True
+    )
     assert out.stdout.startswith("Loaded 50 organizations, 150 contacts, 100 deals, 400 activities")

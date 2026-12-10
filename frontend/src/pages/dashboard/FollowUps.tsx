@@ -61,7 +61,9 @@ export function FollowUps({ overdue, upcoming, today }: { overdue: Activity[]; u
         </div>
       </div>
       {groups.every(([, items]) => items.length === 0) ? (
-        <EmptyState title="Nothing to follow up this week.">Log an activity with a follow-up date and it shows here.</EmptyState>
+        <EmptyState title="Nothing to follow up this week.">
+          Log an activity with a follow-up date and it shows here.
+        </EmptyState>
       ) : (
         <div className="follow-cards">
           {groups.map(([label, items]) =>
@@ -94,7 +96,9 @@ export function FollowUps({ overdue, upcoming, today }: { overdue: Activity[]; u
                       </div>
                       <div className="follow-when-col">
                         <span className={`small follow-when ${w.kind}`}>{w.text}</span>
-                        {w.kind === 'overdue' && <span className="small mono muted">{formatShortDate(a.follow_up_date!)}</span>}
+                        {w.kind === 'overdue' && (
+                          <span className="small mono muted">{formatShortDate(a.follow_up_date!)}</span>
+                        )}
                       </div>
                     </div>
                   )

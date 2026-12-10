@@ -31,13 +31,21 @@ export function Combobox({ id, value, options, onChange, placeholder, noneLabel,
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
-        <button id={id} type="button" className="combo-trigger" role="combobox" aria-expanded={open} aria-invalid={invalid || undefined}>
+        <button
+          id={id}
+          type="button"
+          className="combo-trigger"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={`${id}-options`}
+          aria-invalid={invalid || undefined}
+        >
           <span className={selected ? undefined : 'muted'}>{selected ? selected.label : placeholder}</span>
           <ChevronsUpDown size={14} aria-hidden />
         </button>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content className="combo-pop" align="start" sideOffset={4}>
+        <Popover.Content id={`${id}-options`} className="combo-pop" align="start" sideOffset={4}>
           <Command label={placeholder}>
             <Command.Input placeholder="Type to search" />
             <Command.List>
@@ -46,7 +54,11 @@ export function Combobox({ id, value, options, onChange, placeholder, noneLabel,
                 <span className="muted">{noneLabel}</span>
               </Command.Item>
               {options.map((o) => (
-                <Command.Item key={o.value} value={`${o.label} ${o.hint ?? ''} #${o.value}`} onSelect={() => pick(o.value)}>
+                <Command.Item
+                  key={o.value}
+                  value={`${o.label} ${o.hint ?? ''} #${o.value}`}
+                  onSelect={() => pick(o.value)}
+                >
                   {o.label}
                   {o.hint && <span className="muted small"> · {o.hint}</span>}
                 </Command.Item>

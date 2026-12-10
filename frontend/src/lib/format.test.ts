@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatMoney, formatMoneyCompact, formatPercent, formatShortDate, formatTime, initials, relativeDue } from './format'
+import {
+  formatDate,
+  formatMoney,
+  formatMoneyCompact,
+  formatPercent,
+  formatShortDate,
+  formatTime,
+  initials,
+  relativeDue,
+} from './format'
 
 describe('money', () => {
   it('always shows the currency, and cents only when not zero', () => {

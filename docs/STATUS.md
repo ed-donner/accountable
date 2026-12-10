@@ -84,3 +84,7 @@ How each was fixed, with a test that failed first:
 7. Local `main` is fast-forwarded to `origin/main`.
 
 Note for end-to-end tests that drag twice: wait for the drop to land (`.card.floating` gone) before the next drag. Otherwise the board is still animating and the second drag can pick up the wrong card.
+
+## Ideas for later
+
+- Revisit the colour scheme.

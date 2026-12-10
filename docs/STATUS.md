@@ -44,6 +44,14 @@ The MVP in `docs/spec.md` is complete.
 
 - Harness discipline: `docs/IMPROVE.md`, followed at Deploy after the review fixes and before the merge, as `AGENTS.md` says.
 
+### Dark mode (branch `dark-mode`, `docs/changes/dark-mode/`)
+
+- Phase 0, light mode recorded: the backend honours `ACCOUNTABLE_TODAY`, the end-to-end servers and every test page's clock run on 15 June 2026, and `e2e/light-screenshots.spec.ts` compares the dashboard, the pipeline, the Contacts table, a deal page and the "Add deal" dialog with baselines taken on the code before dark mode. Mac baselines are committed; **Linux baselines are still to come from the first CI run**.
+- Phase 1, every color a token: the 65 raw colors in `global.css`, `stages.ts`, the two charts, `DealPage.tsx` and the toaster now come from `tokens.css`; `tokens.test.ts` keeps it that way. The light screenshots match pixel for pixel.
+- Phase 2, dark values: `:root[data-theme='dark']` in `tokens.css`; `contrast.test.ts` checks both modes, including text on fills.
+- Phase 3, the toggle: `theme/mode.ts`, the inline script in `index.html` (dark from the first paint) and `ModeToggle` at the foot of the rail.
+- Phase 4, proof: `e2e/dark-mode.spec.ts`, and the four screenshots in `docs/changes/dark-mode/`. Every section, dialog, menu, combobox, tooltip, toast and the board while dragging was checked by eye in both modes with the console empty.
+
 ## How to run it
 
 Needs Node 20+, [uv](https://docs.astral.sh/uv/), Google Chrome (for the end-to-end tests) and [gitleaks](https://github.com/gitleaks/gitleaks#installing) (for `npm run check`: `brew install gitleaks` on a Mac, `winget install -e --id Gitleaks.Gitleaks` on Windows).

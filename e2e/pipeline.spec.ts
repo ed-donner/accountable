@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { apiGet, row, search, uniq } from './helpers'
+import { E2E_TODAY } from './today'
 
 interface Deal {
   id: number
@@ -133,9 +134,7 @@ test('winning by dragging closes the deal today (R31)', async ({ page }) => {
   await scrollBoardToEnd(page)
   await drag(page, card(page, d.name), column(page, 'Won').locator('.deal-card').first())
   await expect(column(page, 'Won')).toContainText(d.name)
-  const today = new Date()
-  const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
-  await expect.poll(async () => (await deal(page, d.id)).close_date).toBe(iso)
+  await expect.poll(async () => (await deal(page, d.id)).close_date).toBe(E2E_TODAY)
   expect((await deal(page, d.id)).probability).toBe(100)
 })
 

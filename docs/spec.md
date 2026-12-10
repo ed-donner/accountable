@@ -333,12 +333,16 @@ From the brand skill, which takes priority over general design guidance.
 | `--secondary-text` | Marigold darkened (around `#8A5A00`) | Marigold lightened (around `#FFD27A`) | Marigold used as small text |
 | `--info-text` | Cerulean darkened (around `#0B6F90`) | Cerulean lightened (around `#5CC3E6`) | links, Cerulean used as small text |
 | `--alert-text` | Raspberry darkened (around `#C2264D`) | Raspberry lightened (around `#FF7A98`) | Raspberry used as small text: late dates, overdue labels, field errors |
-| `--lost` | Midnight at 35% (`#A8BAC0`), Midnight text | `#3D5660`, Sea Mist text | the Lost stage |
+| `--on-fill` | Midnight | Midnight | text on Sea Green, Marigold, Coral and Sea Mist fills: primary buttons, the Accountable mark, badges |
+| `--on-fill-strong` | white | white | text on Cerulean, Raspberry and Midnight fills |
+| `--btn-dark` | Midnight | Midnight | the dark button ("Find a contact") |
+| `--lost` | Midnight at 35% (`#A8BAC0`), Midnight text | `#3D5660`, Sea Mist text (`--lost-text`) | the Lost stage |
 | `--alert-tint`, `--secondary-tint` | light Raspberry and light Marigold tints | dark Raspberry and dark Marigold tints (the color at about 16% on black) | overdue and due-today follow-up cards |
 | `--shadow` | `0 1px 2px` Midnight at 6% | none | lifting panels off the page |
+| `--shadow-pop`, `--shadow-tip`, `--shadow-dialog`, `--shadow-lift` | soft Midnight shadows | a faint Sea Mist ring (Sea Mist at 16–24%) with a black shadow | menus, comboboxes, chart tooltips, dialogs, and a card being dragged: in dark mode a black pop-up over a black panel needs the ring to show its edge |
 | `--toast-bg`, `--toast-text`, `--toast-border` | Sonner's own light colors (white, near-black, light grey), so toasts look as they did | `--panel`, `--ink`, `--ink-faint` | toast messages |
 
-Other colors the app needs (input outlines, hover and drag shadows, translucent closed-stage cards, the active rail tint, chart grid and cursor, the white text on Cerulean and Raspberry) are tokens too, each with a light value equal to the color it replaced. The stage colors below are tokens (`--stage-new` … `--stage-lost`), not hex values in the code.
+Other colors the app needs (input outlines, hover fills, the board's column tints, translucent closed-stage cards, the active rail tint, chart grid, cursor and baseline) are tokens too, each with a light value equal to the color it replaced. A unit test fails on any hex, `rgb()` or `hsl()` color in the frontend outside `tokens.css`. `--ink` is only ever text on the page's own surfaces: text on a brand fill uses `--on-fill` or `--on-fill-strong`, which stay the same in both modes. The stage colors below are tokens (`--stage-new` … `--stage-lost`), not hex values in the code.
 
 The brand fills (Sea Green, Marigold, Coral, Cerulean, Raspberry) are the same in both modes and keep their own text color, so badges, buttons, stage dots and chart series look the same on either background.
 
@@ -450,7 +454,7 @@ Every component takes its colors from the tokens (§5.1), so each one below look
 
 ## 7. Testing
 
-`npm test` runs all three suites and fails if any fail. Tests use their own database (`ACCOUNTABLE_DB` pointing at a temporary file), so your data is never touched. The end-to-end servers also run on a fixed date (`ACCOUNTABLE_TODAY=YYYY-MM-DD`, which the backend uses as "today" and for the sample data's dates; without it the real date is used), so screenshots compare the same data on any day.
+`npm test` runs all three suites and fails if any fail. Tests use their own database (`ACCOUNTABLE_DB` pointing at a temporary file), so your data is never touched. The end-to-end servers also run on a fixed date (`ACCOUNTABLE_TODAY=YYYY-MM-DD`, which the backend uses as "today" and for the sample data's dates; without it the real date is used), and each test page's clock is fixed to the same day, so screenshots compare the same data on any day.
 
 Unit test coverage is at least 80% on each side: the backend's line and branch coverage together (pytest-cov), and each of the frontend's statements, branches, functions and lines (Vitest with v8). The frontend's entry point (`main.tsx`), test helpers and type declarations are not counted.
 
@@ -477,7 +481,7 @@ Unit test coverage is at least 80% on each side: the backend's line and branch c
 7. Switch to dark mode with the toggle, see the page, a dialog and a toast in dark colors, reload and find it still dark from the first paint, then switch back to light (R7, R8).
 8. Fail the test on any console error.
 
-A light-mode screenshot test compares the dashboard, the pipeline, a record table and a dialog in light mode with baseline screenshots taken before dark mode was added, masking the mode toggle and anything that depends on the date, so light mode is proven unchanged (R9). Layout tests check 1280 px, 1024 px and below 860 px; an offline test checks that nothing is loaded from the internet and the bundled fonts are used; a seed test checks that `npm run seed` brings back exactly the sample data.
+A light-mode screenshot test compares the dashboard, the pipeline, a record table and a dialog in light mode with baseline screenshots taken before dark mode was added, with the mode toggle hidden while the screenshots are taken, so light mode is proven unchanged (R9). The browser's clock is fixed to the same day as the servers', and the API answers wait until the bundled fonts have loaded, so charts and native controls are measured with the right fonts and the screenshots are the same on every run. Each platform keeps its own baselines. Layout tests check 1280 px, 1024 px and below 860 px; an offline test checks that nothing is loaded from the internet and the bundled fonts are used; a seed test checks that `npm run seed` brings back exactly the sample data.
 
 Tests are necessary but not enough: before a change is called done, someone uses every section and action it touches in a real browser, the way a salesperson would, and checks each screen by eye with the console open and empty.
 

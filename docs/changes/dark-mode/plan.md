@@ -169,3 +169,16 @@ Nothing visible changes. This phase comes first because the baselines must show 
 ### By eye
 
 Every section, dialog, menu, toast and chart in both modes, in a real browser with the console open and empty, as spec §7 asks. The four screenshots in this folder record the dashboard and the pipeline (success criterion 4).
+
+## Changes while building
+
+What building found, and how the change differs from the plan above:
+
+- **The toggle is hidden, not masked, in the light screenshots.** A Playwright mask paints a box over an element, so masking the new toggle would have made the screenshots differ from baselines taken without it. `e2e/light-screenshots.css`, applied only while the screenshots are taken, hides it instead, so the rail looks exactly as it did.
+- **Every test page's clock is fixed** (`e2e/fixtures.ts`), not only the screenshot spec's. With the backend on a fixed day and the browser on the real one, the two disagreed; `pipeline.spec.ts` and `activities.spec.ts` now take "today" from `e2e/today.ts` too.
+- **The fonts load before the data does** in the screenshot spec. Recharts measures axis labels once, and a native `<select>` draws its text once, so a font still loading left a few pixels off at random. The first baselines had caught that state, so they were retaken, still on the pre-dark-mode code (a worktree at the plan's commit with only the Phase 0 test files), with the font guard in place. Eight runs in a row then matched.
+- **No `readMode()`.** `index.html`'s inline script is the only thing that reads the stored mode, so `mode.test.ts` runs that script itself (taken from `index.html`) for the storage cases, and checks it uses the same key as `mode.ts`.
+- **The dark block only overrides what changes.** `contrast.test.ts` checks that it introduces no token light mode lacks, rather than repeating the brand fills, which are the same in both modes.
+- **Pop-ups get a faint Sea Mist ring in dark mode** (`--shadow-pop`, `--shadow-tip`, `--shadow-dialog`, `--shadow-lift`): a black menu or tooltip over a black panel otherwise had no visible edge. Recorded in spec §5.1.
+- **The combobox's search field** had no background of its own and took the browser's native one: white, like the panel, in light mode, but grey under `color-scheme: dark`. It now uses `--panel`.
+

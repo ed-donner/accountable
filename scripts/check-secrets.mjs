@@ -23,6 +23,16 @@ if (spawnSync('gitleaks', ['version'], { stdio: 'ignore' }).error) {
   process.exit(1)
 }
 
+// --staged: only the changes about to be committed, for the pre-commit hook.
+if (process.argv.includes('--staged')) {
+  console.log('gitleaks: the staged changes')
+  if (!run(['git', '--staged', '--redact', '--no-banner', '.'])) {
+    console.error('gitleaks found secrets in the staged changes. Take them out of the commit.')
+    process.exit(1)
+  }
+  process.exit(0)
+}
+
 console.log('gitleaks: every commit on every branch')
 const history = run(['git', '--redact', '--no-banner', '.'])
 

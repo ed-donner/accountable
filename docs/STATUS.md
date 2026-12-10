@@ -38,6 +38,8 @@ The MVP in `docs/spec.md` is complete.
   - the deal, contact and timeline components are split into smaller pieces; form dialogs no longer use `autoFocus`, since the dialog already focuses its first field (in the activity form that's now the Type choice); the organization and contact pickers say which list they control;
   - unit tests for the list pages, the three detail pages and the pipeline board, taking frontend coverage from about 50% to over 85% on every measure.
 
+- Feedback in the loop: a lefthook pre-commit hook (`lefthook.yml`, installed by `npm install`) formats the staged files, then runs ESLint, ruff check, tsc, ty and gitleaks on the staged changes; two Claude Code hooks in `.claude/settings.json`, one running `npm run check:quick` at the end of each turn and sending failures back once, the other refusing edits to `.env`. The scripts are in `scripts/hooks/`.
+
 ## How to run it
 
 Needs Node 20+, [uv](https://docs.astral.sh/uv/), Google Chrome (for the end-to-end tests) and [gitleaks](https://github.com/gitleaks/gitleaks#installing) (for `npm run check`: `brew install gitleaks` on a Mac, `winget install -e --id Gitleaks.Gitleaks` on Windows).

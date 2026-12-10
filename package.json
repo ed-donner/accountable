@@ -16,7 +16,8 @@
     "test:e2e": "playwright test",
     "check": "node scripts/check.mjs",
     "check:quick": "node scripts/check.mjs --quick",
-    "format": "prettier --write frontend e2e scripts playwright.config.ts eslint.config.mjs && uv run ruff format backend && uv run ruff check --select I --fix backend"
+    "format": "prettier --write frontend e2e scripts playwright.config.ts eslint.config.mjs && uv run ruff format backend && uv run ruff check --select I --fix backend",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -27,6 +28,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "lefthook": "^2.3.2",
     "prettier": "^3.10.2",
     "typescript-eslint": "^8.75.0"
   }

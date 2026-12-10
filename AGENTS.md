@@ -36,6 +36,12 @@ Run `npm run check` before you call a piece of work done, and fix whatever it fi
 
 `npm run check:quick` runs the same checks without the end-to-end tests, for a faster loop while working. `npm run format` fixes the formatting.
 
+Hooks run some of these for you:
+
+- **git pre-commit** (lefthook, installed by `npm install`): formats the staged files, then runs ESLint, ruff check, tsc, ty and gitleaks on the staged changes. No tests, so it stays quick.
+- **Claude Code, at the end of each turn**: runs `npm run check:quick` and sends any failure back to fix. It blocks once, then lets the turn end.
+- **Claude Code, before any edit**: refuses changes to `.env`, which holds the user's own keys. Ask the user to change it.
+
 Don't weaken a check to make it pass: no disabling a rule, lowering a limit or excluding code. Fix the code. If a rule doesn't suit this project, ask first.
 
 Update `docs/STATUS.md` when you finish a piece of work

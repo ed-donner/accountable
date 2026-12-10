@@ -51,6 +51,12 @@ The MVP in `docs/spec.md` is complete.
 - Phase 2, dark values: `:root[data-theme='dark']` in `tokens.css`; `contrast.test.ts` checks both modes, including text on fills.
 - Phase 3, the toggle: `theme/mode.ts`, the inline script in `index.html` (dark from the first paint) and `ModeToggle` at the foot of the rail.
 - Phase 4, proof: `e2e/dark-mode.spec.ts`, and the four screenshots in `docs/changes/dark-mode/`. Every section, dialog, menu, combobox, tooltip, toast and the board while dragging was checked by eye in both modes with the console empty.
+- Review (`docs/changes/dark-mode/review.md`): the spec's Won/Lost line is fixed. **Still open: the Linux screenshot baselines**, to be taken in CI from the local `dark-mode-linux-baselines` branch, which is the code before dark mode plus the Phase 0 tests.
+- Harness (`docs/IMPROVE.md`):
+  - `npm run check` now fails when a screenshot baseline exists for only one of Mac and Linux.
+  - `AGENTS.md` says pushed work is done when CI passes, and that a change should search the spec and plan for any wording it makes stale.
+  - Reviews are kept in the change's folder.
+  - `IMPROVE.md` says where to look for repeated mistakes, and its file names now match the real ones.
 
 ## How to run it
 

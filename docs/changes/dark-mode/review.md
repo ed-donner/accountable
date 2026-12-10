@@ -1,0 +1,20 @@
+# Review: dark mode
+
+Against `docs/review.md`, comparing the branch with `main`.
+
+## Important
+
+1. **The Linux screenshot baselines are missing.** `e2e/light-screenshots.spec.ts-snapshots/` holds only the Mac (`-darwin.png`) baselines. CI runs on Linux, where a missing baseline fails `toHaveScreenshot`, so `npm run check` fails on every push. `plan.md` (Phase 0, step 4) said to commit both sets.
+   *Status: open.* A local branch, `dark-mode-linux-baselines`, holds the plan's commit plus only the Phase 0 test files. The Mac baselines pass on it 5/5, so it is the app before dark mode. Pushing it to the fork lets CI write the Linux baselines from that code. Waiting for the person's go-ahead to push.
+   *Harness:* the second time something passed on a Mac and failed on GitHub's runner (the first: the board reorder race, `49f4f4c`). `npm run check` now fails on any baseline that lacks its other platform (`scripts/check-baselines.mjs`). `AGENTS.md` says pushed work is done when its CI run passes.
+
+## Other
+
+2. **Git history can't show that the light-mode baselines came before any CSS changed.** The plan says each phase gets its own commit so the review can check this. The branch has one build commit holding everything.
+   *Status: partly addressed by 1.* The CI run on `dark-mode-linux-baselines` will show the Linux baselines coming from the code before dark mode. Seen once (the MVP committed phase by phase), so there's no harness change. How commits are made is the person's call.
+
+## Nits
+
+3. **Spec §5.5 still said the lost bars in the Won/Lost chart are "Midnight-35%".** In dark mode they are `--lost` (`#3D5660`).
+   *Status: fixed* (§5.5 now names `--lost`).
+   *Harness:* the third time a doc was left describing something the change altered (plan file names in `a721fc1`, the plan's coverage table in `5546d90`). `AGENTS.md` now says to search the spec and plan for the old wording.

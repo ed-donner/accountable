@@ -49,7 +49,7 @@ accountable/
 │       ├── theme/          # brand tokens (CSS variables) for light and dark mode, the mode toggle's state, fonts
 │       └── lib/            # formatting (money, dates), stage metadata, board ordering
 ├── e2e/                    # Playwright Test
-├── scripts/                # npm run check, its secrets scan, and the hooks' scripts
+├── scripts/                # npm run check, its secrets scan and screenshot-baseline check, and the hooks' scripts
 └── .github/workflows/      # CI: gitleaks, then npm run check, on every push
 ```
 

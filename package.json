@@ -1,0 +1,22 @@
+{
+  "name": "accountable",
+  "private": true,
+  "description": "Accountable: a sales CRM for one person, running locally",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail -n api,web -c cyan,green \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "uv run uvicorn accountable.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "seed": "uv run python -m accountable.seed",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test:backend": "uv run pytest",
+    "test:frontend": "npm run typecheck -w frontend && npm run test -w frontend",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "concurrently": "^10.1.0"
+  }
+}

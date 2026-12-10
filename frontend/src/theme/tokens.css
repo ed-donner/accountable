@@ -1,0 +1,27 @@
+/* Brand tokens (docs/spec.md §5.1). Text tokens are darkened so small text reaches 4.5:1 on white. */
+:root {
+  color-scheme: light;
+  --bg: #f0f4f5;
+  --panel: #ffffff;
+  --rail: #073b4c;
+  --rail-ink: #cdd8db;
+  --ink: #073b4c;
+  --ink-muted: rgba(7, 59, 76, 0.65);
+  --ink-faint: rgba(7, 59, 76, 0.1);
+  --primary: #06d6a0;
+  --secondary: #ffc145;
+  --tertiary: #f78c6b;
+  --info: #118ab2;
+  --alert: #ef476f;
+  --sea-mist: #cdd8db;
+  --lost: #a8bac0;
+  --primary-text: #047a5b;
+  --secondary-text: #8a5a00;
+  --info-text: #0b6f90;
+  --alert-text: #c2264d;
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.06);
+  --radius: 16px;
+  --radius-sm: 8px;
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}

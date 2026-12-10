@@ -18,3 +18,12 @@ Against `docs/review.md`, comparing the branch with `main`.
 3. **Spec §5.5 still said the lost bars in the Won/Lost chart are "Midnight-35%".** In dark mode they are `--lost` (`#3D5660`).
    *Status: fixed* (§5.5 now names `--lost`).
    *Harness:* the third time a doc was left describing something the change altered (plan file names in `a721fc1`, the plan's coverage table in `5546d90`). `AGENTS.md` now says to search the spec and plan for the old wording.
+
+## Found by CI after the review
+
+4. **Two end-to-end tests failed on GitHub's runner and passed on a Mac** (run 48667902205, the first CI run that reached them on this branch).
+   - `dark-mode.spec.ts` looked for the heading "Pipeline" by substring. If the click hadn't navigated yet, it found the dashboard's "Pipeline" and "Pipeline funnel" headings.
+   - `pipeline.spec.ts` scrolled the board to the end before its cards had loaded. The drop then landed near the window's edge, where the board scrolls under the pointer.
+
+   *Status: fixed.* The heading is matched as the exact level-1 title. `scrollBoardToEnd` waits for the cards first.
+   *Harness:* the board race is the second of its kind (`49f4f4c`: reading cards before the board loaded). Suggested for `docs/standards.md` (the person's call): "In end-to-end tests, wait for the data to show before acting on the page, and match roles by exact name or level." `AGENTS.md` already says pushed work is done when CI passes, which is what caught it.

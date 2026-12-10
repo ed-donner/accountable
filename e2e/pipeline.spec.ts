@@ -36,8 +36,15 @@ async function drag(page: Page, source: Locator, target: Locator, where: 'top' |
   await page.mouse.up()
 }
 
-/** The board scrolls sideways (R70); bring the closed columns into view. */
-const scrollBoardToEnd = (page: Page) => page.locator('.board').evaluate((el) => (el.scrollLeft = el.scrollWidth))
+/**
+ * The board scrolls sideways (R70); bring the closed columns into view. Wait for the cards
+ * first: scrolled while the board is still loading, it stops short, and a drag ends near the
+ * window's edge, where the board scrolls under the pointer.
+ */
+async function scrollBoardToEnd(page: Page) {
+  await expect(page.locator('.deal-card').first()).toBeVisible()
+  await page.locator('.board').evaluate((el) => (el.scrollLeft = el.scrollWidth))
+}
 
 const deal = (page: Page, id: number) => apiGet<Deal>(page, `/deals/${id}`)
 

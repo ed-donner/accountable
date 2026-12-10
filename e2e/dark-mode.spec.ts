@@ -69,7 +69,8 @@ test('dark mode is remembered after a reload, from the first paint (R8)', async 
   await expect(toggle(page, 'light')).toBeVisible()
   expect(await pageBg(page)).toBe(DARK_BG)
   await page.getByRole('link', { name: 'Pipeline' }).click()
-  await expect(page.getByRole('heading', { name: 'Pipeline' })).toBeVisible()
+  // The page title only: the dashboard's "Pipeline" and "Pipeline funnel" headings match too.
+  await expect(page.getByRole('heading', { level: 1, name: 'Pipeline', exact: true })).toBeVisible()
   expect(await bgOf(page, '.deal-card')).toBe(BLACK)
 
   // And switching back to light is remembered too.

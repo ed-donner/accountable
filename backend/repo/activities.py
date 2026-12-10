@@ -1,0 +1,46 @@
+"""Activity writes."""
+
+from datetime import datetime
+
+from sqlalchemy import Connection, delete, insert, update
+
+from backend import db
+from backend.errors import RuleError
+from backend.repo import get_row, require
+from backend.schemas import ActivityIn, ActivityUpdate
+
+a = db.activities
+
+
+def get(conn: Connection, activity_id: int) -> dict:
+    return get_row(conn, a, activity_id, "activity")
+
+
+def create(conn: Connection, data: ActivityIn, now: datetime) -> dict:
+    """Log an activity on exactly one contact or one deal."""
+    if (data.contact_id is None) == (data.deal_id is None):
+        raise RuleError("An activity belongs to one contact or one deal.")
+    require(conn, db.contacts, data.contact_id, "contact")
+    require(conn, db.deals, data.deal_id, "deal")
+    values = data.model_dump()
+    values["happened_at"] = data.happened_at or now
+    values["done"] = data.done and data.follow_up_date is not None
+    activity_id = conn.execute(insert(a).values(**values)).inserted_primary_key[0]
+    return get(conn, activity_id)
+
+
+def update_activity(conn: Connection, activity_id: int, data: ActivityUpdate) -> dict:
+    """Change the fields that were sent. Removing the follow-up date clears done."""
+    get(conn, activity_id)
+    sent = data.model_dump(exclude_unset=True)
+    values = {k: v for k, v in sent.items() if v is not None or k == "follow_up_date"}
+    if "follow_up_date" in values and values["follow_up_date"] is None:
+        values["done"] = False
+    if values:
+        conn.execute(update(a).where(a.c.id == activity_id).values(**values))
+    return get(conn, activity_id)
+
+
+def delete_activity(conn: Connection, activity_id: int) -> None:
+    get(conn, activity_id)
+    conn.execute(delete(a).where(a.c.id == activity_id))

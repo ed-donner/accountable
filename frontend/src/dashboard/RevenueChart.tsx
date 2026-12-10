@@ -1,0 +1,58 @@
+import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis, type LabelProps } from 'recharts'
+import type { Dashboard } from '../api/types'
+import { money, moneyCompact } from '../lib/format'
+import { HEX } from '../lib/stages'
+import { axisTick, ChartTip, monthLabels } from './chartParts'
+
+/** The current month's revenue, written beside its point. */
+function makeLastLabel(lastIndex: number) {
+  return function LastLabel({ x, y, value, index }: LabelProps & { index?: number }) {
+    if (index !== lastIndex) return null
+    return (
+      <text x={Number(x) - 8} y={Number(y) - 12} textAnchor="end" className="point-label">
+        {money(Number(value))}
+      </text>
+    )
+  }
+}
+
+/** Revenue won each month: a Sea Green line with a soft fill under it. */
+export function RevenueChart({ months }: { months: Dashboard['months'] }) {
+  const data = months.map((m) => ({ ...monthLabels(m.month), revenue: m.revenue }))
+  return (
+    <section className="panel" style={{ gridColumn: 'span 5' }} aria-label="Revenue won by month">
+      <h2>Revenue won</h2>
+      <p className="sub">By month, last 12 months</p>
+      <AreaChart responsive data={data} style={{ width: '100%', height: 230, marginTop: 12 }} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+        <defs>
+          <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={HEX.seaGreen} stopOpacity={0.28} />
+            <stop offset="100%" stopColor={HEX.seaGreen} stopOpacity={0.02} />
+          </linearGradient>
+        </defs>
+        <CartesianGrid vertical={false} stroke={HEX.faint} />
+        <XAxis dataKey="letter" tick={axisTick} axisLine={false} tickLine={false} interval={0} />
+        <YAxis tickFormatter={moneyCompact} tickCount={4} tick={axisTick} axisLine={false} tickLine={false} width={52} />
+        <Tooltip
+          cursor={{ stroke: HEX.seaMist }}
+          content={({ active, payload }) => (
+            <ChartTip active={active} title={payload?.[0]?.payload.name}>
+              <span className="mono">{money(Number(payload?.[0]?.value ?? 0))}</span> won
+            </ChartTip>
+          )}
+        />
+        <Area
+          type="linear"
+          dataKey="revenue"
+          stroke={HEX.seaGreen}
+          strokeWidth={2.5}
+          fill="url(#revenue-fill)"
+          dot={{ r: 3, fill: HEX.seaGreen, strokeWidth: 0 }}
+          activeDot={{ r: 5, fill: HEX.seaGreen, stroke: '#fff', strokeWidth: 2 }}
+          label={makeLastLabel(data.length - 1)}
+          isAnimationActive={false}
+        />
+      </AreaChart>
+    </section>
+  )
+}

@@ -1,0 +1,32 @@
+from fastapi import APIRouter
+
+from backend.deps import Conn, Now, Today
+from backend.repo import organizations as repo
+from backend.schemas import OrganizationDetail, OrganizationIn, OrganizationRow
+
+router = APIRouter(prefix="/api/organizations", tags=["organizations"])
+
+
+@router.get("")
+def list_organizations(conn: Conn) -> list[OrganizationRow]:
+    return repo.list_organizations(conn)
+
+
+@router.post("", status_code=201)
+def create_organization(data: OrganizationIn, conn: Conn, today: Today, now: Now) -> OrganizationDetail:
+    return repo.create(conn, data, today, now)
+
+
+@router.get("/{org_id}")
+def get_organization(org_id: int, conn: Conn, today: Today) -> OrganizationDetail:
+    return repo.get(conn, org_id, today)
+
+
+@router.put("/{org_id}")
+def update_organization(org_id: int, data: OrganizationIn, conn: Conn, today: Today) -> OrganizationDetail:
+    return repo.update_organization(conn, org_id, data, today)
+
+
+@router.delete("/{org_id}", status_code=204)
+def delete_organization(org_id: int, conn: Conn) -> None:
+    repo.delete_organization(conn, org_id)

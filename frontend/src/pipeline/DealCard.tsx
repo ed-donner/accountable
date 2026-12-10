@@ -1,0 +1,50 @@
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { useNavigate } from 'react-router'
+import type { Deal } from '../api/types'
+import { ProbabilityRing } from '../components/ProbabilityRing'
+import { formatShortDate, money } from '../lib/format'
+import { STAGE_HEX } from '../lib/stages'
+
+/** The card's face, used on the board and in the drag overlay. */
+export function CardFace({ deal, floating }: { deal: Deal; floating?: boolean }) {
+  return (
+    <div className={`card${deal.late ? ' late' : ''}${floating ? ' floating' : ''}`}>
+      <ProbabilityRing percent={deal.probability} color={STAGE_HEX[deal.stage]} />
+      <div className="card-body">
+        <div className="card-name">{deal.name}</div>
+        <div className="card-org">{deal.organization_name}</div>
+        {deal.late && <span className="late-chip card-late">Late · {deal.days_late}d</span>}
+        <div className="card-line">
+          <b>{money(deal.value)}</b>
+          <span className={deal.late ? 'late-date' : ''}>{formatShortDate(deal.close_date)}</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** A draggable card. Clicking it opens the deal. */
+export function DealCard({ deal }: { deal: Deal }) {
+  const navigate = useNavigate()
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id })
+  return (
+    <div
+      ref={setNodeRef}
+      className={`card-slot${isDragging ? ' ghost' : ''}`}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      data-deal={deal.name}
+      {...attributes}
+      {...listeners}
+      onClick={() => navigate(`/deals/${deal.id}`)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') navigate(`/deals/${deal.id}`)
+        else listeners?.onKeyDown?.(e)
+      }}
+      aria-roledescription="Deal card"
+      aria-label={`${deal.name}, ${money(deal.value)}`}
+    >
+      <CardFace deal={deal} />
+    </div>
+  )
+}

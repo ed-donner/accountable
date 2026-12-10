@@ -1,0 +1,116 @@
+import { Pencil, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { useDeleteActivity, useSaveActivity } from '../api/queries'
+import type { TimelineEntry } from '../api/types'
+import { ActivityForm } from '../forms/ActivityForm'
+import { activityMessage } from '../forms/deleteMessages'
+import { formatDate, formatDateTime } from '../lib/format'
+import { ConfirmDialog } from './ConfirmDialog'
+import { StageChip } from './StageChip'
+import { TypeIcon } from './TypeIcon'
+import './Timeline.css'
+
+type Props = { entries: TimelineEntry[]; showDeal?: boolean }
+
+/** Activities and stage changes, newest first. Activities can be marked done, edited and deleted. */
+export function Timeline({ entries, showDeal }: Props) {
+  const [editing, setEditing] = useState<TimelineEntry | null>(null)
+  const [deleting, setDeleting] = useState<TimelineEntry | null>(null)
+  const remove = useDeleteActivity()
+
+  if (entries.length === 0) {
+    return (
+      <div className="empty">
+        <p className="serif">Nothing here yet</p>
+        <p>Log a call, email or note to start the timeline.</p>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <ol className="timeline" aria-label="Timeline">
+        {entries.map((entry) =>
+          entry.kind === 'activity' ? (
+            <ActivityEntry
+              key={`a${entry.id}`}
+              entry={entry}
+              showDeal={showDeal}
+              onEdit={() => setEditing(entry)}
+              onDelete={() => setDeleting(entry)}
+            />
+          ) : (
+            <li key={`s${entry.id}`} className="tl-entry">
+              <span className="tl-icon">
+                <TypeIcon type="stage" />
+              </span>
+              <div className="tl-body">
+                <div className="tl-stage">
+                  Moved from <StageChip stage={entry.from_stage!} /> to <StageChip stage={entry.to_stage!} />
+                </div>
+                <div className="tl-meta">
+                  <span className="mono">{formatDateTime(entry.at)}</span>
+                  {showDeal && entry.deal && <Link to={`/deals/${entry.deal.id}`}>{entry.deal.name}</Link>}
+                </div>
+              </div>
+            </li>
+          ),
+        )}
+      </ol>
+      {editing && <ActivityForm open onOpenChange={() => setEditing(null)} activity={editing} />}
+      {deleting && (
+        <ConfirmDialog
+          open
+          onOpenChange={() => setDeleting(null)}
+          title="Delete activity"
+          message={activityMessage(deleting.type!).message}
+          successMessage="Activity deleted"
+          onConfirm={() => remove.mutateAsync(deleting.id)}
+        />
+      )}
+    </>
+  )
+}
+
+type EntryProps = { entry: TimelineEntry; showDeal?: boolean; onEdit: () => void; onDelete: () => void }
+
+function ActivityEntry({ entry, showDeal, onEdit, onDelete }: EntryProps) {
+  const save = useSaveActivity()
+  const tone = entry.done ? 'done' : (entry.follow_up_state ?? '')
+  return (
+    <li className="tl-entry">
+      <span className="tl-icon">
+        <TypeIcon type={entry.type!} />
+      </span>
+      <div className="tl-body">
+        <p className="tl-text">{entry.description}</p>
+        <div className="tl-meta">
+          <span className="mono">{formatDateTime(entry.at)}</span>
+          {showDeal && entry.deal && <Link to={`/deals/${entry.deal.id}`}>{entry.deal.name}</Link>}
+        </div>
+        {entry.follow_up_date && (
+          <label className={`tl-follow-up ${tone}`}>
+            <input
+              type="checkbox"
+              checked={entry.done}
+              onChange={(e) => save.mutate({ id: entry.id, data: { done: e.target.checked } })}
+              aria-label={`Follow-up done: ${entry.description}`}
+            />
+            Follow up <span className="mono">{formatDate(entry.follow_up_date)}</span>
+            {entry.done && <span className="muted">· Done</span>}
+            {!entry.done && entry.follow_up_state === 'overdue' && <span className="late-chip">Overdue</span>}
+          </label>
+        )}
+      </div>
+      <div className="tl-actions">
+        <button type="button" className="icon-btn" aria-label="Edit activity" onClick={onEdit}>
+          <Pencil size={15} />
+        </button>
+        <button type="button" className="icon-btn" aria-label="Delete activity" onClick={onDelete}>
+          <Trash2 size={15} />
+        </button>
+      </div>
+    </li>
+  )
+}

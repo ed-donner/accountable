@@ -46,12 +46,12 @@ The MVP in `docs/spec.md` is complete.
 
 ### Dark mode (branch `dark-mode`, `docs/changes/dark-mode/`)
 
-- Phase 0, light mode recorded: the backend honours `ACCOUNTABLE_TODAY`, the end-to-end servers and every test page's clock run on 15 June 2026, and `e2e/light-screenshots.spec.ts` compares the dashboard, the pipeline, the Contacts table, a deal page and the "Add deal" dialog with baselines taken on the code before dark mode. Mac baselines are committed; **Linux baselines are still to come from the first CI run**.
+- Phase 0, light mode recorded: the backend honours `ACCOUNTABLE_TODAY`, the end-to-end servers and every test page's clock run on 15 June 2026, and `e2e/light-screenshots.spec.ts` compares the dashboard, the pipeline, the Contacts table, a deal page and the "Add deal" dialog with baselines taken on the code before dark mode. Mac and Linux baselines are committed, the Linux ones from a CI run on the code before dark mode.
 - Phase 1, every color a token: the 65 raw colors in `global.css`, `stages.ts`, the two charts, `DealPage.tsx` and the toaster now come from `tokens.css`; `tokens.test.ts` keeps it that way. The light screenshots match pixel for pixel.
 - Phase 2, dark values: `:root[data-theme='dark']` in `tokens.css`; `contrast.test.ts` checks both modes, including text on fills.
 - Phase 3, the toggle: `theme/mode.ts`, the inline script in `index.html` (dark from the first paint) and `ModeToggle` at the foot of the rail.
 - Phase 4, proof: `e2e/dark-mode.spec.ts`, and the four screenshots in `docs/changes/dark-mode/`. Every section, dialog, menu, combobox, tooltip, toast and the board while dragging was checked by eye in both modes with the console empty.
-- Review (`docs/changes/dark-mode/review.md`): the spec's Won/Lost line is fixed. **Still open: the Linux screenshot baselines**, to be taken in CI from the local `dark-mode-linux-baselines` branch, which is the code before dark mode plus the Phase 0 tests.
+- Review (`docs/changes/dark-mode/review.md`): both fixes are in: the spec's Won/Lost line, and the Linux screenshot baselines, taken in CI from the code before dark mode plus the Phase 0 tests.
 - Harness (`docs/IMPROVE.md`):
   - `npm run check` now fails when a screenshot baseline exists for only one of Mac and Linux.
   - `AGENTS.md` says pushed work is done when CI passes, and that a change should search the spec and plan for any wording it makes stale.

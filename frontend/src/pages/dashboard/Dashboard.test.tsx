@@ -84,7 +84,29 @@ describe('Dashboard', () => {
     expect(within(coming).getByText('Today')).toBeInTheDocument()
     expect(within(coming).getByText('18 Jun')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('checkbox', { name: 'Mark done: Chase the contract' }))
-    await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/activities/1/done', expect.objectContaining({ method: 'PATCH' })))
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/activities/1/done', expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ done: true }) })))
+  })
+
+  it('shows each follow-up type and the due date of overdue ones (R65)', async () => {
+    setup()
+    renderWithApp(<Dashboard />)
+    const overdue = await screen.findByRole('group', { name: 'Overdue' })
+    expect(within(overdue).getByText('Call')).toBeInTheDocument()
+    expect(within(overdue).getByText('12 Jun')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Coming up' })).getAllByText('Call')).toHaveLength(2)
+  })
+
+  it('keeps a follow-up ticked here on the list so it can be unticked (R54)', async () => {
+    const fetch = setup()
+    renderWithApp(<Dashboard />)
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Mark done: Chase the contract' }))
+    const undo = await screen.findByRole('checkbox', { name: 'Mark not done: Chase the contract' })
+    expect(undo).toBeChecked()
+    expect(screen.queryByText('1 overdue')).not.toBeInTheDocument()
+    await userEvent.click(undo)
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/activities/1/done', expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ done: false }) })))
+    expect(await screen.findByRole('checkbox', { name: 'Mark done: Chase the contract' })).not.toBeChecked()
+    expect(screen.getByText('1 overdue')).toBeInTheDocument()
   })
 
   it('gives each chart an accessible title and a table of its figures (§5.6)', async () => {

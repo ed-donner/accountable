@@ -29,12 +29,14 @@ def build(conn: Connection) -> dict:
     today = config.today()
     this_month = _month_start(today)
     window_start = _month_start(today, MONTHS - 1).isoformat()
+    next_month = dt.date(today.year + today.month // 12, today.month % 12 + 1, 1)
+    window_end = (next_month - dt.timedelta(days=1)).isoformat()
     months = [_month_start(today, back).strftime("%Y-%m") for back in range(MONTHS - 1, -1, -1)]
 
     deals = repo.list_deals(conn)
     open_deals = [d for d in deals if d["stage"] in OPEN_STAGES]
     in_window = [d for d in deals if d["stage"] in ("won", "lost") and d["close_date"]
-                 and window_start <= d["close_date"] <= today.isoformat()]
+                 and window_start <= d["close_date"] <= window_end]
     won = [d for d in in_window if d["stage"] == "won"]
     lost = [d for d in in_window if d["stage"] == "lost"]
 

@@ -33,6 +33,8 @@ export const ACTIVITY_COLORS: Record<ActivityType, Swatch> = {
   status_change: { bg: '#CDD8DB', fg: MIDNIGHT },
 }
 
+export const ACTIVITY_LABELS: Record<ActivityType, string> = { note: 'Note', call: 'Call', email: 'Email', stage_change: 'Stage change', status_change: 'Status change' }
+
 export const STAGE_IDS: StageId[] = ['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost']
 export const OPEN_STAGE_IDS: StageId[] = ['new', 'qualified', 'proposal', 'negotiation']
 export const isOpenStage = (s: StageId) => OPEN_STAGE_IDS.includes(s)

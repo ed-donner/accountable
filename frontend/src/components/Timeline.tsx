@@ -6,13 +6,13 @@ import { api } from '../api/client'
 import { useChange, useSetDone } from '../api/hooks'
 import type { Activity } from '../api/types'
 import { formatDate, formatShortDate, formatTime, isoDate } from '../lib/format'
-import { ACTIVITY_COLORS } from '../lib/stages'
+import { ACTIVITY_COLORS, ACTIVITY_LABELS } from '../lib/stages'
 import { ActivityFormDialog } from './ActivityForm'
 import { ConfirmDialog } from './ConfirmDialog'
 import { EmptyState } from './EmptyState'
 
 const ICONS = { note: StickyNote, call: Phone, email: Mail, stage_change: ArrowRightLeft, status_change: BadgeCheck }
-const TYPE_LABEL = { note: 'Note', call: 'Call', email: 'Email', stage_change: 'Stage change', status_change: 'Status change' }
+const TYPE_LABEL = ACTIVITY_LABELS
 
 interface Props {
   entries: Activity[]

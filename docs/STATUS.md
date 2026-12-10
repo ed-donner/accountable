@@ -22,6 +22,13 @@ The MVP is being built in phases, following `docs/plan.md`.
 
 - Phase 7, journey and polish: one end-to-end test that takes a deal from a new organization and lead to Won and checks every screen and a reload; layout tests at 1280 px, 1024 px and below 860 px; an offline test with the bundled brand fonts; a test that `npm run seed` brings back exactly the sample data. At 1024 px the record tables now fit with every column showing: emails wrap at the "@" and cells are tighter.
 
+- Review fixes (`docs/review.md`):
+  - editing a deal's contact and stage together now links the stage entry to the new contact and promotes them;
+  - the dashboard's 12 months run to the end of the current month, so a win dated later this month counts in every figure;
+  - a contact's timeline shows the stage changes of deals they are now the main contact of, including earlier ones;
+  - follow-ups on the dashboard show their type and due date, and one ticked there can be unticked;
+  - the API refuses requests not addressed to 127.0.0.1 or localhost (DNS rebinding).
+
 The MVP in `docs/spec.md` is complete.
 
 ## How to run it

@@ -57,7 +57,8 @@ def update_deal(deal_id: int, body: DealIn, conn: Connection = Depends(get_conn)
     probability_edited = body.probability is not None and body.probability != before["probability"]
     close_edited = new_close != before["close_date"]
     if body.stage != before["stage"]:
-        rules.change_stage(conn, before, body.stage, 0)
+        # R31: the entry and the promotion go to the main contact the deal has after this edit.
+        rules.change_stage(conn, {**before, "contact_id": body.contact_id}, body.stage, 0)
     values = {
         "name": body.name, "organization_id": body.organization_id, "contact_id": body.contact_id,
         "value_cents": to_cents(body.value), "updated_at": rules.now_iso(),

@@ -54,10 +54,10 @@ Everything below is new, except the files marked *existing*. `README.md` is the 
 | `src/api/hooks.ts` | TanStack Query hooks and the cache invalidation for each change |
 | `src/api/types.ts` | API response types |
 | `src/components/Rail.tsx` | navigation rail |
-| `src/components/PageHeader.tsx`, `Breadcrumb.tsx` | page headers |
+| `src/components/PageHeader.tsx` | page headers, with the breadcrumb on detail pages |
 | `src/components/DataTable.tsx` | TanStack Table with search, sort, paging, URL state |
 | `src/components/Badge.tsx`, `LateMarker.tsx`, `Money.tsx` | small display pieces |
-| `src/components/FormDialog.tsx`, `ConfirmDialog.tsx` | Radix dialogs |
+| `src/components/Dialog.tsx`, `ConfirmDialog.tsx` | Radix dialogs |
 | `src/components/Timeline.tsx`, `ActivityForm.tsx` | timeline and activity logging |
 | `src/components/Skeleton.tsx`, `EmptyState.tsx` | loading and empty states |
 | `src/forms/OrganizationForm.tsx`, `ContactForm.tsx`, `DealForm.tsx`, `schemas.ts` | React Hook Form + Zod forms |

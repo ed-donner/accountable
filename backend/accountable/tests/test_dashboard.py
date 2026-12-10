@@ -132,3 +132,24 @@ def test_reflects_a_deal_marked_won(api, client, data):
     after = dash(client)["kpis"]
     assert after["won_this_month"] == before["won_this_month"] + 4000
     assert after["open_count"] == before["open_count"] - 1
+
+
+def test_a_win_dated_later_this_month_counts_everywhere(api, client):
+    """Review finding 2 and R33: a won deal counts in the month of its close date, even if that
+    is later this month, in the KPI, the chart, the win rate, the funnel and the strip alike."""
+    api.deal(stage="won", value=1000, close_date="2026-06-25")
+    api.deal(stage="won", value=5000, close_date="2026-07-01")  # next month: not yet
+    d = dash(client)
+    assert d["kpis"]["won_this_month"] == 1000
+    assert d["monthly"][-1]["revenue_won"] == 1000
+    assert (d["kpis"]["win_rate"], d["kpis"]["won_12m_count"]) == (100.0, 1)
+    assert next(f for f in d["funnel"] if f["stage"] == "won")["value"] == 1000
+    assert next(s for s in d["stages"] if s["stage"] == "won")["value"] == 1000
+
+
+@pytest.mark.parametrize("today", [dt.date(2026, 12, 15), dt.date(2026, 2, 10)])
+def test_window_end_at_year_end_and_in_february(api, client, today):
+    config.freeze(today)
+    last = {12: "2026-12-31", 2: "2026-02-28"}[today.month]
+    api.deal(stage="won", value=10, close_date=last)
+    assert dash(client)["monthly"][-1]["revenue_won"] == 10

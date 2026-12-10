@@ -29,7 +29,7 @@ accountable/
 ├── backend/
 │   └── accountable/
 │       ├── main.py         # FastAPI app, mounts the routers under /api, host check
-│       ├── config.py       # database path, and "today", which tests can freeze
+│       ├── config.py       # database path, and "today", which tests can freeze (in process, or with ACCOUNTABLE_TODAY)
 │       ├── constants.py    # stages, statuses and activity types, served by /api/meta
 │       ├── db.py           # SQLAlchemy Core engine, tables, create_all
 │       ├── repo.py         # shared queries: record lists, timelines
@@ -336,6 +336,9 @@ From the brand skill, which takes priority over general design guidance.
 | `--lost` | Midnight at 35% (`#A8BAC0`), Midnight text | `#3D5660`, Sea Mist text | the Lost stage |
 | `--alert-tint`, `--secondary-tint` | light Raspberry and light Marigold tints | dark Raspberry and dark Marigold tints (the color at about 16% on black) | overdue and due-today follow-up cards |
 | `--shadow` | `0 1px 2px` Midnight at 6% | none | lifting panels off the page |
+| `--toast-bg`, `--toast-text`, `--toast-border` | Sonner's own light colors (white, near-black, light grey), so toasts look as they did | `--panel`, `--ink`, `--ink-faint` | toast messages |
+
+Other colors the app needs (input outlines, hover and drag shadows, translucent closed-stage cards, the active rail tint, chart grid and cursor, the white text on Cerulean and Raspberry) are tokens too, each with a light value equal to the color it replaced. The stage colors below are tokens (`--stage-new` … `--stage-lost`), not hex values in the code.
 
 The brand fills (Sea Green, Marigold, Coral, Cerulean, Raspberry) are the same in both modes and keep their own text color, so badges, buttons, stage dots and chart series look the same on either background.
 
@@ -386,7 +389,7 @@ Every component takes its colors from the tokens (§5.1), so each one below look
 - **FormDialog** (Radix Dialog + React Hook Form + Zod): 520 px wide, title "Add deal" / "Edit deal", labelled fields, required fields marked, Cancel and a primary Save button. Escape and Cancel close without saving. Selects for organization and contact are searchable comboboxes.
 - **ConfirmDialog**: title "Delete {name}?", the effect from R43 as body text, Cancel and a Raspberry "Delete" button. Focus starts on Cancel.
 - **Timeline**: a vertical list; each entry has a round icon in its type color (note, call, email, or a stage/status icon for system entries), the description, linked records as links, and the date and time. Follow-ups show "Follow up 14 Mar" with a done checkbox; overdue ones in Raspberry. User entries have Edit and Delete in a menu. System entries are styled quieter (muted text, smaller icon).
-- **Toasts** (Sonner) confirm saves and deletes ("Deal saved") and report errors. They use the panel and ink tokens, so they follow the mode.
+- **Toasts** (Sonner) confirm saves and deletes ("Deal saved") and report errors. Their colors come from the toast tokens (§5.1) through Sonner's `--normal-bg`, `--normal-text` and `--normal-border` variables, so they follow the mode and look as before in light mode.
 - **Charts** (Recharts): axis labels, ticks and tooltips use `--ink-muted` and `--panel`, grid lines `--ink-faint`, series the brand fills; colors are read from the tokens, so a chart redraws in the new mode when the toggle is used.
 
 ### 5.5 Screens
@@ -447,7 +450,7 @@ Every component takes its colors from the tokens (§5.1), so each one below look
 
 ## 7. Testing
 
-`npm test` runs all three suites and fails if any fail. Tests use their own database (`ACCOUNTABLE_DB` pointing at a temporary file), so your data is never touched.
+`npm test` runs all three suites and fails if any fail. Tests use their own database (`ACCOUNTABLE_DB` pointing at a temporary file), so your data is never touched. The end-to-end servers also run on a fixed date (`ACCOUNTABLE_TODAY=YYYY-MM-DD`, which the backend uses as "today" and for the sample data's dates; without it the real date is used), so screenshots compare the same data on any day.
 
 Unit test coverage is at least 80% on each side: the backend's line and branch coverage together (pytest-cov), and each of the frontend's statements, branches, functions and lines (Vitest with v8). The frontend's entry point (`main.tsx`), test helpers and type declarations are not counted.
 

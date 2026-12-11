@@ -1,8 +1,8 @@
-Plan: the interview is done, and its answers are in `docs/intent.md`.
+Plan: the interview is done, and its answers are in `docs/changes/mvp/intent.md`.
 
 Design: `docs/spec.md` is agreed, concerns included. Mockup C, "Command center", is chosen and recorded in the spec; A and B stay in `docs/mockups/` for reference.
 
-Build: `docs/plan.md` is built, all seven phases, with every test in its Proof section passing.
+Build: `docs/changes/mvp/plan.md` is built, all seven phases, with every test in its Proof section passing.
 
 ## Install and run
 
@@ -61,6 +61,44 @@ Known small quirk: an activity logged in the same minute as a stage change can a
 
 A person should still try it once in their own Chrome before the MVP is called done.
 
+## Success criteria and how they're checked
+
+Each success criterion in `docs/changes/mvp/intent.md`, and what shows it's met. Every end-to-end test also fails on any browser console error.
+
+| Criterion | Automated tests | Checked by hand |
+| --- | --- | --- |
+| 1. Start with one command, land on the dashboard with sample data | `e2e/dashboard.spec.ts`, `backend/tests/test_seed.py` | Install and run steps above, on a fresh clone |
+| 2. Add, search, sort, edit and delete; kept after refresh and restart; reset brings back the sample data | `e2e/organizations.spec.ts`, `e2e/contacts.spec.ts`, `e2e/deals.spec.ts`, `backend/tests/test_persistence.py`, `backend/tests/test_seed.py` | Restart `npm run dev` and see changes kept; `npm run seed` |
+| 3. Status filter; each record's page shows its linked records | `e2e/contacts.spec.ts`, `e2e/organizations.spec.ts`, `e2e/deals.spec.ts` | |
+| 4. Pipeline drag changes stage and probability; order kept; totals update at once; add in a column; late deals stand out | `e2e/pipeline.spec.ts`, `frontend/src/pipeline/boardMath.test.ts`, `backend/tests/test_deals.py` | |
+| 5. Activities, follow-ups and stage changes in timelines; follow-ups on the dashboard until done | `e2e/activities.spec.ts`, `backend/tests/test_timeline.py`, `backend/tests/test_activities.py` | |
+| 6. Dashboard figures match the data and reflect a win or a new follow-up | `backend/tests/test_dashboard.py`, `e2e/win.spec.ts`, `e2e/activities.spec.ts` | |
+| 7. Sharp, modern, on brand; dashboard with a line chart, a bar chart and a pipeline visual | `e2e/dashboard.spec.ts` (the charts are there) | Screenshots compared with mockup C; a person's judgement |
+| 8. Used end to end in a real browser, with no console errors | None, on purpose | A person's walkthrough, recorded below |
+
+## Sign-off
+
+To be filled in by the person accountable for the MVP. The MVP is done when every line below has a date and a name.
+
+**Tests pass before merging**
+- Commit tested: _
+- `npm test` result (pytest, Vitest, Playwright): _
+- Date and name: _
+
+**Criterion 8: my own walkthrough in Chrome, with the console open**
+- Sections and actions covered: _
+- Console errors seen: _
+- What I found: _
+- Date and name: _
+
+**Criterion 7: does it look right?**
+- My judgement, and whether the colour scheme note blocks "done" or waits for later: _
+- Date and name: _
+
+**Review findings**
+- I've read the findings below and agree with how they were ranked and fixed: _
+- Date and name: _
+
 ## Review findings (Dec 10, 2026)
 
 A review of the `mvp` branch against `docs/REVIEW.md` found no Important findings. It found these smaller ones, and all of them are now fixed:
@@ -69,7 +107,7 @@ A review of the `mvp` branch against `docs/REVIEW.md` found no Important finding
 2. **Huge deal value:** a value such as `10**20` overflowed SQLite and gave a 500, so the form showed "Something went wrong" instead of a message about the value.
 3. **Pipeline moves racing:** the optimistic move didn't cancel refetches already under way, so dropping a second card while the first drop's refetch was in flight could briefly put the second card back. A failed move restored a snapshot that could also undo a later, saved move.
 4. **Website in the Organizations table** was plain text. The spec says it's shown as a link.
-5. **`docs/plan.md`** listed `httpx`, but Starlette's test client now needs `httpx2`.
+5. **`docs/changes/mvp/plan.md`** listed `httpx`, but Starlette's test client now needs `httpx2`.
 6. **Nit:** `.mcp.json` ran `@playwright/mcp@latest`, which changes under us.
 7. **Nit:** the local `main` branch was 25 commits behind `origin/main`.
 
@@ -79,7 +117,7 @@ How each was fixed, with a test that failed first:
 2. A deal's value is at most $1 trillion, in the API (400) and in the form, which says so under the field (`test_create_with_a_huge_value_is_refused`, and an end-to-end test).
 3. A drop cancels any board refresh still under way before it moves the card. A failed move puts the board back, then refetches, so a later saved move comes back. Two end-to-end tests slow down or fail requests to cover both. Without the fix, both fail every time.
 4. The Organizations table links each website, through `websiteUrl` in `lib/format.ts`, which the detail page now shares.
-5. `docs/plan.md` names `httpx2`.
+5. `docs/changes/mvp/plan.md` names `httpx2`.
 6. `.mcp.json` uses `@playwright/mcp@0.0.86`.
 7. Local `main` is fast-forwarded to `origin/main`.
 

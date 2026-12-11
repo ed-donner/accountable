@@ -77,3 +77,4 @@ Thumbs.db
 logs/
 *.log
 tmp/
+tmp

@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-How to build what `docs/intent.md` asks for and `docs/spec.md` describes, with the stack in `docs/TECH_STACK.md` and the look of mockup C (`docs/mockups/c-command.html`). The spec is the authority on behavior. This plan says where things go, in what order, what could go wrong, and how we prove it works.
+How to build what `docs/changes/mvp/intent.md` asks for and `docs/spec.md` describes, with the stack in `docs/TECH_STACK.md` and the look of mockup C (`docs/mockups/c-command.html`). The spec is the authority on behavior. This plan says where things go, in what order, what could go wrong, and how we prove it works.
 
 ## Files that change
 

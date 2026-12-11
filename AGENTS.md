@@ -18,7 +18,12 @@ Update `docs/STATUS.md` when you finish a piece of work
 ## Commands
 
 - `npm run dev`: start the backend and the frontend
+- `npm run check`: run every check, and pass it before calling work done: Prettier, ESLint, ruff, tsc, ty, gitleaks, then every test with at least 80% unit test coverage
+- `npm run check:quick`: the same without the end-to-end tests
+- `npm run format`: fix the formatting (Prettier and ruff format)
 - `npm test`: run every test (pytest, Vitest, then Playwright in the installed Chrome)
 - `npm run seed`: reset the data to the sample data
 
-Run one part with `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`.
+Run one part with `npm run lint`, `npm run typecheck`, `npm run secrets`, `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`.
+
+Fix what a check finds; don't weaken a rule, skip it or lower the coverage. If a rule doesn't suit this project, ask first.

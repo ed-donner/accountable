@@ -13,7 +13,16 @@ import { STATUS, STATUSES, type Status } from '../lib/stages'
 const NONE: Contact[] = []
 
 const columns: Column<Contact>[] = [
-  { id: 'name', header: 'Name', value: (c) => c.name, cell: (c) => <Link className="cell-name" to={`/contacts/${c.id}`}>{c.name}</Link> },
+  {
+    id: 'name',
+    header: 'Name',
+    value: (c) => c.name,
+    cell: (c) => (
+      <Link className="cell-name" to={`/contacts/${c.id}`}>
+        {c.name}
+      </Link>
+    ),
+  },
   {
     id: 'organization',
     header: 'Organization',
@@ -23,7 +32,12 @@ const columns: Column<Contact>[] = [
   { id: 'job_title', header: 'Job title', value: (c) => c.job_title },
   { id: 'email', header: 'Email', value: (c) => c.email },
   { id: 'phone', header: 'Phone', value: (c) => c.phone },
-  { id: 'status', header: 'Status', value: (c) => STATUS[c.status].label, cell: (c) => <StatusChip status={c.status} /> },
+  {
+    id: 'status',
+    header: 'Status',
+    value: (c) => STATUS[c.status].label,
+    cell: (c) => <StatusChip status={c.status} />,
+  },
 ]
 
 const isStatus = (value: string | null): value is Status => STATUSES.includes(value as Status)
@@ -44,7 +58,13 @@ export default function Contacts() {
   const filter = (
     <div className="segmented" role="radiogroup" aria-label="Filter by status">
       {filters.map(({ key, label }) => (
-        <button key={label} type="button" role="radio" aria-checked={status === key} onClick={() => setParams(key ? { status: key } : {})}>
+        <button
+          key={label}
+          type="button"
+          role="radio"
+          aria-checked={status === key}
+          onClick={() => setParams(key ? { status: key } : {})}
+        >
           {label} <span className="mono muted">{data?.counts[key ?? 'all'] ?? ''}</span>
         </button>
       ))}

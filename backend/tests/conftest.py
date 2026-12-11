@@ -56,7 +56,9 @@ def make_contact(client):
 def make_deal(client, make_org):
     def make(name="Acme renewal", organization_id=None, value=10000, **fields):
         org_id = organization_id or make_org()["id"]
-        return ok(client.post("/api/deals", json={"name": name, "organization_id": org_id, "value": value, **fields}), 201)
+        return ok(
+            client.post("/api/deals", json={"name": name, "organization_id": org_id, "value": value, **fields}), 201
+        )
 
     return make
 

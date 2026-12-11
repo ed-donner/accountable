@@ -1,7 +1,8 @@
 """Request dependencies: a connection in a transaction, and the clock."""
 
+from collections.abc import Iterator
 from datetime import date, datetime
-from typing import Annotated, Iterator
+from typing import Annotated
 
 from fastapi import Depends, Request
 from sqlalchemy import Connection

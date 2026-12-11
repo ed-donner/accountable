@@ -14,7 +14,9 @@ const ITEMS = [
 export function Rail() {
   return (
     <nav className="rail" aria-label="Sections">
-      <span className="rail-logo" aria-label="Accountable">A</span>
+      <span className="rail-logo" aria-label="Accountable">
+        A
+      </span>
       {ITEMS.map(({ to, label, icon: Icon, end }) => (
         <NavLink key={to} to={to} end={end} className="rail-item">
           <span className="rail-tile">

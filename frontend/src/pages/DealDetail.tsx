@@ -49,7 +49,13 @@ export default function DealDetail() {
               <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>
             </dd>
             <dt>Main contact</dt>
-            <dd>{deal.contact_id ? <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link> : 'No main contact'}</dd>
+            <dd>
+              {deal.contact_id ? (
+                <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link>
+              ) : (
+                'No main contact'
+              )}
+            </dd>
             <dt>Stage</dt>
             <dd>
               <StageChip stage={deal.stage} />

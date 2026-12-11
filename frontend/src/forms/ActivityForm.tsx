@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useSaveActivity } from '../api/queries'
 import type { TimelineEntry } from '../api/types'
 import { FormDialog } from '../components/FormDialog'
@@ -24,6 +24,7 @@ export function ActivityForm({ open, onOpenChange, on, activity }: Props) {
   const [done, setDone] = useState(activity?.done ?? false)
   const [errors, setErrors] = useState<Errors<'description' | 'happened_at'>>({})
   const save = useSaveActivity()
+  const descriptionRef = useRef<HTMLTextAreaElement>(null)
 
   const submit = () => {
     const next: Errors<'description' | 'happened_at'> = {}
@@ -31,7 +32,13 @@ export function ActivityForm({ open, onOpenChange, on, activity }: Props) {
     if (!happenedAt) next.happened_at = 'Choose when it happened.'
     setErrors(next)
     if (Object.keys(next).length) return false
-    const data = { type, description, happened_at: happenedAt, follow_up_date: followUp || null, done: followUp ? done : false }
+    const data = {
+      type,
+      description,
+      happened_at: happenedAt,
+      follow_up_date: followUp || null,
+      done: followUp ? done : false,
+    }
     return save.mutateAsync({ id: activity?.id, data: activity ? data : { ...data, ...on } })
   }
 
@@ -42,6 +49,7 @@ export function ActivityForm({ open, onOpenChange, on, activity }: Props) {
       title={activity ? 'Edit activity' : 'Log activity'}
       successMessage="Activity saved"
       onSubmit={submit}
+      initialFocus={descriptionRef}
     >
       <div className="field">
         <span className="label" id="activity-type">
@@ -59,19 +67,31 @@ export function ActivityForm({ open, onOpenChange, on, activity }: Props) {
       <Field label="Description" htmlFor="activity-description" required error={errors.description}>
         <textarea
           id="activity-description"
+          ref={descriptionRef}
           className="input"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          autoFocus
           {...invalid('activity-description', errors.description)}
         />
       </Field>
       <div className="field-row">
         <Field label="Happened at" htmlFor="activity-at" required error={errors.happened_at}>
-          <input id="activity-at" type="datetime-local" className="input mono" value={happenedAt} onChange={(e) => setHappenedAt(e.target.value)} />
+          <input
+            id="activity-at"
+            type="datetime-local"
+            className="input mono"
+            value={happenedAt}
+            onChange={(e) => setHappenedAt(e.target.value)}
+          />
         </Field>
         <Field label="Follow-up date" htmlFor="activity-follow-up">
-          <input id="activity-follow-up" type="date" className="input mono" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
+          <input
+            id="activity-follow-up"
+            type="date"
+            className="input mono"
+            value={followUp}
+            onChange={(e) => setFollowUp(e.target.value)}
+          />
         </Field>
       </div>
       {activity && followUp && (

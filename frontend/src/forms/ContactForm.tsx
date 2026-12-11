@@ -10,19 +10,40 @@ type Props = { open: boolean; onOpenChange: (open: boolean) => void; contact?: C
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
+/** Only the fields the API takes, so an edit doesn't send the record's read-only fields. */
+const toInput = ({ name, email, phone, job_title, organization_id, status }: ContactIn): ContactIn => ({
+  name,
+  email,
+  phone,
+  job_title,
+  organization_id,
+  status,
+})
+
 export function ContactForm({ open, onOpenChange, contact, organizationId }: Props) {
-  const [form, setForm] = useState<ContactIn>(
-    contact ?? { name: '', email: '', phone: '', job_title: '', organization_id: organizationId ?? null, status: 'lead' },
+  const [form, setForm] = useState(
+    toInput(
+      contact ?? {
+        name: '',
+        email: '',
+        phone: '',
+        job_title: '',
+        organization_id: organizationId ?? null,
+        status: 'lead',
+      },
+    ),
   )
   const [errors, setErrors] = useState<Errors<'name' | 'email'>>({})
   const save = useSaveContact()
   const { data: organizations = [] } = useOrganizations()
-  const set = (field: keyof ContactIn) => (e: { target: { value: string } }) => setForm({ ...form, [field]: e.target.value })
+  const set = (field: keyof ContactIn) => (e: { target: { value: string } }) =>
+    setForm({ ...form, [field]: e.target.value })
 
   const submit = () => {
     const next: Errors<'name' | 'email'> = {}
     if (!form.name.trim()) next.name = 'Enter a name.'
-    if (form.email.trim() && !EMAIL.test(form.email.trim())) next.email = 'Enter an email address like name@example.com.'
+    if (form.email.trim() && !EMAIL.test(form.email.trim()))
+      next.email = 'Enter an email address like name@example.com.'
     setErrors(next)
     if (Object.keys(next).length) return false
     return save.mutateAsync({ id: contact?.id, data: form })
@@ -37,11 +58,24 @@ export function ContactForm({ open, onOpenChange, contact, organizationId }: Pro
       onSubmit={submit}
     >
       <Field label="Name" htmlFor="contact-name" required error={errors.name}>
-        <input id="contact-name" className="input" value={form.name} onChange={set('name')} autoFocus {...invalid('contact-name', errors.name)} />
+        <input
+          id="contact-name"
+          className="input"
+          value={form.name}
+          onChange={set('name')}
+          {...invalid('contact-name', errors.name)}
+        />
       </Field>
       <div className="field-row">
         <Field label="Email" htmlFor="contact-email" error={errors.email}>
-          <input id="contact-email" type="email" className="input" value={form.email} onChange={set('email')} {...invalid('contact-email', errors.email)} />
+          <input
+            id="contact-email"
+            type="email"
+            className="input"
+            value={form.email}
+            onChange={set('email')}
+            {...invalid('contact-email', errors.email)}
+          />
         </Field>
         <Field label="Phone" htmlFor="contact-phone">
           <input id="contact-phone" type="tel" className="input" value={form.phone} onChange={set('phone')} />
@@ -52,7 +86,12 @@ export function ContactForm({ open, onOpenChange, contact, organizationId }: Pro
           <input id="contact-job" className="input" value={form.job_title} onChange={set('job_title')} />
         </Field>
         <Field label="Status" htmlFor="contact-status">
-          <select id="contact-status" className="input" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as Status })}>
+          <select
+            id="contact-status"
+            className="input"
+            value={form.status}
+            onChange={(e) => setForm({ ...form, status: e.target.value as Status })}
+          >
             {STATUSES.map((s) => (
               <option key={s} value={s}>
                 {STATUS[s].label}

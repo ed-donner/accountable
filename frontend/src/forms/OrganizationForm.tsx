@@ -8,13 +8,22 @@ type Props = { open: boolean; onOpenChange: (open: boolean) => void; organizatio
 
 const blank: OrganizationIn = { name: '', website: '', industry: '', notes: '' }
 
+/** Only the fields the API takes, so an edit doesn't send the record's read-only fields. */
+const toInput = ({ name, website, industry, notes }: OrganizationIn): OrganizationIn => ({
+  name,
+  website,
+  industry,
+  notes,
+})
+
 export function OrganizationForm({ open, onOpenChange, organization }: Props) {
-  const [form, setForm] = useState<OrganizationIn>(organization ?? blank)
+  const [form, setForm] = useState(toInput(organization ?? blank))
   const [errors, setErrors] = useState<Errors<'name'>>({})
   const save = useSaveOrganization()
   const { data: organizations = [] } = useOrganizations()
   const industries = [...new Set(organizations.map((o) => o.industry).filter(Boolean))].sort()
-  const set = (field: keyof OrganizationIn) => (e: { target: { value: string } }) => setForm({ ...form, [field]: e.target.value })
+  const set = (field: keyof OrganizationIn) => (e: { target: { value: string } }) =>
+    setForm({ ...form, [field]: e.target.value })
 
   const submit = () => {
     const next = form.name.trim() ? {} : { name: 'Enter a name.' }
@@ -32,14 +41,32 @@ export function OrganizationForm({ open, onOpenChange, organization }: Props) {
       onSubmit={submit}
     >
       <Field label="Name" htmlFor="org-name" required error={errors.name}>
-        <input id="org-name" className="input" value={form.name} onChange={set('name')} autoFocus {...invalid('org-name', errors.name)} />
+        <input
+          id="org-name"
+          className="input"
+          value={form.name}
+          onChange={set('name')}
+          {...invalid('org-name', errors.name)}
+        />
       </Field>
       <div className="field-row">
         <Field label="Website" htmlFor="org-website">
-          <input id="org-website" className="input" value={form.website} onChange={set('website')} placeholder="example.com" />
+          <input
+            id="org-website"
+            className="input"
+            value={form.website}
+            onChange={set('website')}
+            placeholder="example.com"
+          />
         </Field>
         <Field label="Industry" htmlFor="org-industry">
-          <input id="org-industry" className="input" list="industries" value={form.industry} onChange={set('industry')} />
+          <input
+            id="org-industry"
+            className="input"
+            list="industries"
+            value={form.industry}
+            onChange={set('industry')}
+          />
           <datalist id="industries">
             {industries.map((i) => (
               <option key={i} value={i} />

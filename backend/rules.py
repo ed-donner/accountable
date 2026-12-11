@@ -1,7 +1,8 @@
 """Business rules about stages, lateness and follow-ups. Pure functions, no database."""
 
+from collections.abc import Mapping
 from datetime import date, timedelta
-from typing import Literal, Mapping
+from typing import Literal
 
 STAGES = ("new", "qualified", "proposal", "negotiation", "won", "lost")
 OPEN_STAGES = ("new", "qualified", "proposal", "negotiation")

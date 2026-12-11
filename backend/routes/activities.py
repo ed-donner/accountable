@@ -9,12 +9,12 @@ router = APIRouter(prefix="/api/activities", tags=["activities"])
 
 @router.post("", status_code=201)
 def create_activity(data: ActivityIn, conn: Conn, now: Now) -> ActivityOut:
-    return repo.create(conn, data, now)
+    return ActivityOut.model_validate(repo.create(conn, data, now))
 
 
 @router.put("/{activity_id}")
 def update_activity(activity_id: int, data: ActivityUpdate, conn: Conn) -> ActivityOut:
-    return repo.update_activity(conn, activity_id, data)
+    return ActivityOut.model_validate(repo.update_activity(conn, activity_id, data))
 
 
 @router.delete("/{activity_id}", status_code=204)

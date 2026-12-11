@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { toast } from 'sonner'
 import { useReturnFocus } from './useReturnFocus'
 
@@ -11,11 +11,22 @@ type Props = {
   successMessage: string
   /** Validates and saves. Return false to stay open without saving (field errors are showing). */
   onSubmit: () => Promise<unknown> | false
+  /** The field to focus on open. Radix focuses the first focusable element otherwise. */
+  initialFocus?: RefObject<HTMLElement | null>
   children: ReactNode
 }
 
 /** A dialog around a form. A failed save shows its message inside the form and keeps the dialog open. */
-export function FormDialog({ open, onOpenChange, title, submitLabel = 'Save', successMessage, onSubmit, children }: Props) {
+export function FormDialog({
+  open,
+  onOpenChange,
+  title,
+  submitLabel = 'Save',
+  successMessage,
+  onSubmit,
+  initialFocus,
+  children,
+}: Props) {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const returnFocus = useReturnFocus()
@@ -42,11 +53,22 @@ export function FormDialog({ open, onOpenChange, title, submitLabel = 'Save', su
     }
   }
 
+  const focusInitialField = (event: Event) => {
+    if (!initialFocus?.current) return
+    event.preventDefault()
+    initialFocus.current.focus()
+  }
+
   return (
     <Dialog.Root open={open} onOpenChange={change}>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
-        <Dialog.Content className="dialog" aria-describedby={undefined} onCloseAutoFocus={returnFocus}>
+        <Dialog.Content
+          className="dialog"
+          aria-describedby={undefined}
+          onOpenAutoFocus={focusInitialField}
+          onCloseAutoFocus={returnFocus}
+        >
           <Dialog.Title>{title}</Dialog.Title>
           <form onSubmit={submit} noValidate>
             {error && (

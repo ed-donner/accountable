@@ -25,7 +25,7 @@ def create(conn: Connection, data: ActivityIn, now: datetime) -> dict:
     values = data.model_dump()
     values["happened_at"] = data.happened_at or now
     values["done"] = data.done and data.follow_up_date is not None
-    activity_id = conn.execute(insert(a).values(**values)).inserted_primary_key[0]
+    activity_id = conn.execute(insert(a).values(**values).returning(a.c.id)).scalar_one()
     return get(conn, activity_id)
 
 

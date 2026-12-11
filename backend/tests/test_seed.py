@@ -1,5 +1,6 @@
 from collections import Counter
 from datetime import date
+from itertools import pairwise
 
 from sqlalchemy import func, select, update
 
@@ -62,9 +63,11 @@ def test_activities_with_overdue_upcoming_and_done_follow_ups():
 def test_every_history_ends_at_the_current_stage():
     sample = data()
     for deal in sample["deals"]:
-        history = sorted((c for c in sample["stage_changes"] if c["deal_id"] == deal["id"]), key=lambda c: c["changed_at"])
+        history = sorted(
+            (c for c in sample["stage_changes"] if c["deal_id"] == deal["id"]), key=lambda c: c["changed_at"]
+        )
         assert (history[-1]["to_stage"] if history else "new") == deal["stage"]
-        for a, b in zip(history, history[1:]):
+        for a, b in pairwise(history):
             assert a["to_stage"] == b["from_stage"]
 
 

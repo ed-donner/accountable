@@ -27,7 +27,13 @@ function deal(id: number, stage: Stage, position: number, value = 1000): Deal {
 }
 
 const board = () =>
-  buildBoard([deal(1, 'qualified', 0, 1000), deal(2, 'qualified', 1, 2000), deal(3, 'qualified', 2, 4000), deal(4, 'proposal', 0, 8000), deal(5, 'proposal', 1, 16000)])
+  buildBoard([
+    deal(1, 'qualified', 0, 1000),
+    deal(2, 'qualified', 1, 2000),
+    deal(3, 'qualified', 2, 4000),
+    deal(4, 'proposal', 0, 8000),
+    deal(5, 'proposal', 1, 16000),
+  ])
 const ids = (b: ReturnType<typeof board>, stage: Stage) => b[stage].map((d) => d.id)
 
 describe('moveCard', () => {
@@ -55,7 +61,11 @@ describe('moveCard', () => {
   })
   test('positions are renumbered from 0', () => {
     const deals = boardDeals(moveCard(board(), 1, 'proposal', 1, TODAY))
-    expect(deals.filter((d) => d.stage === 'proposal').map((d) => [d.id, d.position])).toEqual([[4, 0], [1, 1], [5, 2]])
+    expect(deals.filter((d) => d.stage === 'proposal').map((d) => [d.id, d.position])).toEqual([
+      [4, 0],
+      [1, 1],
+      [5, 2],
+    ])
   })
 })
 

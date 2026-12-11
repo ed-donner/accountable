@@ -22,7 +22,15 @@ import { PageHeader } from '../components/PageHeader'
 import { DealForm } from '../forms/DealForm'
 import { money } from '../lib/format'
 import { STAGE, STAGE_HEX, STAGES, type Stage } from '../lib/stages'
-import { boardDeals, boardTotals, buildBoard, columnTotals, findStage, moveCard, type Board } from '../pipeline/boardMath'
+import {
+  boardDeals,
+  boardTotals,
+  buildBoard,
+  columnTotals,
+  findStage,
+  moveCard,
+  type Board,
+} from '../pipeline/boardMath'
 import { Column } from '../pipeline/Column'
 import { CardFace } from '../pipeline/DealCard'
 import '../pipeline/pipeline.css'
@@ -66,7 +74,8 @@ export default function Pipeline() {
     const to = stageOf(draft, over.id)
     if (!from || !to || from === to) return
     const overIndex = draft[to].findIndex((d) => d.id === over.id)
-    const below = active.rect.current.translated && active.rect.current.translated.top > over.rect.top + over.rect.height / 2
+    const below =
+      active.rect.current.translated && active.rect.current.translated.top > over.rect.top + over.rect.height / 2
     const index = overIndex < 0 ? draft[to].length : overIndex + (below ? 1 : 0)
     setDraft(moveCard(draft, id, to, index))
   }
@@ -131,10 +140,18 @@ export default function Pipeline() {
               <div key={stage} className="tile" data-testid={`tile-${stage}`}>
                 <div className="tile-top">
                   <span>
-                    <span className={`dot${stage === 'negotiation' ? ' outlined' : ''}`} style={{ background: STAGE_HEX[stage] }} />
+                    <span
+                      className={`dot${stage === 'negotiation' ? ' outlined' : ''}`}
+                      style={{ background: STAGE_HEX[stage] }}
+                    />
                     {STAGE[stage].label} · <span data-testid="count">{t.count}</span>
                   </span>
-                  <button type="button" className="tile-add" aria-label={`New deal in ${STAGE[stage].label}`} onClick={() => setAdding(stage)}>
+                  <button
+                    type="button"
+                    className="tile-add"
+                    aria-label={`New deal in ${STAGE[stage].label}`}
+                    onClick={() => setAdding(stage)}
+                  >
                     <Plus size={14} />
                   </button>
                 </div>
@@ -148,7 +165,14 @@ export default function Pipeline() {
             )
           })}
         </div>
-        <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={start} onDragOver={over} onDragEnd={end} onDragCancel={cancel}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          onDragStart={start}
+          onDragOver={over}
+          onDragEnd={end}
+          onDragCancel={cancel}
+        >
           <div className="board">
             {STAGES.map((stage) => (
               <Column key={stage} stage={stage} deals={board[stage]} />

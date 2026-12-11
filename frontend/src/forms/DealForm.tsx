@@ -14,7 +14,15 @@ type Props = {
   defaults?: Partial<Pick<DealIn, 'stage' | 'organization_id' | 'contact_id'>>
 }
 
-type FormState = { name: string; organization_id: number | null; contact_id: number | null; stage: Stage; value: string; probability: string; close_date: string }
+type FormState = {
+  name: string
+  organization_id: number | null
+  contact_id: number | null
+  stage: Stage
+  value: string
+  probability: string
+  close_date: string
+}
 type Key = 'name' | 'organization_id' | 'value' | 'probability' | 'close_date'
 
 function initial(deal?: Deal, defaults: Props['defaults'] = {}): FormState {
@@ -46,14 +54,16 @@ export function DealForm({ open, onOpenChange, deal, defaults }: Props) {
   const save = useSaveDeal()
   const { data: organizations = [] } = useOrganizations()
   const { data: contacts } = useContacts()
-  const set = (field: keyof FormState) => (e: { target: { value: string } }) => setForm({ ...form, [field]: e.target.value })
+  const set = (field: keyof FormState) => (e: { target: { value: string } }) =>
+    setForm({ ...form, [field]: e.target.value })
 
   const contactOptions: PickerOption[] = (contacts?.items ?? [])
     .map((c) => ({
       id: c.id,
       label: c.name,
       hint: c.organization_name ?? undefined,
-      group: form.organization_id && c.organization_id === form.organization_id ? 'This organization' : 'Other contacts',
+      group:
+        form.organization_id && c.organization_id === form.organization_id ? 'This organization' : 'Other contacts',
     }))
     .sort((a, b) => (a.group === b.group ? 0 : a.group === 'This organization' ? -1 : 1))
 
@@ -81,9 +91,21 @@ export function DealForm({ open, onOpenChange, deal, defaults }: Props) {
   }
 
   return (
-    <FormDialog open={open} onOpenChange={onOpenChange} title={deal ? 'Edit deal' : 'New deal'} successMessage="Deal saved" onSubmit={submit}>
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={deal ? 'Edit deal' : 'New deal'}
+      successMessage="Deal saved"
+      onSubmit={submit}
+    >
       <Field label="Name" htmlFor="deal-name" required error={errors.name}>
-        <input id="deal-name" className="input" value={form.name} onChange={set('name')} autoFocus {...invalid('deal-name', errors.name)} />
+        <input
+          id="deal-name"
+          className="input"
+          value={form.name}
+          onChange={set('name')}
+          {...invalid('deal-name', errors.name)}
+        />
       </Field>
       <div className="field-row">
         <Field label="Organization" htmlFor="deal-org" required error={errors.organization_id}>
@@ -109,7 +131,12 @@ export function DealForm({ open, onOpenChange, deal, defaults }: Props) {
       </div>
       <div className="field-row">
         <Field label="Stage" htmlFor="deal-stage">
-          <select id="deal-stage" className="input" value={form.stage} onChange={(e) => changeStage(e.target.value as Stage)}>
+          <select
+            id="deal-stage"
+            className="input"
+            value={form.stage}
+            onChange={(e) => changeStage(e.target.value as Stage)}
+          >
             {STAGES.map((s) => (
               <option key={s} value={s}>
                 {STAGE[s].label}
@@ -118,15 +145,37 @@ export function DealForm({ open, onOpenChange, deal, defaults }: Props) {
           </select>
         </Field>
         <Field label="Value (USD)" htmlFor="deal-value" required error={errors.value}>
-          <input id="deal-value" className="input mono" inputMode="numeric" value={form.value} onChange={set('value')} placeholder="0" {...invalid('deal-value', errors.value)} />
+          <input
+            id="deal-value"
+            className="input mono"
+            inputMode="numeric"
+            value={form.value}
+            onChange={set('value')}
+            placeholder="0"
+            {...invalid('deal-value', errors.value)}
+          />
         </Field>
       </div>
       <div className="field-row">
         <Field label="Probability (%)" htmlFor="deal-probability" error={errors.probability}>
-          <input id="deal-probability" className="input mono" inputMode="numeric" value={form.probability} onChange={set('probability')} {...invalid('deal-probability', errors.probability)} />
+          <input
+            id="deal-probability"
+            className="input mono"
+            inputMode="numeric"
+            value={form.probability}
+            onChange={set('probability')}
+            {...invalid('deal-probability', errors.probability)}
+          />
         </Field>
         <Field label="Close date" htmlFor="deal-close" required error={errors.close_date}>
-          <input id="deal-close" type="date" className="input mono" value={form.close_date} onChange={set('close_date')} {...invalid('deal-close', errors.close_date)} />
+          <input
+            id="deal-close"
+            type="date"
+            className="input mono"
+            value={form.close_date}
+            onChange={set('close_date')}
+            {...invalid('deal-close', errors.close_date)}
+          />
         </Field>
       </div>
     </FormDialog>

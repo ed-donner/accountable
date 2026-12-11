@@ -7,7 +7,11 @@ type Props = { onClose: () => void; onDeleted?: () => void }
 
 export function DeleteOrganization({ organization, onClose, onDeleted }: Props & { organization: Organization }) {
   const remove = useDeleteOrganization()
-  const { message, refused } = organizationMessage(organization.name, organization.deal_count, organization.contact_count)
+  const { message, refused } = organizationMessage(
+    organization.name,
+    organization.deal_count,
+    organization.contact_count,
+  )
   return (
     <ConfirmDialog
       open

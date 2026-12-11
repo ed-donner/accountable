@@ -40,7 +40,8 @@ def test_summary(client, data):
 
 def test_monthly_series(client, data):
     months = {m["month"]: m for m in dashboard(client)["months"]}
-    assert list(months)[0] == "2025-07" and list(months)[-1] == "2026-06" and len(months) == 12
+    first, *_, last = months
+    assert (first, last, len(months)) == ("2025-07", "2026-06", 12)
     assert months["2025-07"] == {"month": "2025-07", "revenue": 5000, "won": 1, "lost": 0}
     assert months["2026-05"] == {"month": "2026-05", "revenue": 20000, "won": 1, "lost": 1}
     assert months["2026-06"] == {"month": "2026-06", "revenue": 10000, "won": 1, "lost": 0}
@@ -55,7 +56,12 @@ def test_funnel_counts_lost_deal_up_to_its_furthest_stage(client, data):
 
 def test_open_stage_totals(client, data):
     stages = {s["stage"]: (s["count"], s["value"], s["expected_revenue"]) for s in dashboard(client)["open_stages"]}
-    assert stages == {"new": (0, 0, 0), "qualified": (1, 40000, 10000), "proposal": (0, 0, 0), "negotiation": (1, 60000, 48000)}
+    assert stages == {
+        "new": (0, 0, 0),
+        "qualified": (1, 40000, 10000),
+        "proposal": (0, 0, 0),
+        "negotiation": (1, 60000, 48000),
+    }
 
 
 def test_follow_ups(client, make_contact, make_activity):

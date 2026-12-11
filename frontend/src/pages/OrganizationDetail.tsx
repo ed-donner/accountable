@@ -40,7 +40,15 @@ export default function OrganizationDetail() {
           <h2>Details</h2>
           <dl className="facts">
             <dt>Website</dt>
-            <dd>{org.website ? <a href={websiteUrl(org.website)} target="_blank" rel="noreferrer">{org.website}</a> : '–'}</dd>
+            <dd>
+              {org.website ? (
+                <a href={websiteUrl(org.website)} target="_blank" rel="noreferrer">
+                  {org.website}
+                </a>
+              ) : (
+                '–'
+              )}
+            </dd>
             <dt>Industry</dt>
             <dd>{org.industry || '–'}</dd>
             <dt>Open deals</dt>
@@ -71,7 +79,12 @@ export default function OrganizationDetail() {
                 </thead>
                 <tbody>
                   {org.contacts.map((c) => (
-                    <tr key={c.id} className="clickable" style={{ cursor: 'pointer' }} onClick={() => navigate(`/contacts/${c.id}`)}>
+                    <tr
+                      key={c.id}
+                      className="clickable"
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => navigate(`/contacts/${c.id}`)}
+                    >
                       <td className="cell-name">
                         <Link to={`/contacts/${c.id}`} style={{ color: 'inherit' }}>
                           {c.name}
@@ -101,7 +114,9 @@ export default function OrganizationDetail() {
       {dialog === 'edit' && <OrganizationForm open onOpenChange={close} organization={org} />}
       {dialog === 'contact' && <ContactForm open onOpenChange={close} organizationId={org.id} />}
       {dialog === 'deal' && <DealForm open onOpenChange={close} defaults={{ organization_id: org.id }} />}
-      {dialog === 'delete' && <DeleteOrganization organization={org} onClose={close} onDeleted={() => navigate('/organizations')} />}
+      {dialog === 'delete' && (
+        <DeleteOrganization organization={org} onClose={close} onDeleted={() => navigate('/organizations')} />
+      )}
     </>
   )
 }

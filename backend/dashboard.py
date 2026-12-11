@@ -27,7 +27,7 @@ def last_months(today: date, count: int = MONTHS) -> list[str]:
 
 
 def _months(deals: list[dict], keys: list[str]) -> list[dict]:
-    figures = {k: {"month": k, "revenue": 0, "won": 0, "lost": 0} for k in keys}
+    figures = {k: {"revenue": 0, "won": 0, "lost": 0} for k in keys}
     for deal in deals:
         month = figures.get(month_key(deal["close_date"]))
         if month and deal["stage"] == "won":
@@ -35,7 +35,7 @@ def _months(deals: list[dict], keys: list[str]) -> list[dict]:
             month["won"] += 1
         elif month and deal["stage"] == "lost":
             month["lost"] += 1
-    return list(figures.values())
+    return [{"month": k, **f} for k, f in figures.items()]
 
 
 def _summary(deals: list[dict], months: list[dict]) -> dict:
@@ -80,7 +80,11 @@ def _open_stages(deals: list[dict]) -> list[dict]:
 
 def _follow_ups(conn: Connection, today: date) -> dict:
     a = db.activities
-    due = (a.c.done.is_(False), a.c.follow_up_date.is_not(None), a.c.follow_up_date <= today + timedelta(days=UPCOMING_DAYS))
+    due = (
+        a.c.done.is_(False),
+        a.c.follow_up_date.is_not(None),
+        a.c.follow_up_date <= today + timedelta(days=UPCOMING_DAYS),
+    )
     entries = sorted(timeline.activity_entries(conn, today, *due), key=lambda e: (e["follow_up_date"], e["id"]))
     items = [{**e, "days_late": max((today - e["follow_up_date"]).days, 0)} for e in entries]
     return {

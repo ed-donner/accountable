@@ -16,12 +16,23 @@ const NONE: Deal[] = []
 export const CloseDate = ({ deal }: { deal: Deal }) => (
   <span className="cell-late">
     {deal.late && <span className="late-chip">Late</span>}
-    <span style={deal.late ? { color: 'var(--raspberry-text)', fontWeight: 600 } : undefined}>{formatDate(deal.close_date)}</span>
+    <span style={deal.late ? { color: 'var(--raspberry-text)', fontWeight: 600 } : undefined}>
+      {formatDate(deal.close_date)}
+    </span>
   </span>
 )
 
 const columns: Column<Deal>[] = [
-  { id: 'name', header: 'Name', value: (d) => d.name, cell: (d) => <Link className="cell-name" to={`/deals/${d.id}`}>{d.name}</Link> },
+  {
+    id: 'name',
+    header: 'Name',
+    value: (d) => d.name,
+    cell: (d) => (
+      <Link className="cell-name" to={`/deals/${d.id}`}>
+        {d.name}
+      </Link>
+    ),
+  },
   {
     id: 'organization',
     header: 'Organization',
@@ -42,9 +53,27 @@ const columns: Column<Deal>[] = [
     cell: (d) => <StageChip stage={d.stage} />,
   },
   { id: 'value', header: 'Value', value: (d) => d.value, cell: (d) => money(d.value), kind: 'number' },
-  { id: 'probability', header: 'Probability', value: (d) => d.probability, cell: (d) => `${d.probability}%`, kind: 'number' },
-  { id: 'expected', header: 'Expected revenue', value: (d) => d.expected_revenue, cell: (d) => money(d.expected_revenue), kind: 'number' },
-  { id: 'close_date', header: 'Close date', value: (d) => d.close_date, cell: (d) => <CloseDate deal={d} />, kind: 'date' },
+  {
+    id: 'probability',
+    header: 'Probability',
+    value: (d) => d.probability,
+    cell: (d) => `${d.probability}%`,
+    kind: 'number',
+  },
+  {
+    id: 'expected',
+    header: 'Expected revenue',
+    value: (d) => d.expected_revenue,
+    cell: (d) => money(d.expected_revenue),
+    kind: 'number',
+  },
+  {
+    id: 'close_date',
+    header: 'Close date',
+    value: (d) => d.close_date,
+    cell: (d) => <CloseDate deal={d} />,
+    kind: 'date',
+  },
 ]
 
 export default function Deals() {

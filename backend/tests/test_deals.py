@@ -24,7 +24,9 @@ def history(client, deal_id):
 
 
 def put(client, deal, **changes):
-    body = {k: deal[k] for k in ("name", "organization_id", "contact_id", "stage", "value", "probability", "close_date")}
+    body = {
+        k: deal[k] for k in ("name", "organization_id", "contact_id", "stage", "value", "probability", "close_date")
+    }
     return ok(client.put(f"/api/deals/{deal['id']}", json=body | changes))
 
 
@@ -126,7 +128,10 @@ def move(client, deal_id, stage, position):
 
 
 def positions(client, stage):
-    return [d["position"] for d in sorted((d for d in ok(client.get("/api/deals")) if d["stage"] == stage), key=lambda d: d["position"])]
+    return [
+        d["position"]
+        for d in sorted((d for d in ok(client.get("/api/deals")) if d["stage"] == stage), key=lambda d: d["position"])
+    ]
 
 
 @pytest.mark.parametrize(
@@ -170,7 +175,9 @@ def test_move_order_survives_a_fresh_read(client, board, engine):
 
 
 def test_list_has_expected_revenue_and_late_flag(make_deal, client, org):
-    make_deal("Late one", organization_id=org["id"], value=20000, stage="qualified", close_date=str(TODAY - timedelta(days=4)))
+    make_deal(
+        "Late one", organization_id=org["id"], value=20000, stage="qualified", close_date=str(TODAY - timedelta(days=4))
+    )
     make_deal("Closed late", organization_id=org["id"], stage="won", close_date=str(TODAY - timedelta(days=4)))
     deals = {d["name"]: d for d in ok(client.get("/api/deals"))}
     assert deals["Late one"]["expected_revenue"] == 5000

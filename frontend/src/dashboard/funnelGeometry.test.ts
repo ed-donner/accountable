@@ -21,7 +21,12 @@ describe('funnelGeometry', () => {
   test('all stages $0: zero widths, nothing NaN or Infinity', () => {
     const bands = funnelGeometry(stages(0, 0, 0, 0, 0), WIDTH)
     expect(bands.every((b) => b.width === 0)).toBe(true)
-    const numbers = bands.flatMap((b) => [b.x, b.y, b.width, ...(b.taper ?? '').split(/[ ,]/).filter(Boolean).map(Number)])
+    const numbers = bands.flatMap((b) => [
+      b.x,
+      b.y,
+      b.width,
+      ...(b.taper ?? '').split(/[ ,]/).filter(Boolean).map(Number),
+    ])
     expect(numbers.every(Number.isFinite)).toBe(true)
     expect(bands.slice(1).every((b) => b.kept === '–')).toBe(true)
   })

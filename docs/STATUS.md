@@ -21,23 +21,31 @@ Then open http://localhost:5173. The first start creates `data/accountable.db` w
 | `npm run dev` | Starts the backend (port 8000) and the frontend (port 5173) together |
 | `npm test` | Runs the backend tests (pytest), the frontend unit tests (Vitest) and the end-to-end tests (Playwright, in your installed Chrome). The end-to-end tests start their own servers on ports 8001 and 5174 with their own database, `data/e2e.db`, so they never touch your data |
 | `npm run seed` | Resets the data to the sample data |
+| `npm run check` | Every check: Prettier, ESLint, ruff format and check, complexity at most 15, tsc, ty, gitleaks, then `npm test` with at least 80% unit test line coverage. Needs [gitleaks](https://github.com/gitleaks/gitleaks) installed |
+| `npm run check:quick` | The same, without the end-to-end tests |
+| `npm run format` | Fixes the formatting |
 
 No Playwright browser download is needed: the tests use the installed Chrome.
 
 ## What's done
 
-- **Backend** (`backend/`): FastAPI with SQLAlchemy Core on SQLite. Every rule about stages, probabilities, close dates, customer status, deletes, timelines and dashboard figures is in the backend and covered by pytest (87 tests).
-- **Frontend** (`frontend/`): React with Vite, TanStack Query and Table, Recharts, dnd-kit, Radix, cmdk and sonner. The dashboard, organizations, contacts, deals and pipeline screens follow mockup C. 42 Vitest tests.
-- **End to end** (`e2e/`): 36 Playwright tests, one or more for each success criterion a browser can check. Each fails on any browser console error.
+- **Backend** (`backend/`): FastAPI with SQLAlchemy Core on SQLite. Every rule about stages, probabilities, close dates, customer status, deletes, timelines and dashboard figures is in the backend and covered by pytest (87 tests, 98% line coverage).
+- **Frontend** (`frontend/`): React with Vite, TanStack Query and Table, Recharts, dnd-kit, Radix, cmdk and sonner. The dashboard, organizations, contacts, deals and pipeline screens follow mockup C. 190 Vitest tests, with 99% line coverage.
+- **End to end** (`e2e/`): 38 Playwright tests, one or more for each success criterion a browser can check. Each fails on any browser console error.
 
 ## Notes for whoever picks this up
 
+- ESLint runs from the repo root with TypeScript 6 (a root dev dependency), because typescript-eslint can't use TypeScript 7 yet. The frontend's own `tsc` is TypeScript 7, in `frontend/node_modules`. ESLint is on 9 because eslint-plugin-jsx-a11y doesn't support 10 yet.
+- gitleaks scans every branch's history and the working tree, including git-ignored files, so `.gitleaks.toml` allows `.env`.
+- Frontend tests can use `src/test/render.tsx`: `mockApi` answers `fetch` by method and path, and `renderAt` renders with React Query and a router.
 - Stages, statuses and activity types are stored and sent as lowercase keys (`proposal`, `lead`, `call`); the frontend maps them to labels.
 - Validation errors from the API come back as 400 with a readable `detail`, not FastAPI's default 422.
 - `GET /api/contacts` returns `{items, counts}`, so the status filter can show every status's count while the list is filtered.
 - Vite 8 refuses a second dev server for the same project, so the end-to-end frontend runs with `--bypass-lock`. It has its own port and backend, so it doesn't clash with `npm run dev`.
 - Radix dialogs only return focus to a `Dialog.Trigger`, and ours open from state, so `useReturnFocus` focuses the opener (or the row's Actions button, for a menu item) on close.
 - In the lists, each name is a link, so the keyboard can open a record. The rest of the row still opens it on click.
+- Forms don't use `autoFocus` (jsx-a11y). Radix focuses the first focusable field on open; `FormDialog`'s `initialFocus` picks another one, as the activity form does for Description (its first focusable element is the type buttons).
+- Route functions validate the repo layer's dicts into their response model (`Model.model_validate(...)`), so their return types are true for ty. The JSON is unchanged.
 - The dragged card's tilt is on an inner element. dnd-kit measures the overlay's outer element, and a tilted box broke moving cards between columns with the arrow keys.
 
 ## Compared with mockup C

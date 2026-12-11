@@ -38,3 +38,27 @@ test('closing a dialog puts focus back where it was opened', async ({ page, requ
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(actions).toBeFocused()
 })
+
+test('each form opens with focus in its first text field', async ({ page, request }) => {
+  const contact = await api(request, 'post', '/contacts', { name: uniqueName('Focus contact') })
+  const forms = [
+    { path: '/organizations', button: 'New organization', field: 'Name' },
+    { path: '/contacts', button: 'New contact', field: 'Name' },
+    { path: '/deals', button: 'New deal', field: 'Name' },
+    { path: `/contacts/${contact.id}`, button: 'Log activity', field: 'Description' },
+  ]
+  for (const { path, button, field } of forms) {
+    await page.goto(path)
+    await page.getByRole('button', { name: button }).click()
+    await expect(page.getByRole('dialog').getByRole('textbox', { name: field, exact: true })).toBeFocused()
+  }
+})
+
+test('a pipeline card is a button that opens its deal with Enter', async ({ page }) => {
+  await page.goto('/pipeline')
+  const card = page.locator('[data-deal="Route planning"]')
+  await expect(card).toHaveRole('button')
+  await card.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Route planning' })).toBeVisible()
+})

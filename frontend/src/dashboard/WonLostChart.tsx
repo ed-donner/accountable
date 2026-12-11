@@ -25,15 +25,30 @@ export function WonLostChart({ months }: { months: Dashboard['months'] }) {
           </span>
         </div>
       </div>
-      <BarChart responsive data={data} style={{ width: '100%', height: 230, marginTop: 12 }} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barGap={2}>
+      <BarChart
+        responsive
+        data={data}
+        style={{ width: '100%', height: 230, marginTop: 12 }}
+        margin={{ top: 8, right: 4, left: 0, bottom: 0 }}
+        barGap={2}
+      >
         <CartesianGrid vertical={false} stroke={HEX.faint} />
         <XAxis dataKey="letter" tick={axisTick} axisLine={false} tickLine={false} interval={0} />
-        <YAxis domain={[0, top]} tickCount={Math.min(top, 4) + 1} allowDecimals={false} tick={axisTick} axisLine={false} tickLine={false} width={28} />
+        <YAxis
+          domain={[0, top]}
+          tickCount={Math.min(top, 4) + 1}
+          allowDecimals={false}
+          tick={axisTick}
+          axisLine={false}
+          tickLine={false}
+          width={28}
+        />
         <Tooltip
           cursor={{ fill: 'rgba(205, 216, 219, 0.25)' }}
           content={({ active, payload }) => (
             <ChartTip active={active} title={payload?.[0]?.payload.name}>
-              <span className="mono">{payload?.[0]?.payload.won ?? 0}</span> won, <span className="mono">{payload?.[0]?.payload.lost ?? 0}</span> lost
+              <span className="mono">{payload?.[0]?.payload.won ?? 0}</span> won,{' '}
+              <span className="mono">{payload?.[0]?.payload.lost ?? 0}</span> lost
             </ChartTip>
           )}
         />

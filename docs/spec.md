@@ -314,6 +314,9 @@ The pipeline updates its own data at once when a card is dropped (an optimistic 
 - `npm run dev` starts the backend (port 8000) and the frontend (port 5173) together.
 - `npm test` runs the backend unit tests (pytest), the frontend unit tests (Vitest) and the end-to-end tests (Playwright Test with the installed Chrome). The end-to-end tests start their own servers on ports 8001 and 5174 with their own database, `data/e2e.db`.
 - `npm run seed` resets the data to the sample data.
+- `npm run check` runs every check and fails if any fails: Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules) for the frontend, ruff format and ruff check for the backend, a cyclomatic complexity of at most 15 per function (ESLint's `complexity`, ruff's C901), tsc and ty, gitleaks across every branch's history and the working tree (the git-ignored `.env` is allowed), then every test, with at least 80% line coverage from the backend and frontend unit tests.
+- `npm run check:quick` runs the same checks without the end-to-end tests.
+- `npm run format` fixes the formatting.
 
 `docs/STATUS.md` explains how to install and run the app.
 

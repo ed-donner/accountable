@@ -5,7 +5,12 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import type { Dashboard as Data } from '../api/types'
 import Dashboard from '../pages/Dashboard'
 
-const months = Array.from({ length: 12 }, (_, i) => ({ month: `2026-${String(i + 1).padStart(2, '0')}`, revenue: 0, won: 0, lost: 0 }))
+const months = Array.from({ length: 12 }, (_, i) => ({
+  month: `2026-${String(i + 1).padStart(2, '0')}`,
+  revenue: 0,
+  won: 0,
+  lost: 0,
+}))
 
 const empty: Data = {
   today: '2026-12-09',
@@ -21,7 +26,12 @@ const empty: Data = {
   },
   months,
   funnel: (['new', 'qualified', 'proposal', 'negotiation', 'won'] as const).map((stage) => ({ stage, value: 0 })),
-  open_stages: (['new', 'qualified', 'proposal', 'negotiation'] as const).map((stage) => ({ stage, count: 0, value: 0, expected_revenue: 0 })),
+  open_stages: (['new', 'qualified', 'proposal', 'negotiation'] as const).map((stage) => ({
+    stage,
+    count: 0,
+    value: 0,
+    expected_revenue: 0,
+  })),
   follow_ups: { overdue: [], upcoming: [] },
   recent: [],
 }
@@ -41,7 +51,12 @@ describe('Dashboard', () => {
     )
 
     expect(await screen.findByText('No follow-ups due this week.')).toBeInTheDocument()
-    expect(screen.getAllByTestId('figure').map((f) => f.querySelector('.figure-value')?.textContent)).toEqual(['$0', '$0', '$0', '–'])
+    expect(screen.getAllByTestId('figure').map((f) => f.querySelector('.figure-value')?.textContent)).toEqual([
+      '$0',
+      '$0',
+      '$0',
+      '–',
+    ])
     const funnel = within(screen.getByTestId('funnel'))
     expect(funnel.getByRole('img').getAttribute('aria-label')).toContain('New $0')
     expect(funnel.getAllByRole('cell').map((c) => c.textContent)).toEqual(['$0', '$0', '$0', '$0', '$0'])

@@ -36,7 +36,7 @@ def get(conn: Connection, contact_id: int, today: date) -> dict:
 
 def create(conn: Connection, data: ContactIn, today: date, now: datetime) -> dict:
     require(conn, o, data.organization_id, "organization")
-    contact_id = conn.execute(insert(c).values(**data.model_dump(), created_at=now)).inserted_primary_key[0]
+    contact_id = conn.execute(insert(c).values(**data.model_dump(), created_at=now).returning(c.c.id)).scalar_one()
     return get(conn, contact_id, today)
 
 

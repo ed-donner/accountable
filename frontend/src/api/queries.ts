@@ -25,13 +25,19 @@ export const useContacts = (status?: Status) =>
 export const useContact = (id: number) =>
   useQuery({ queryKey: [...keys.contacts, id], queryFn: () => api<T.ContactDetail>(`/contacts/${id}`) })
 export const useContactTimeline = (id: number) =>
-  useQuery({ queryKey: [...keys.contacts, id, 'timeline'], queryFn: () => api<T.TimelineEntry[]>(`/contacts/${id}/timeline`) })
+  useQuery({
+    queryKey: [...keys.contacts, id, 'timeline'],
+    queryFn: () => api<T.TimelineEntry[]>(`/contacts/${id}/timeline`),
+  })
 
 export const useDeals = () => useQuery({ queryKey: keys.deals, queryFn: () => api<T.Deal[]>('/deals') })
 export const useDeal = (id: number) =>
   useQuery({ queryKey: [...keys.deals, id], queryFn: () => api<T.DealDetail>(`/deals/${id}`) })
 export const useDealTimeline = (id: number) =>
-  useQuery({ queryKey: [...keys.deals, id, 'timeline'], queryFn: () => api<T.TimelineEntry[]>(`/deals/${id}/timeline`) })
+  useQuery({
+    queryKey: [...keys.deals, id, 'timeline'],
+    queryFn: () => api<T.TimelineEntry[]>(`/deals/${id}/timeline`),
+  })
 
 export const useDashboard = () => useQuery({ queryKey: keys.dashboard, queryFn: () => api<T.Dashboard>('/dashboard') })
 
@@ -43,7 +49,10 @@ function useSave<TVars, TResult>(fn: (vars: TVars) => Promise<TResult>) {
 
 export const useSaveOrganization = () =>
   useSave(({ id, data }: { id?: number; data: T.OrganizationIn }) =>
-    api<T.OrganizationDetail>(id ? `/organizations/${id}` : '/organizations', { method: id ? 'PUT' : 'POST', body: data }),
+    api<T.OrganizationDetail>(id ? `/organizations/${id}` : '/organizations', {
+      method: id ? 'PUT' : 'POST',
+      body: data,
+    }),
   )
 /** A delete that refreshes everything except the deleted record's own queries, which would now 404. */
 function useDelete(kind: 'organizations' | 'contacts' | 'deals' | 'activities') {

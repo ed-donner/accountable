@@ -20,8 +20,16 @@ function Change({ now, before }: { now: number; before: number }) {
 export function SummaryBand({ summary, stages }: { summary: Dashboard['summary']; stages: Dashboard['open_stages'] }) {
   const max = Math.max(...stages.map((s) => s.expected_revenue), 1)
   const figures = [
-    { label: 'Revenue won this month', value: money(summary.revenue_this_month), note: <Change now={summary.revenue_this_month} before={summary.revenue_last_month} /> },
-    { label: 'Open pipeline', value: money(summary.open_value), note: `${summary.open_count} open deal${summary.open_count === 1 ? '' : 's'}` },
+    {
+      label: 'Revenue won this month',
+      value: money(summary.revenue_this_month),
+      note: <Change now={summary.revenue_this_month} before={summary.revenue_last_month} />,
+    },
+    {
+      label: 'Open pipeline',
+      value: money(summary.open_value),
+      note: `${summary.open_count} open deal${summary.open_count === 1 ? '' : 's'}`,
+    },
     { label: 'Expected revenue', value: money(summary.expected_revenue), note: 'Value × probability' },
     {
       label: 'Win rate, 12 months',

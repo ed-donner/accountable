@@ -30,7 +30,11 @@ export function DealList({ deals }: { deals: Deal[] }) {
             </td>
             <td className="num">{money(d.value)}</td>
             <td className="num" style={d.late ? { color: 'var(--raspberry-text)', fontWeight: 600 } : undefined}>
-              {d.late && <span className="late-chip" style={{ marginRight: 6 }}>Late</span>}
+              {d.late && (
+                <span className="late-chip" style={{ marginRight: 6 }}>
+                  Late
+                </span>
+              )}
               {formatDate(d.close_date)}
             </td>
           </tr>

@@ -20,7 +20,11 @@ function setup(data = rows) {
   return userEvent.setup()
 }
 
-const names = () => screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0].textContent)
+const names = () =>
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((r) => within(r).getAllByRole('cell')[0].textContent)
 
 describe('DataTable', () => {
   test('sorts by the default column, ignoring case', () => {

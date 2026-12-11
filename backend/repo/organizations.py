@@ -44,7 +44,7 @@ def get(conn: Connection, org_id: int, today: date) -> dict:
 
 
 def create(conn: Connection, data: OrganizationIn, today: date, now: datetime) -> dict:
-    org_id = conn.execute(insert(o).values(**data.model_dump(), created_at=now)).inserted_primary_key[0]
+    org_id = conn.execute(insert(o).values(**data.model_dump(), created_at=now).returning(o.c.id)).scalar_one()
     return get(conn, org_id, today)
 
 

@@ -10,7 +10,13 @@ export const columnId = (stage: Stage) => `column:${stage}`
 export function Column({ stage, deals }: { stage: Stage; deals: Deal[] }) {
   const { setNodeRef, isOver } = useDroppable({ id: columnId(stage) })
   return (
-    <div ref={setNodeRef} className={`column${isOver ? ' over' : ''}`} data-stage={stage} aria-label={`${STAGE[stage].label} column`} role="list">
+    <div
+      ref={setNodeRef}
+      className={`column${isOver ? ' over' : ''}`}
+      data-stage={stage}
+      aria-label={`${STAGE[stage].label} column`}
+      role="list"
+    >
       <SortableContext id={columnId(stage)} items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
         {deals.map((deal) => (
           <DealCard key={deal.id} deal={deal} />

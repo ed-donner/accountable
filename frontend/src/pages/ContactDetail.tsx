@@ -84,7 +84,11 @@ export default function ContactDetail() {
       {dialog === 'edit' && <ContactForm open onOpenChange={close} contact={contact} />}
       {dialog === 'activity' && <ActivityForm open onOpenChange={close} on={{ contact_id: contact.id }} />}
       {dialog === 'deal' && (
-        <DealForm open onOpenChange={close} defaults={{ organization_id: contact.organization_id ?? undefined, contact_id: contact.id }} />
+        <DealForm
+          open
+          onOpenChange={close}
+          defaults={{ organization_id: contact.organization_id ?? undefined, contact_id: contact.id }}
+        />
       )}
       {dialog === 'delete' && <DeleteContact id={contact.id} onClose={close} onDeleted={() => navigate('/contacts')} />}
     </>

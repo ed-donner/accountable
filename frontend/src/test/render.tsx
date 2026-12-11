@@ -1,0 +1,39 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { vi } from 'vitest'
+
+type Reply = unknown | ((body: unknown) => unknown)
+
+/** Answers `fetch` from a map of `'GET /api/deals'`-style keys; an unknown key is a 404. Returns the spy. */
+export function mockApi(replies: Record<string, Reply>) {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const key = `${init?.method ?? 'GET'} ${String(input)}`
+    if (!(key in replies)) return new Response(JSON.stringify({ detail: `No mock for ${key}` }), { status: 404 })
+    const reply = replies[key]
+    const body = init?.body ? JSON.parse(String(init.body)) : undefined
+    const data = typeof reply === 'function' ? reply(body) : reply
+    return data === undefined ? new Response(null, { status: 204 }) : new Response(JSON.stringify(data))
+  })
+}
+
+/** Renders `element` at `path` with React Query and a memory router; `route` is the route pattern. */
+export function renderAt(element: ReactElement, { path = '/', route }: { path?: string; route?: string } = {}) {
+  const router = createMemoryRouter(
+    [
+      { path: route ?? path, element },
+      { path: '*', element: <p>Elsewhere</p> },
+    ],
+    {
+      initialEntries: [path],
+    },
+  )
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  return router
+}

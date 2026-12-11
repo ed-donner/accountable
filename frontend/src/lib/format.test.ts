@@ -55,6 +55,8 @@ describe('dates, west of UTC', () => {
 
 describe('websiteUrl', () => {
   test('adds https:// to a bare address', () => expect(websiteUrl('acme.example')).toBe('https://acme.example'))
-  test('keeps an address that has its scheme', () => expect(websiteUrl('http://acme.example')).toBe('http://acme.example'))
-  test('never makes a javascript: link', () => expect(websiteUrl('javascript:alert(1)')).toBe('https://javascript:alert(1)'))
+  test('keeps an address that has its scheme', () =>
+    expect(websiteUrl('http://acme.example')).toBe('http://acme.example'))
+  test('never makes a javascript: link', () =>
+    expect(websiteUrl('javascript:alert(1)')).toBe('https://javascript:alert(1)'))
 })

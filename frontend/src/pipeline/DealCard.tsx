@@ -24,7 +24,10 @@ export function CardFace({ deal, floating }: { deal: Deal; floating?: boolean })
   )
 }
 
-/** A draggable card. Clicking it opens the deal. */
+/**
+ * A draggable card. Click or Enter opens the deal; Space picks it up for a keyboard move.
+ * dnd-kit's attributes already make it a focusable button; role and tabIndex repeat that where linting can see it.
+ */
 export function DealCard({ deal }: { deal: Deal }) {
   const navigate = useNavigate()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id })
@@ -36,6 +39,8 @@ export function DealCard({ deal }: { deal: Deal }) {
       data-deal={deal.name}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
       onClick={() => navigate(`/deals/${deal.id}`)}
       onKeyDown={(e) => {
         if (e.key === 'Enter') navigate(`/deals/${deal.id}`)

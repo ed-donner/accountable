@@ -1,29 +1,119 @@
-.data-table { padding: 16px 18px 18px; }
-.table-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.data-table {
+  padding: 16px 18px 18px;
+}
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
 .search {
-  display: flex; align-items: center; gap: 8px; background: var(--page); border-radius: var(--radius-control);
-  padding: 0 12px; width: 280px; color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--page);
+  border-radius: var(--radius-control);
+  padding: 0 12px;
+  width: 280px;
+  color: var(--muted);
 }
-.search input { border: 0; background: transparent; outline: none; padding: 9px 0; width: 100%; color: var(--ink); font-size: 14px; }
-.search:focus-within { outline: 2px solid var(--cerulean); outline-offset: 0; }
+.search input {
+  border: 0;
+  background: transparent;
+  outline: none;
+  padding: 9px 0;
+  width: 100%;
+  color: var(--ink);
+  font-size: 14px;
+}
+.search:focus-within {
+  outline: 2px solid var(--cerulean);
+  outline-offset: 0;
+}
 
-.data-table table, .small-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
-.data-table th, .small-table th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted); padding: 6px 10px; white-space: nowrap; }
-.data-table th.num, .small-table th.num { text-align: right; font-family: var(--font-sans); }
-.data-table td, .small-table td { padding: 11px 10px; }
-.data-table tbody tr:nth-child(odd) td, .small-table tbody tr:nth-child(odd) td { background: var(--page); }
-.data-table tbody td:first-child, .small-table tbody td:first-child { border-radius: 8px 0 0 8px; }
-.data-table tbody td:last-child, .small-table tbody td:last-child { border-radius: 0 8px 8px 0; }
-.data-table tbody tr.clickable { cursor: pointer; }
-.data-table tbody tr.clickable:hover td, .small-table tbody tr.clickable:hover td { background: #e6eef0; }
-.data-table td.num, .small-table td.num { font-size: 13px; }
-.data-table td.actions-col { width: 44px; padding: 4px 6px; text-align: right; }
-.data-table .actions-col .icon-btn { width: 30px; height: 30px; }
-.sort {
-  display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; cursor: pointer;
-  font: inherit; color: inherit; padding: 0;
+.data-table table,
+.small-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
 }
-.sort:hover { color: var(--ink); }
-.cell-name { font-weight: 600; color: var(--ink); text-decoration: none; }
-.cell-name:hover { text-decoration: underline; }
-.cell-late { display: inline-flex; gap: 8px; align-items: center; justify-content: flex-end; }
+.data-table th,
+.small-table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.data-table th.num,
+.small-table th.num {
+  text-align: right;
+  font-family: var(--font-sans);
+}
+.data-table td,
+.small-table td {
+  padding: 11px 10px;
+}
+.data-table tbody tr:nth-child(odd) td,
+.small-table tbody tr:nth-child(odd) td {
+  background: var(--page);
+}
+.data-table tbody td:first-child,
+.small-table tbody td:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.data-table tbody td:last-child,
+.small-table tbody td:last-child {
+  border-radius: 0 8px 8px 0;
+}
+.data-table tbody tr.clickable {
+  cursor: pointer;
+}
+.data-table tbody tr.clickable:hover td,
+.small-table tbody tr.clickable:hover td {
+  background: #e6eef0;
+}
+.data-table td.num,
+.small-table td.num {
+  font-size: 13px;
+}
+.data-table td.actions-col {
+  width: 44px;
+  padding: 4px 6px;
+  text-align: right;
+}
+.data-table .actions-col .icon-btn {
+  width: 30px;
+  height: 30px;
+}
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+}
+.sort:hover {
+  color: var(--ink);
+}
+.cell-name {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.cell-name:hover {
+  text-decoration: underline;
+}
+.cell-late {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}

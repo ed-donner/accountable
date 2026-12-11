@@ -51,7 +51,16 @@ type Props<T extends RowData> = {
 }
 
 /** A searchable, sortable table with an actions menu on each row. */
-export function DataTable<T extends RowData>({ data, columns, noun, defaultSort, onOpen, onEdit, onDelete, toolbar }: Props<T>) {
+export function DataTable<T extends RowData>({
+  data,
+  columns,
+  noun,
+  defaultSort,
+  onOpen,
+  onEdit,
+  onDelete,
+  toolbar,
+}: Props<T>) {
   const [sorting, setSorting] = useState<SortingState>([{ id: defaultSort.id, desc: !!defaultSort.desc }])
   const [globalFilter, setGlobalFilter] = useState('')
   const tableColumns = useMemo(() => columns.map(toColumnDef), [columns])
@@ -127,7 +136,10 @@ export function DataTable<T extends RowData>({ data, columns, noun, defaultSort,
               })}
               {hasActions && (
                 <td className="actions-col">
-                  <RowActions onEdit={onEdit && (() => onEdit(row.original))} onDelete={onDelete && (() => onDelete(row.original))} />
+                  <RowActions
+                    onEdit={onEdit && (() => onEdit(row.original))}
+                    onDelete={onDelete && (() => onDelete(row.original))}
+                  />
                 </td>
               )}
             </tr>

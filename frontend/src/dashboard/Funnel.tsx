@@ -36,11 +36,26 @@ export function Funnel({ funnel }: { funnel: Dashboard['funnel'] }) {
                 <text x={0} y={b.y + 19} fontSize={13} fill={HEX.midnight} fontFamily="Instrument Sans">
                   {STAGE[b.stage].label}
                 </text>
-                <text x={width} y={b.y + (b.kept ? 13 : 19)} textAnchor="end" fontSize={12.5} fontWeight={600} fill={HEX.midnight} fontFamily="JetBrains Mono">
+                <text
+                  x={width}
+                  y={b.y + (b.kept ? 13 : 19)}
+                  textAnchor="end"
+                  fontSize={12.5}
+                  fontWeight={600}
+                  fill={HEX.midnight}
+                  fontFamily="JetBrains Mono"
+                >
                   {moneyCompact(b.value)}
                 </text>
                 {b.kept && (
-                  <text x={width} y={b.y + 27} textAnchor="end" fontSize={11} fill={HEX.muted} fontFamily="JetBrains Mono">
+                  <text
+                    x={width}
+                    y={b.y + 27}
+                    textAnchor="end"
+                    fontSize={11}
+                    fill={HEX.muted}
+                    fontFamily="JetBrains Mono"
+                  >
                     {b.kept}
                   </text>
                 )}

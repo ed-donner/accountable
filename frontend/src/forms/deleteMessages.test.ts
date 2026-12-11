@@ -10,8 +10,12 @@ describe('delete messages', () => {
     expect(organizationMessage('Acme', 1, 0).message).toBe('Acme has 1 deal. Move or delete them before deleting Acme.')
   })
   test('organization with no deals keeps its contacts', () => {
-    expect(organizationMessage('Acme', 0, 4)).toEqual({ message: 'Delete Acme? Its 4 contacts will be kept, with no organization.' })
-    expect(organizationMessage('Acme', 0, 1).message).toBe('Delete Acme? Its 1 contact will be kept, with no organization.')
+    expect(organizationMessage('Acme', 0, 4)).toEqual({
+      message: 'Delete Acme? Its 4 contacts will be kept, with no organization.',
+    })
+    expect(organizationMessage('Acme', 0, 1).message).toBe(
+      'Delete Acme? Its 1 contact will be kept, with no organization.',
+    )
     expect(organizationMessage('Acme', 0, 0).message).toBe('Delete Acme?')
   })
   test('contact uses "their"', () => {
@@ -24,7 +28,9 @@ describe('delete messages', () => {
     expect(contactMessage('Jane Doe', 0, 0).message).toBe('Delete Jane Doe?')
   })
   test('deal', () => {
-    expect(dealMessage('Acme renewal', 5).message).toBe('Delete Acme renewal? Its 5 activities and its stage history will be deleted.')
+    expect(dealMessage('Acme renewal', 5).message).toBe(
+      'Delete Acme renewal? Its 5 activities and its stage history will be deleted.',
+    )
     expect(dealMessage('Acme renewal', 0).message).toBe('Delete Acme renewal? Its stage history will be deleted.')
   })
   test('activity', () => {

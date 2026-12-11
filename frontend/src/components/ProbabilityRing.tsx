@@ -21,7 +21,15 @@ export function ProbabilityRing({ percent, color, size = 38 }: { percent: number
           transform={`rotate(-90 ${mid} ${mid})`}
         />
       )}
-      <text x={mid} y={mid + 3.5} textAnchor="middle" fontSize={9.5} fontWeight={600} fill={HEX.midnight} fontFamily="JetBrains Mono">
+      <text
+        x={mid}
+        y={mid + 3.5}
+        textAnchor="middle"
+        fontSize={9.5}
+        fontWeight={600}
+        fill={HEX.midnight}
+        fontFamily="JetBrains Mono"
+      >
         {percent}%
       </text>
     </svg>

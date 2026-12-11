@@ -34,11 +34,13 @@ def create_app(engine: Engine | None = None, load_sample_data: bool = True) -> F
             db.create_all(app.state.engine)
         yield
 
-    app = FastAPI(title="Accountable", lifespan=lifespan)
+    handlers = {error: _handler(status) for error, status in ERROR_STATUS.items()}
+    app = FastAPI(
+        title="Accountable",
+        lifespan=lifespan,
+        exception_handlers={**handlers, RequestValidationError: _validation_handler},
+    )
 
-    for error, status in ERROR_STATUS.items():
-        app.add_exception_handler(error, _handler(status))
-    app.add_exception_handler(RequestValidationError, _validation_handler)
     for module in (organizations, contacts, deals, activities, dashboard):
         app.include_router(module.router)
 

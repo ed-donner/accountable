@@ -15,9 +15,11 @@ export function buildBoard(deals: Deal[]): Board {
 }
 
 /** Every deal on the board, with positions renumbered from 0 in each column. */
-export const boardDeals = (board: Board): Deal[] => STAGES.flatMap((s) => board[s].map((d, position) => ({ ...d, position })))
+export const boardDeals = (board: Board): Deal[] =>
+  STAGES.flatMap((s) => board[s].map((d, position) => ({ ...d, position })))
 
-export const findStage = (board: Board, id: number): Stage | undefined => STAGES.find((s) => board[s].some((d) => d.id === id))
+export const findStage = (board: Board, id: number): Stage | undefined =>
+  STAGES.find((s) => board[s].some((d) => d.id === id))
 
 /** The deal with its stage changed, as the backend would change it. */
 function withStage(deal: Deal, stage: Stage, today: string): Deal {

@@ -17,17 +17,17 @@ def list_contacts(conn: Conn, status: Status | None = None) -> ContactList:
 
 @router.post("", status_code=201)
 def create_contact(data: ContactIn, conn: Conn, today: Today, now: Now) -> ContactDetail:
-    return repo.create(conn, data, today, now)
+    return ContactDetail.model_validate(repo.create(conn, data, today, now))
 
 
 @router.get("/{contact_id}")
 def get_contact(contact_id: int, conn: Conn, today: Today) -> ContactDetail:
-    return repo.get(conn, contact_id, today)
+    return ContactDetail.model_validate(repo.get(conn, contact_id, today))
 
 
 @router.put("/{contact_id}")
 def update_contact(contact_id: int, data: ContactIn, conn: Conn, today: Today) -> ContactDetail:
-    return repo.update_contact(conn, contact_id, data, today)
+    return ContactDetail.model_validate(repo.update_contact(conn, contact_id, data, today))
 
 
 @router.delete("/{contact_id}", status_code=204)
@@ -37,4 +37,4 @@ def delete_contact(contact_id: int, conn: Conn) -> None:
 
 @router.get("/{contact_id}/timeline")
 def contact_timeline(contact_id: int, conn: Conn, today: Today) -> list[TimelineEntry]:
-    return timeline.contact_timeline(conn, contact_id, today)
+    return [TimelineEntry.model_validate(row) for row in timeline.contact_timeline(conn, contact_id, today)]

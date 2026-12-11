@@ -69,7 +69,9 @@ def newest_first(entries: list[dict]) -> list[dict]:
 def deal_timeline(conn: Connection, deal_id: int, today: date) -> list[dict]:
     """The deal's activities and stage changes."""
     get_row(conn, d, deal_id, "deal")
-    return newest_first(activity_entries(conn, today, a.c.deal_id == deal_id) + stage_entries(conn, s.c.deal_id == deal_id))
+    return newest_first(
+        activity_entries(conn, today, a.c.deal_id == deal_id) + stage_entries(conn, s.c.deal_id == deal_id)
+    )
 
 
 def contact_timeline(conn: Connection, contact_id: int, today: date) -> list[dict]:

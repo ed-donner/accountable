@@ -14,6 +14,9 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run dev` starts the backend and the frontend together
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the database to the sample data
+- `npm run check` runs the formatters' checks, linters, type checkers, gitleaks and every test, and fails if any fails; `npm run check:quick` leaves out the end-to-end tests; `npm run format` fixes the formatting
+
+ESLint runs from the repo root on TypeScript 6, because typescript-eslint doesn't support TypeScript 7 yet; the frontend itself builds and type-checks with TypeScript 7. ESLint stays on version 9 until eslint-plugin-jsx-a11y supports 10.
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 

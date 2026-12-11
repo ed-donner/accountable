@@ -41,7 +41,11 @@ export function Picker({ id, options, value, onChange, placeholder, noneLabel, i
         <ChevronDown size={16} aria-hidden />
       </Popover.Trigger>
       <Popover.Content className="picker" align="start" sideOffset={4}>
-        <Command filter={(_value, search, keywords) => (keywords?.join(' ').toLowerCase().includes(search.toLowerCase()) ? 1 : 0)}>
+        <Command
+          filter={(_value, search, keywords) =>
+            keywords?.join(' ').toLowerCase().includes(search.toLowerCase()) ? 1 : 0
+          }
+        >
           <Command.Input className="picker-search" placeholder="Type to search" />
           <Command.List className="picker-list">
             <Command.Empty className="picker-empty">No matches</Command.Empty>

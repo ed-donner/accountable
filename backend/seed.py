@@ -3,6 +3,7 @@
 import calendar
 import random
 from datetime import date, datetime, time, timedelta
+from itertools import pairwise
 
 from sqlalchemy import Engine, delete, func, insert, select
 
@@ -185,7 +186,7 @@ def _history(deal_id: int, path: list[str], start: datetime, end: datetime) -> l
     gap = (end - start) / max(steps, 1)
     return [
         {"deal_id": deal_id, "from_stage": a, "to_stage": b, "changed_at": start + gap * (i + 1)}
-        for i, (a, b) in enumerate(zip(path, path[1:]))
+        for i, (a, b) in enumerate(pairwise(path))
     ]
 
 
@@ -203,7 +204,11 @@ def _build_deals(today: date) -> tuple[list[dict], list[dict]]:
         deal_id = len(deals) + 1
         path = stage_path(stage, stage)
         created = at(today - timedelta(days=10 * len(path) + 5 + i), 10, 15)
-        deals.append(_deal_row(deal_id, name, org, contact, value, stage, today + timedelta(days=close_in), created, positions[stage]))
+        deals.append(
+            _deal_row(
+                deal_id, name, org, contact, value, stage, today + timedelta(days=close_in), created, positions[stage]
+            )
+        )
         positions[stage] += 1
         changes += _history(deal_id, path, created, at(today - timedelta(days=1 + i % 5), 11, 0))
     return deals, changes
@@ -244,7 +249,7 @@ def _build_activities(today: date, deals: list[dict], rng: random.Random) -> lis
 def build_sample_data(today: date) -> dict[str, list[dict]]:
     """Every sample record, keyed by table name, with dates relative to `today`."""
     rng = random.Random(7)
-    joined = lambda: at(today - timedelta(days=rng.randint(120, 600)), 9)  # noqa: E731
+    joined = lambda: at(today - timedelta(days=rng.randint(120, 600)), 9)
     orgs = [
         {"id": i + 1, "name": n, "industry": ind, "website": web, "notes": notes, "created_at": joined()}
         for i, (n, ind, web, notes) in enumerate(ORGS)

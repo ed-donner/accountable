@@ -37,7 +37,12 @@ def test_changing_main_contact_moves_deal_entries(client, make_contact, make_dea
     jane, sam = make_contact("Jane"), make_contact("Sam")
     deal = make_deal(contact_id=jane["id"])
     make_activity("On the deal", deal_id=deal["id"])
-    body = {"name": deal["name"], "organization_id": deal["organization_id"], "contact_id": sam["id"], "value": deal["value"]}
+    body = {
+        "name": deal["name"],
+        "organization_id": deal["organization_id"],
+        "contact_id": sam["id"],
+        "value": deal["value"],
+    }
     ok(client.put(f"/api/deals/{deal['id']}", json=body))
     assert ok(client.get(f"/api/contacts/{jane['id']}/timeline")) == []
     assert describe(ok(client.get(f"/api/contacts/{sam['id']}/timeline"))) == ["On the deal"]

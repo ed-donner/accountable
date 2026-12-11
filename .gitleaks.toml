@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+# .env is git-ignored and holds local keys on purpose.
+[[allowlists]]
+paths = ['''(^|/)\.env$''']

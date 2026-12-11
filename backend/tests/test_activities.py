@@ -20,7 +20,9 @@ def test_refused_with_both(client, make_contact, make_deal):
 
 def test_edit(client, make_contact, make_activity):
     activity = make_activity(contact_id=make_contact()["id"])
-    edited = ok(client.put(f"/api/activities/{activity['id']}", json={"description": "Emailed instead", "type": "email"}))
+    edited = ok(
+        client.put(f"/api/activities/{activity['id']}", json={"description": "Emailed instead", "type": "email"})
+    )
     assert (edited["description"], edited["type"]) == ("Emailed instead", "email")
 
 

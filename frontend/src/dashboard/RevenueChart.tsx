@@ -23,7 +23,12 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
     <section className="panel" style={{ gridColumn: 'span 5' }} aria-label="Revenue won by month">
       <h2>Revenue won</h2>
       <p className="sub">By month, last 12 months</p>
-      <AreaChart responsive data={data} style={{ width: '100%', height: 230, marginTop: 12 }} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+      <AreaChart
+        responsive
+        data={data}
+        style={{ width: '100%', height: 230, marginTop: 12 }}
+        margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+      >
         <defs>
           <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={HEX.seaGreen} stopOpacity={0.28} />
@@ -32,7 +37,14 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
         </defs>
         <CartesianGrid vertical={false} stroke={HEX.faint} />
         <XAxis dataKey="letter" tick={axisTick} axisLine={false} tickLine={false} interval={0} />
-        <YAxis tickFormatter={moneyCompact} tickCount={4} tick={axisTick} axisLine={false} tickLine={false} width={52} />
+        <YAxis
+          tickFormatter={moneyCompact}
+          tickCount={4}
+          tick={axisTick}
+          axisLine={false}
+          tickLine={false}
+          width={52}
+        />
         <Tooltip
           cursor={{ stroke: HEX.seaMist }}
           content={({ active, payload }) => (

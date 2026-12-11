@@ -62,7 +62,9 @@ def change_stage(conn: Connection, deal_id: int, old_stage: str, new_stage: str,
     effects = stage_change_effects(old_stage, new_stage, today)
     if not effects:
         return
-    conn.execute(insert(db.stage_changes).values(deal_id=deal_id, from_stage=old_stage, to_stage=new_stage, changed_at=now))
+    conn.execute(
+        insert(db.stage_changes).values(deal_id=deal_id, from_stage=old_stage, to_stage=new_stage, changed_at=now)
+    )
     values = {"stage": new_stage, "probability": effects["probability"]}
     if "close_date" in effects:
         values["close_date"] = effects["close_date"]
@@ -83,7 +85,7 @@ def create(conn: Connection, data: DealIn, today: date, now: datetime) -> dict:
     values = data.model_dump()
     values["probability"] = data.probability if data.probability is not None else DEFAULT_PROBABILITY[data.stage]
     values["close_date"] = data.close_date or today + timedelta(days=NEW_DEAL_CLOSE_DAYS)
-    deal_id = conn.execute(insert(d).values(**values, position=0, created_at=now)).inserted_primary_key[0]
+    deal_id = conn.execute(insert(d).values(**values, position=0, created_at=now).returning(d.c.id)).scalar_one()
     _put_on_top(conn, deal_id, data.stage)
     return get(conn, deal_id, today)
 

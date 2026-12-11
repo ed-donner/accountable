@@ -6,7 +6,10 @@ export type DeleteMessage = { message: string; refused?: boolean }
 
 export function organizationMessage(name: string, dealCount: number, contactCount: number): DeleteMessage {
   if (dealCount > 0) {
-    return { refused: true, message: `${name} has ${plural(dealCount, 'deal')}. Move or delete them before deleting ${name}.` }
+    return {
+      refused: true,
+      message: `${name} has ${plural(dealCount, 'deal')}. Move or delete them before deleting ${name}.`,
+    }
   }
   if (contactCount === 0) return { message: `Delete ${name}?` }
   return { message: `Delete ${name}? Its ${plural(contactCount, 'contact')} will be kept, with no organization.` }
@@ -21,7 +24,9 @@ export function contactMessage(name: string, activityCount: number, dealCount: n
 
 export function dealMessage(name: string, activityCount: number): DeleteMessage {
   if (activityCount === 0) return { message: `Delete ${name}? Its stage history will be deleted.` }
-  return { message: `Delete ${name}? Its ${plural(activityCount, 'activity', 'activities')} and its stage history will be deleted.` }
+  return {
+    message: `Delete ${name}? Its ${plural(activityCount, 'activity', 'activities')} and its stage history will be deleted.`,
+  }
 }
 
 export function activityMessage(type: 'note' | 'call' | 'email'): DeleteMessage {

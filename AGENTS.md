@@ -27,3 +27,8 @@ Update `docs/STATUS.md` when you finish a piece of work
 Run one part with `npm run lint`, `npm run typecheck`, `npm run secrets`, `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`.
 
 Fix what a check finds; don't weaken a rule, skip it or lower the coverage. If a rule doesn't suit this project, ask first.
+
+## Hooks
+
+- **pre-commit** (lefthook, installed by `npm install`): formats the staged files, then runs lint, types and gitleaks on the staged changes. The tests are left to `npm run check`.
+- **Claude Code** (`.claude/settings.json`): when a turn ends, `npm run check:quick` runs and any failure comes back to fix, once per turn. Edits to `.env` are blocked.

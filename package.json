@@ -5,6 +5,7 @@
     "frontend"
   ],
   "scripts": {
+    "prepare": "lefthook install",
     "dev": "concurrently -n api,web -c cyan,green \"uv run uvicorn backend.main:app --reload --port 8000\" \"npm run dev -w frontend\"",
     "seed": "uv run python -m backend.seed",
     "check": "npm run check:quick && npm run test:e2e",
@@ -27,6 +28,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "lefthook": "^2.3.2",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0"

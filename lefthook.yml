@@ -1,0 +1,27 @@
+# Git hooks. `npm install` installs them; the tests are left to `npm run check`, so commits stay quick.
+glob_matcher: doublestar
+
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob: 'frontend/**'
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: 'backend/**/*.py'
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+    - name: lint
+      run: npm run lint
+    - name: types
+      run: npm run typecheck
+    - name: gitleaks
+      run: >-
+        command -v gitleaks >/dev/null ||
+        { echo "gitleaks isn't installed: brew install gitleaks, or see https://github.com/gitleaks/gitleaks#installing"; exit 1; };
+        gitleaks git --pre-commit --staged --redact --no-banner .

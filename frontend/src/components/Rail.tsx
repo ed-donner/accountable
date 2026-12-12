@@ -1,6 +1,7 @@
 import { Building2, DollarSign, LayoutGrid, SquareKanban, Users } from 'lucide-react'
 import { NavLink } from 'react-router'
 import './Rail.css'
+import { ThemeToggle } from './ThemeToggle'
 
 const ITEMS = [
   { to: '/', label: 'Home', icon: LayoutGrid, end: true },
@@ -10,7 +11,7 @@ const ITEMS = [
   { to: '/pipeline', label: 'Pipeline', icon: SquareKanban },
 ]
 
-/** The slim Midnight icon rail linking to the five sections. */
+/** The slim Midnight icon rail linking to the five sections, with the light/dark toggle at the bottom. */
 export function Rail() {
   return (
     <nav className="rail" aria-label="Sections">
@@ -25,6 +26,7 @@ export function Rail() {
           <small>{label}</small>
         </NavLink>
       ))}
+      <ThemeToggle />
     </nav>
   )
 }

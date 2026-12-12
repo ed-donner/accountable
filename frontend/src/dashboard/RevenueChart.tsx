@@ -1,7 +1,6 @@
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis, type LabelProps } from 'recharts'
 import type { Dashboard } from '../api/types'
 import { money, moneyCompact } from '../lib/format'
-import { HEX } from '../lib/stages'
 import { axisTick, ChartTip, monthLabels } from './chartParts'
 
 /** The current month's revenue, written beside its point. */
@@ -31,11 +30,11 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
       >
         <defs>
           <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={HEX.seaGreen} stopOpacity={0.28} />
-            <stop offset="100%" stopColor={HEX.seaGreen} stopOpacity={0.02} />
+            <stop offset="0%" stopColor="var(--sea-green)" stopOpacity={0.28} />
+            <stop offset="100%" stopColor="var(--sea-green)" stopOpacity={0.02} />
           </linearGradient>
         </defs>
-        <CartesianGrid vertical={false} stroke={HEX.faint} />
+        <CartesianGrid vertical={false} stroke="var(--faint)" />
         <XAxis dataKey="letter" tick={axisTick} axisLine={false} tickLine={false} interval={0} />
         <YAxis
           tickFormatter={moneyCompact}
@@ -46,7 +45,7 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
           width={52}
         />
         <Tooltip
-          cursor={{ stroke: HEX.seaMist }}
+          cursor={{ stroke: 'var(--sea-mist)' }}
           content={({ active, payload }) => (
             <ChartTip active={active} title={payload?.[0]?.payload.name}>
               <span className="mono">{money(Number(payload?.[0]?.value ?? 0))}</span> won
@@ -56,11 +55,11 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
         <Area
           type="linear"
           dataKey="revenue"
-          stroke={HEX.seaGreen}
+          stroke="var(--sea-green)"
           strokeWidth={2.5}
           fill="url(#revenue-fill)"
-          dot={{ r: 3, fill: HEX.seaGreen, strokeWidth: 0 }}
-          activeDot={{ r: 5, fill: HEX.seaGreen, stroke: '#fff', strokeWidth: 2 }}
+          dot={{ r: 3, fill: 'var(--sea-green)', strokeWidth: 0 }}
+          activeDot={{ r: 5, fill: 'var(--sea-green)', stroke: 'var(--panel)', strokeWidth: 2 }}
           label={makeLastLabel(data.length - 1)}
           isAnimationActive={false}
         />

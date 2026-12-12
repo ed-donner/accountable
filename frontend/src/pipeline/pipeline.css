@@ -40,7 +40,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #fff;
+  color: var(--on-fill);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -61,18 +61,18 @@
   border-radius: 8px;
   border: 0;
   cursor: pointer;
-  background: rgba(205, 216, 219, 0.14);
+  background: var(--on-band-control);
   color: var(--sea-mist);
   display: grid;
   place-items: center;
 }
 .tile-add:hover {
-  background: rgba(205, 216, 219, 0.28);
-  color: #fff;
+  background: var(--on-band-active);
+  color: var(--on-fill);
 }
 .tile-value {
   font: 600 20px var(--font-mono);
-  color: #fff;
+  color: var(--on-fill);
   margin-top: 6px;
 }
 .tile-expected {
@@ -94,7 +94,7 @@
   gap: 8px;
 }
 .column.over {
-  background: rgba(17, 138, 178, 0.06);
+  background: var(--drop-target);
 }
 .column-empty {
   text-align: center;
@@ -111,14 +111,14 @@
   touch-action: none;
 }
 .card-slot:focus-visible {
-  outline: 2px solid var(--cerulean);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 .card-slot.ghost {
   opacity: 0.35;
 }
 .card {
-  background: #fff;
+  background: var(--panel);
   border-radius: var(--radius-card);
   padding: 12px;
   box-shadow: var(--shadow);
@@ -128,7 +128,7 @@
   align-items: center;
 }
 .card.late {
-  background: linear-gradient(var(--late-tint), var(--late-tint)), #fff;
+  background: linear-gradient(var(--late-tint), var(--late-tint)), var(--panel);
 }
 .card.floating {
   box-shadow: var(--shadow-lift);

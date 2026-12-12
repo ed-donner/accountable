@@ -24,7 +24,7 @@ textarea {
   color: inherit;
 }
 a {
-  color: var(--cerulean);
+  color: var(--link);
   font-weight: 500;
   text-decoration: none;
 }
@@ -32,7 +32,7 @@ a:hover {
   text-decoration: underline;
 }
 :focus-visible {
-  outline: 2px solid var(--cerulean);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -119,16 +119,18 @@ a:hover {
 }
 .btn.light {
   background: var(--panel);
+  color: var(--ink);
 }
 .btn.ghost {
   background: transparent;
+  color: var(--ink);
 }
 .btn.ghost:hover {
   background: var(--page);
 }
 .btn.danger {
-  background: var(--raspberry);
-  color: #fff;
+  background: var(--raspberry-fill);
+  color: var(--on-fill);
 }
 .btn.small {
   padding: 6px 10px;
@@ -191,8 +193,8 @@ a:hover {
   line-height: 18px;
 }
 .late-chip {
-  background: var(--raspberry);
-  color: #fff;
+  background: var(--raspberry-fill);
+  color: var(--on-fill);
   font-size: 10.5px;
   font-weight: 600;
   padding: 1px 6px;
@@ -224,13 +226,13 @@ a:hover {
   width: 100%;
   border: 1.5px solid var(--faint);
   border-radius: var(--radius-control);
-  background: #fff;
+  background: var(--panel);
   padding: 9px 12px;
   font-size: 14px;
   outline: none;
 }
 .input:focus {
-  border-color: var(--cerulean);
+  border-color: var(--focus);
 }
 .input[aria-invalid='true'] {
   border-color: var(--raspberry);
@@ -271,7 +273,7 @@ textarea.input {
   color: var(--muted);
 }
 .segmented button[aria-checked='true'] {
-  background: #fff;
+  background: var(--panel);
   color: var(--ink);
   box-shadow: var(--shadow);
 }
@@ -293,7 +295,7 @@ textarea.input {
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
   overflow: auto;
-  background: #fff;
+  background: var(--panel);
   border-radius: var(--radius-panel);
   padding: 24px;
   box-shadow: var(--shadow-lift);
@@ -320,7 +322,7 @@ textarea.input {
 
 /* Menus and popovers */
 .menu {
-  background: #fff;
+  background: var(--panel);
   border-radius: var(--radius-control);
   padding: 6px;
   min-width: 140px;

@@ -10,7 +10,7 @@
 }
 .figure-value {
   font: 600 30px var(--font-mono);
-  color: #fff;
+  color: var(--on-fill);
   margin: 8px 0 4px;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -47,7 +47,7 @@
   margin-bottom: 6px;
 }
 .stage-bar .mono {
-  color: #fff;
+  color: var(--on-fill);
   text-align: right;
 }
 .bar-track {
@@ -82,7 +82,7 @@
 }
 .chart-tip {
   background: var(--midnight);
-  color: #fff;
+  color: var(--on-fill);
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 12.5px;

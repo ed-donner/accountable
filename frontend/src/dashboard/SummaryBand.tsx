@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import type { Dashboard } from '../api/types'
 import { money, moneyCompact, percent } from '../lib/format'
-import { STAGE, STAGE_HEX } from '../lib/stages'
+import { STAGE } from '../lib/stages'
 
 function Change({ now, before }: { now: number; before: number }) {
   if (before === 0) return <>{money(before)} last month</>
@@ -56,7 +56,7 @@ export function SummaryBand({ summary, stages }: { summary: Dashboard['summary']
                 className="bar"
                 style={{
                   width: `${(s.expected_revenue / max) * 100}%`,
-                  background: s.stage === 'negotiation' ? 'var(--sea-mist)' : STAGE_HEX[s.stage],
+                  background: s.stage === 'negotiation' ? 'var(--sea-mist)' : STAGE[s.stage].color,
                 }}
               />
             </span>

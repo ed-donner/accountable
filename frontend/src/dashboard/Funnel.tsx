@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Dashboard } from '../api/types'
 import { money, moneyCompact } from '../lib/format'
-import { HEX, STAGE, STAGE_HEX } from '../lib/stages'
+import { STAGE } from '../lib/stages'
 import { BAND_HEIGHT, funnelGeometry, funnelHeight, type FunnelBand } from './funnelGeometry'
 
 /** The sales funnel: value of deals that reached each stage, as centered bands that fit their panel. */
@@ -31,9 +31,9 @@ export function Funnel({ funnel }: { funnel: Dashboard['funnel'] }) {
             {bands.map((b) => (
               <g key={b.stage} onMouseEnter={() => setHover(b)} onMouseLeave={() => setHover(null)} data-band={b.stage}>
                 <rect x={0} y={b.y} width={width} height={BAND_HEIGHT} fill="transparent" />
-                <rect x={b.x} y={b.y} width={b.width} height={BAND_HEIGHT} rx={5} fill={STAGE_HEX[b.stage]} />
-                {b.taper && <polygon points={b.taper} fill={STAGE_HEX[b.stage]} opacity={0.25} />}
-                <text x={0} y={b.y + 19} fontSize={13} fill={HEX.midnight} fontFamily="Instrument Sans">
+                <rect x={b.x} y={b.y} width={b.width} height={BAND_HEIGHT} rx={5} fill={STAGE[b.stage].color} />
+                {b.taper && <polygon points={b.taper} fill={STAGE[b.stage].color} opacity={0.25} />}
+                <text x={0} y={b.y + 19} fontSize={13} fill="var(--ink)" fontFamily="Instrument Sans">
                   {STAGE[b.stage].label}
                 </text>
                 <text
@@ -42,7 +42,7 @@ export function Funnel({ funnel }: { funnel: Dashboard['funnel'] }) {
                   textAnchor="end"
                   fontSize={12.5}
                   fontWeight={600}
-                  fill={HEX.midnight}
+                  fill="var(--ink)"
                   fontFamily="JetBrains Mono"
                 >
                   {moneyCompact(b.value)}
@@ -53,7 +53,7 @@ export function Funnel({ funnel }: { funnel: Dashboard['funnel'] }) {
                     y={b.y + 27}
                     textAnchor="end"
                     fontSize={11}
-                    fill={HEX.muted}
+                    fill="var(--muted)"
                     fontFamily="JetBrains Mono"
                   >
                     {b.kept}

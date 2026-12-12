@@ -28,7 +28,7 @@
   font-size: 14px;
 }
 .search:focus-within {
-  outline: 2px solid var(--cerulean);
+  outline: 2px solid var(--focus);
   outline-offset: 0;
 }
 
@@ -74,7 +74,7 @@
 }
 .data-table tbody tr.clickable:hover td,
 .small-table tbody tr.clickable:hover td {
-  background: #e6eef0;
+  background: var(--row-hover);
 }
 .data-table td.num,
 .small-table td.num {

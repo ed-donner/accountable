@@ -1,6 +1,5 @@
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts'
 import type { Dashboard } from '../api/types'
-import { HEX } from '../lib/stages'
 import { axisTick, ChartTip, monthLabels } from './chartParts'
 
 /** Deals won and lost each month, side by side. */
@@ -16,11 +15,11 @@ export function WonLostChart({ months }: { months: Dashboard['months'] }) {
         </div>
         <div className="legend">
           <span>
-            <i style={{ background: HEX.seaGreen }} />
+            <i style={{ background: 'var(--sea-green)' }} />
             Won
           </span>
           <span>
-            <i style={{ background: HEX.seaMist }} />
+            <i style={{ background: 'var(--sea-mist)' }} />
             Lost
           </span>
         </div>
@@ -32,7 +31,7 @@ export function WonLostChart({ months }: { months: Dashboard['months'] }) {
         margin={{ top: 8, right: 4, left: 0, bottom: 0 }}
         barGap={2}
       >
-        <CartesianGrid vertical={false} stroke={HEX.faint} />
+        <CartesianGrid vertical={false} stroke="var(--faint)" />
         <XAxis dataKey="letter" tick={axisTick} axisLine={false} tickLine={false} interval={0} />
         <YAxis
           domain={[0, top]}
@@ -44,7 +43,7 @@ export function WonLostChart({ months }: { months: Dashboard['months'] }) {
           width={28}
         />
         <Tooltip
-          cursor={{ fill: 'rgba(205, 216, 219, 0.25)' }}
+          cursor={{ fill: 'var(--chart-cursor)' }}
           content={({ active, payload }) => (
             <ChartTip active={active} title={payload?.[0]?.payload.name}>
               <span className="mono">{payload?.[0]?.payload.won ?? 0}</span> won,{' '}
@@ -52,8 +51,8 @@ export function WonLostChart({ months }: { months: Dashboard['months'] }) {
             </ChartTip>
           )}
         />
-        <Bar dataKey="won" fill={HEX.seaGreen} radius={[3, 3, 0, 0]} maxBarSize={10} isAnimationActive={false} />
-        <Bar dataKey="lost" fill={HEX.seaMist} radius={[3, 3, 0, 0]} maxBarSize={10} isAnimationActive={false} />
+        <Bar dataKey="won" fill="var(--sea-green)" radius={[3, 3, 0, 0]} maxBarSize={10} isAnimationActive={false} />
+        <Bar dataKey="lost" fill="var(--sea-mist)" radius={[3, 3, 0, 0]} maxBarSize={10} isAnimationActive={false} />
       </BarChart>
     </section>
   )

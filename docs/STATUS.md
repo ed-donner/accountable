@@ -4,6 +4,8 @@ Design: `docs/spec.md` is agreed, concerns included. Mockup C, "Command center",
 
 Build: `docs/changes/mvp/plan.md` is built, all seven phases, with every test in its Proof section passing.
 
+Dark mode: `docs/changes/dark-mode/plan.md` is built, all four phases, with every test in its Proof section passing. Screenshots of the dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
+
 ## Install and run
 
 You need Node.js 24 or later, [uv](https://docs.astral.sh/uv/) and Google Chrome.
@@ -30,8 +32,9 @@ No Playwright browser download is needed: the tests use the installed Chrome.
 ## What's done
 
 - **Backend** (`backend/`): FastAPI with SQLAlchemy Core on SQLite. Every rule about stages, probabilities, close dates, customer status, deletes, timelines and dashboard figures is in the backend and covered by pytest (87 tests, 98% line coverage).
-- **Frontend** (`frontend/`): React with Vite, TanStack Query and Table, Recharts, dnd-kit, Radix, cmdk and sonner. The dashboard, organizations, contacts, deals and pipeline screens follow mockup C. 190 Vitest tests, with 99% line coverage.
-- **End to end** (`e2e/`): 38 Playwright tests, one or more for each success criterion a browser can check. Each fails on any browser console error.
+- **Frontend** (`frontend/`): React with Vite, TanStack Query and Table, Recharts, dnd-kit, Radix, cmdk and sonner. The dashboard, organizations, contacts, deals and pipeline screens follow mockup C. 223 Vitest tests, with 99% line coverage.
+- **Dark mode**: a sun/moon toggle at the bottom of the rail, kept in `localStorage` (`accountable-theme`). Light is the default.
+- **End to end** (`e2e/`): 43 Playwright tests, one or more for each success criterion a browser can check. Each fails on any browser console error.
 
 ## Notes for whoever picks this up
 
@@ -49,6 +52,11 @@ No Playwright browser download is needed: the tests use the installed Chrome.
 - Forms don't use `autoFocus` (jsx-a11y). Radix focuses the first focusable field on open; `FormDialog`'s `initialFocus` picks another one, as the activity form does for Description (its first focusable element is the type buttons).
 - Route functions validate the repo layer's dicts into their response model (`Model.model_validate(...)`), so their return types are true for ty. The JSON is unchanged.
 - The dragged card's tilt is on an inner element. dnd-kit measures the overlay's outer element, and a tilted box broke moving cards between columns with the arrow keys.
+- Every color is a token in `frontend/src/styles/tokens.css`: light values in `:root`, dark ones in `:root[data-theme='dark']`. `src/styles/tokens.test.ts` fails on any hex, `rgb(` or `hsl(` color elsewhere in `src/`, and `src/styles/contrast.test.ts` checks every dark text and background pair against WCAG AA. SVG charts take `var(--…)` in their `fill` and `stroke`.
+- `index.html` sets `data-theme` in an inline script and links `tokens.css` and `global.css`, so a page opens in its mode with no flash, even in Vite's dev server. The script and `src/lib/theme.ts` both know the storage key; `e2e/theme.spec.ts` covers both.
+- `--midnight` is the band and rail color, and text on Sea Green, Marigold, Coral and Sea Mist. Text on panels uses `--ink`.
+- In dark mode, lifted surfaces (menus, pickers, dialogs, the dragged card) get a faint Sea Mist ring from `--shadow-lift`, since black on black panels otherwise vanishes. Panels keep no outline and no shadow.
+- Vitest turns CSS imports into empty strings, even with `?raw`, so `src/test/tokens.ts` reads the files from disk.
 
 ## Compared with mockup C
 

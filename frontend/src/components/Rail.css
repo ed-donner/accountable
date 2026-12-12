@@ -43,7 +43,7 @@
   place-items: center;
 }
 .rail-item:hover .rail-tile {
-  background: rgba(205, 216, 219, 0.1);
+  background: var(--on-band-hover);
 }
 .rail-item.active .rail-tile {
   background: var(--sea-green);
@@ -51,4 +51,15 @@
 }
 .rail-item small {
   font-size: 10.5px;
+}
+.rail-toggle {
+  margin-top: auto;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--sea-mist);
+  cursor: pointer;
+}
+.rail-toggle:hover .rail-tile {
+  background: var(--on-band-hover);
 }

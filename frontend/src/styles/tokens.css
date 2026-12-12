@@ -1,4 +1,6 @@
 :root {
+  color-scheme: light;
+
   /* Brand */
   --sea-green: #06d6a0;
   --marigold: #ffc145;
@@ -23,6 +25,28 @@
   --overlay: rgba(7, 59, 76, 0.45);
   --shadow: 0 1px 2px rgba(7, 59, 76, 0.04), 0 4px 14px rgba(7, 59, 76, 0.04);
   --shadow-lift: 0 14px 30px rgba(7, 59, 76, 0.22);
+  --row-hover: #e6eef0;
+  --drop-target: rgba(17, 138, 178, 0.06);
+  --chart-cursor: rgba(205, 216, 219, 0.25);
+
+  /* Fills under white text, and the white on them */
+  --on-fill: #fff;
+  --cerulean-fill: var(--cerulean);
+  --raspberry-fill: var(--raspberry);
+  --stage-negotiation: var(--midnight);
+
+  /* Links and focus */
+  --link: var(--cerulean);
+  --focus: var(--cerulean);
+
+  /* Controls on the Midnight rail and bands */
+  --on-band-hover: rgba(205, 216, 219, 0.1);
+  --on-band-control: rgba(205, 216, 219, 0.14);
+  --on-band-active: rgba(205, 216, 219, 0.28);
+
+  /* Short confirmations */
+  --toast-bg: var(--midnight);
+  --toast-ink: #fff;
 
   /* Shape and space */
   --radius-band: 18px;
@@ -36,4 +60,40 @@
   --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Lighter shades for small text on black */
+  --sea-green-text: #3ee0b6;
+  --marigold-text: #ffd27a;
+  --raspberry-text: #f58aa3;
+
+  /* Surfaces and ink */
+  --page: #04232e;
+  --panel: #000000;
+  --ink: var(--sea-mist);
+  --muted: #8aa3ab;
+  --faint: #1d3640;
+  --late-tint: rgba(239, 71, 111, 0.16);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow: none;
+  --shadow-lift: 0 0 0 1px rgba(205, 216, 219, 0.16), 0 14px 30px rgba(0, 0, 0, 0.6);
+  --row-hover: #0b3341;
+  --drop-target: rgba(61, 180, 220, 0.1);
+  --chart-cursor: rgba(205, 216, 219, 0.1);
+
+  /* Fills under white text */
+  --cerulean-fill: #0d6e8f;
+  --raspberry-fill: #c8264f;
+  --stage-negotiation: #2e7590;
+
+  /* Links and focus */
+  --link: #3db4dc;
+  --focus: #3db4dc;
+
+  /* Short confirmations */
+  --toast-bg: var(--panel);
+  --toast-ink: var(--ink);
 }

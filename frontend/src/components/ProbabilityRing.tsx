@@ -1,5 +1,3 @@
-import { HEX } from '../lib/stages'
-
 /** A small ring in the stage color, filled to the probability, with the percentage inside. */
 export function ProbabilityRing({ percent, color, size = 38 }: { percent: number; color: string; size?: number }) {
   const r = size / 2 - 4
@@ -7,7 +5,7 @@ export function ProbabilityRing({ percent, color, size = 38 }: { percent: number
   const mid = size / 2
   return (
     <svg width={size} height={size} role="img" aria-label={`${percent}% probability`} className="ring">
-      <circle cx={mid} cy={mid} r={r} fill="none" stroke={HEX.faint} strokeWidth={4} />
+      <circle cx={mid} cy={mid} r={r} fill="none" stroke="var(--faint)" strokeWidth={4} />
       {percent > 0 && (
         <circle
           cx={mid}
@@ -27,7 +25,7 @@ export function ProbabilityRing({ percent, color, size = 38 }: { percent: number
         textAnchor="middle"
         fontSize={9.5}
         fontWeight={600}
-        fill={HEX.midnight}
+        fill="var(--ink)"
         fontFamily="JetBrains Mono"
       >
         {percent}%

@@ -17,4 +17,12 @@ describe('Rail', () => {
     expect(nav.getByRole('link', { name: 'Contacts' })).toHaveAttribute('aria-current', 'page')
     expect(nav.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
   })
+
+  test('ends with the light/dark toggle, after the section links', () => {
+    renderAt(<Rail />)
+    const nav = within(screen.getByRole('navigation', { name: 'Sections' }))
+    const toggle = nav.getByRole('button', { name: 'Switch to dark mode' })
+    const lastLink = nav.getByRole('link', { name: 'Pipeline' })
+    expect(lastLink.compareDocumentPosition(toggle)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
 })

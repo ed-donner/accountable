@@ -21,7 +21,7 @@ import type { Deal } from '../api/types'
 import { PageHeader } from '../components/PageHeader'
 import { DealForm } from '../forms/DealForm'
 import { money } from '../lib/format'
-import { STAGE, STAGE_HEX, STAGES, type Stage } from '../lib/stages'
+import { STAGE, STAGES, type Stage } from '../lib/stages'
 import {
   boardDeals,
   boardTotals,
@@ -142,7 +142,7 @@ export default function Pipeline() {
                   <span>
                     <span
                       className={`dot${stage === 'negotiation' ? ' outlined' : ''}`}
-                      style={{ background: STAGE_HEX[stage] }}
+                      style={{ background: STAGE[stage].color }}
                     />
                     {STAGE[stage].label} · <span data-testid="count">{t.count}</span>
                   </span>

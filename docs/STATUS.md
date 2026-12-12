@@ -144,3 +144,4 @@ Note for end-to-end tests that drag twice: wait for the drop to land (`.card.flo
 ## Ideas for later
 
 - Revisit the colour scheme.
+- Here's what I noticed using the app: dark mode looks good. 

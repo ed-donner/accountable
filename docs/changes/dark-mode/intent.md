@@ -19,7 +19,7 @@ A dark mode with a toggle on every page, across every section.
 
 ## Decisions
 
-- **Contrast:** spec.md gains a WCAG AA rule for both modes: 4.5:1 for normal text, 3:1 for large text and icons. A unit test checks the color tokens against it.
+- **Contrast:** spec.md gains a WCAG AA rule for dark mode: 4.5:1 for normal text, 3:1 for large text and icons. A unit test checks the dark color tokens against it. Light mode keeps today's colors, which fall short of AA in a few places; fixing that is a separate change.
 - **Surfaces:** as in the brand: page background `#04232E`, black panels and cards.
 - **Midnight in dark mode:** the Midnight bands (dashboard summary, pipeline stage strip) stay Midnight `#073B4C`, so they still stand apart from the page and the panels. Negotiation's chips, dots, rings and funnel band use a lighter Midnight tint, so they don't vanish on black.
 - **Toggle:** a sun/moon icon button at the bottom of the icon rail, so it's on every page. The choice is kept in the browser's localStorage, with no backend change.
@@ -29,6 +29,7 @@ A dark mode with a toggle on every page, across every section.
 - Following the device's own dark mode setting.
 - A layout for phones.
 - Saving the choice in the database.
+- Bringing light mode up to WCAG AA.
 
 ## Success criteria
 

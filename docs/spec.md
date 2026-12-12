@@ -14,9 +14,9 @@ It has five sections: the dashboard, organizations, contacts, deals and the pipe
 
 ## Users and scope
 
-One salesperson, on their own laptop or desktop, in a browser, every day. The rest of the sales team joins later. No other systems are involved. Light mode only, with a desktop layout of 1280 pixels wide or more.
+One salesperson, on their own laptop or desktop, in a browser, every day. The rest of the sales team joins later. No other systems are involved. Light mode by default, with a dark mode to switch to, and a desktop layout of 1280 pixels wide or more.
 
-Not in the product yet: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; making it available beyond the computer it runs on.
+Not in the product yet: sign-in, user accounts or several users; a layout for phones; following the device's own light or dark setting; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; making it available beyond the computer it runs on.
 
 ## Running it
 
@@ -127,6 +127,13 @@ Each activity entry shows an icon for its type, its description, when it happene
 
 A slim Midnight icon rail on the left links to the five sections. Each page has a heading with its main actions on the right, such as "New deal".
 
+### Light and dark mode
+
+- At the bottom of the icon rail, on every page, a toggle switches between light and dark mode. It shows a moon in light mode and a sun in dark mode, and is named "Switch to dark mode" or "Switch to light mode" for the keyboard and screen readers.
+- Light mode is the default. The choice is kept in the browser, so it's still there after a refresh and after a restart. It isn't saved with the data, so `npm run seed` leaves it alone.
+- A page opens straight in the chosen mode, with no flash of the other one.
+- The whole app follows the mode: every section, charts, dialogs, menus, pickers, tooltips and short confirmations.
+
 ### Dashboard (`/`)
 
 The landing page: how sales are going at a glance. Its heading shows today's date and a "New deal" button.
@@ -218,10 +225,28 @@ The brand skill comes first, ahead of any general design guidance. These are its
 - Raspberry only for late deals, overdue follow-ups, errors and delete.
 - Sea Green and Marigold are too light for small text on white. Where they color text, a darker shade is used.
 - Gradients sparingly: at most the soft area fill under the revenue line.
+- Every color is defined once, as a named token. Each mode gives the tokens its own values, and the charts read the same tokens, so nothing sets a color of its own.
+
+### Dark mode
+
+Dark mode keeps the layout, type, shapes and stage meanings of light mode, and swaps the colors:
+
+- Page background `#04232E`. Panels and cards are black, rounded the same way, with no outline and no shadow.
+- Text in Sea Mist `#CDD8DB`, with a dimmer Sea Mist for secondary text.
+- The Midnight bands and the icon rail stay Midnight `#073B4C`, so they still stand apart from the black panels.
+- Negotiation's stage color becomes a lighter Midnight, so its chips, dots, rings and funnel band show on black. Its text stays white.
+- Where Sea Green or Marigold color small text, a lighter shade is used, as the brand asks.
+- Where Cerulean or Raspberry is a fill under white text, such as a chip or a Delete button, a deeper shade is used, so the text meets the contrast rule.
+- Links and focus rings stay Cerulean, lightened where needed to meet the contrast rule.
+- The faint Raspberry tint on late cards and overdue follow-ups, the area fill under the revenue line, chart grid lines, axis labels and tooltips, and the shade behind dialogs all have dark versions.
+
+### Contrast
+
+In dark mode, text meets WCAG AA: at least 4.5:1 against what's behind it, and 3:1 for large text, icons and focus rings. Light mode keeps today's colors, which fall short of this in a few places (Cerulean links, white text on Cerulean and Raspberry, secondary text).
 
 ### Mockup
 
-The look follows mockup C, "Command center" (`docs/mockups/c-command.html` and its screenshot). The other two mockups (A Classic, B Editorial) are kept in `docs/mockups/` for reference only. Where this spec and the mockup differ, the spec wins; the mockup shows the look, not every detail. From mockup C come:
+The look follows mockup C, "Command center" (`docs/mockups/c-command.html` and its screenshot). The other two mockups (A Classic, B Editorial) are kept in `docs/mockups/` for reference only. Where this spec and the mockup differ, the spec wins; the mockup shows the look, not every detail. The mockups are in light mode only; dark mode follows the same layout with the colors above. From mockup C come:
 
 - a slim icon rail instead of a full sidebar
 - a dense layout with Midnight bands for the headline figures, on the dashboard and the pipeline
@@ -231,7 +256,7 @@ The look follows mockup C, "Command center" (`docs/mockups/c-command.html` and i
 
 ### Layout
 
-- The icon rail is 76 px wide and Midnight. The Accountable logo (a Sea Green rounded square with an "A") is at the top, then an icon with a small Sea Mist label for each section. The current section's icon sits on a Sea Green tile.
+- The icon rail is 76 px wide and Midnight. The Accountable logo (a Sea Green rounded square with an "A") is at the top, then an icon with a small Sea Mist label for each section. The current section's icon sits on a Sea Green tile. The light/dark toggle sits at the bottom, as an icon in the same style.
 - Midnight bands use Sea Mist for labels and white for figures. They're used only for the dashboard's summary and the pipeline's stage strip.
 - The content area is a 12-column grid with 18 px gaps. The dashboard has:
   - the summary band across the top
@@ -307,6 +332,8 @@ React with TypeScript and Vite, in `frontend/`. Vite's dev server sends `/api` t
 | Icons | Lucide |
 | Fonts | Fontsource |
 
+Colors are CSS custom properties in one file, with a second set of values for dark mode; Recharts reads them too. The mode is kept in `localStorage` and set on the page before React starts, so there is no flash. Dark mode needs no extra library.
+
 The pipeline updates its own data at once when a card is dropped (an optimistic update), then saves. A drop first cancels any refresh of the board still under way, so the refresh can't put the card back.
 
 ### Commands
@@ -323,6 +350,6 @@ The pipeline updates its own data at once when a card is dropped (an optimistic 
 ## Testing
 
 - **Backend unit tests:** the stage-change rules, probability defaults and hand-set probabilities, close date on Won and Lost, customer status on Won, every delete rule, late and overdue logic, every dashboard figure against known data, the timelines' contents, the limits on input, and that data survives a restart.
-- **Frontend unit tests:** money and date formatting (run west of UTC), table search and sort, pickers, form errors, delete messages, funnel geometry, and the pipeline's column totals after a move.
-- **End-to-end tests:** everything a salesperson does in a browser: landing on the dashboard with data, adding, searching, sorting, editing and deleting in each table, the status filter, the detail pages' links, dragging cards between and within columns and refreshing, a failed or overlapping move, adding a deal in a column, logging an activity and a follow-up and marking it done, the dashboard changing after a deal is won, and the keyboard. Each also fails on any error in the browser console.
-- **By eye:** before a change is called done, someone uses every section it touches in a real browser, the way a salesperson would, compares it with the mockup and the brand, and checks the console. Passing tests is necessary, but it isn't enough.
+- **Frontend unit tests:** money and date formatting (run west of UTC), table search and sort, pickers, form errors, delete messages, funnel geometry, the pipeline's column totals after a move, and every dark-mode text and background pair against the contrast rule.
+- **End-to-end tests:** everything a salesperson does in a browser: landing on the dashboard with data, adding, searching, sorting, editing and deleting in each table, the status filter, the detail pages' links, dragging cards between and within columns and refreshing, a failed or overlapping move, adding a deal in a column, logging an activity and a follow-up and marking it done, the dashboard changing after a deal is won, the keyboard, and switching to dark mode and back, with the choice kept after a reload. Each also fails on any error in the browser console.
+- **By eye:** before a change is called done, someone uses every section it touches in a real browser, in both modes, the way a salesperson would, compares it with the mockup and the brand, and checks the console. Passing tests is necessary, but it isn't enough.

@@ -15,6 +15,8 @@ Only read the current change's folder, the one named after the branch you're on.
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
 ## Commands
 
 - `npm run dev`: start the backend and the frontend

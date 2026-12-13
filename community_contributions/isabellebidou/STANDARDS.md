@@ -1,0 +1,4 @@
+- be thoughtful about naming files and variables and functions so that they are easy to understand and code is easy to read.
+- delete unused code instead of commenting it out.
+- favour short single purposed functions over long ones.
+- avoid brittle tests that are tied to implementation details.

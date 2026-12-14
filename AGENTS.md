@@ -36,4 +36,4 @@ Fix what a check finds; don't weaken a rule, skip it or lower the coverage. If a
 
 - **pre-commit** (lefthook, installed by `npm install`): formats the staged files, then runs lint, types and gitleaks on the staged changes. The tests are left to `npm run check`.
 - **Claude Code** (`.claude/settings.json`): when a turn ends, `npm run check:quick` runs and any failure comes back to fix, once per turn. Edits to `.env` are blocked.
-- **CI** (`.github/workflows/ci.yml`): every push to any branch runs gitleaks, then `npm run check`.
+- **CI** (`.github/workflows/ci.yml`): every push to any branch runs gitleaks, then `npm run check:quick` (no end-to-end tests: run `npm run check` locally for those).

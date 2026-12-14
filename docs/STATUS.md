@@ -35,6 +35,7 @@ No Playwright browser download is needed: the tests use the installed Chrome.
 - **Frontend** (`frontend/`): React with Vite, TanStack Query and Table, Recharts, dnd-kit, Radix, cmdk and sonner. The dashboard, organizations, contacts, deals and pipeline screens follow mockup C. 223 Vitest tests, with 99% line coverage.
 - **Dark mode**: a sun/moon toggle at the bottom of the rail, kept in `localStorage` (`accountable-theme`). Light is the default.
 - **End to end** (`e2e/`): 43 Playwright tests, one or more for each success criterion a browser can check. Each fails on any browser console error.
+- **Subagents** (`.claude/agents/`), both on Sonnet and neither changes code: `reviewer` reviews the branch with `docs/REVIEW.md` and reports findings by severity. `ui-check` screenshots each page with the Playwright MCP into `.playwright-mcp/` and reports anything off-brand or broken.
 
 ## Notes for whoever picks this up
 

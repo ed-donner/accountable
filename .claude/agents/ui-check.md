@@ -18,7 +18,7 @@ You check the running Accountable app in the browser and report what is off-bran
 
 ## Steps
 
-1. Read the brand skill (preloaded) and `docs/spec.md`, mainly "Screens" and "Look and feel".
+1. Read the brand skill (preloaded), `docs/spec.md`, and `docs/specs/ui.md` and `docs/specs/look-and-feel.md`, with the area files for the pages you check.
 2. Open each page from the spec: `/`, `/organizations`, `/contacts`, `/deals`, `/pipeline`, and one detail page from each table.
 3. On each page: take a full-page screenshot, take a snapshot, and read the console for errors.
 4. Switch to dark mode with the toggle on the icon rail and screenshot each page again, then switch back.

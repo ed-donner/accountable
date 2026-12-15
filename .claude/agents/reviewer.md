@@ -14,7 +14,7 @@ You review the changes on the current git branch against `docs/REVIEW.md`. You r
 
 ## Steps
 
-1. Read `docs/REVIEW.md`, then `AGENTS.md`, `docs/spec.md` and `docs/STANDARDS.md`.
+1. Read `docs/REVIEW.md`, then `AGENTS.md`, `docs/spec.md`, the area files in `docs/specs/` that the change touches, and `docs/STANDARDS.md`.
 2. Find the branch with `git branch --show-current`. Read `docs/changes/<branch>/intent.md` and `plan.md`.
 3. See the change: `git log main..HEAD --oneline` and `git diff main...HEAD`. Read whole files where the diff isn't enough.
 4. Make one separate pass for each pass in `docs/REVIEW.md`.

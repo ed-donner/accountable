@@ -39,6 +39,10 @@
   --link: var(--cerulean);
   --focus: var(--cerulean);
 
+  /* The top bar's search field and results panel, and the user menu: like panels */
+  --search-bg: var(--panel);
+  --menu-bg: var(--panel);
+
   /* Controls on the Midnight rail and bands */
   --on-band-hover: rgba(205, 216, 219, 0.1);
   --on-band-control: rgba(205, 216, 219, 0.14);

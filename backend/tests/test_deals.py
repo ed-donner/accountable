@@ -1,4 +1,5 @@
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -7,6 +8,7 @@ from sqlalchemy import func, select
 from backend import db
 from backend.main import create_app
 from backend.tests.conftest import TODAY, ok
+from backend.tests.tokens import TEST_KEY, bearer, make_token
 
 
 @pytest.fixture
@@ -166,8 +168,10 @@ def test_move_into_an_empty_column(client, board):
 
 def test_move_order_survives_a_fresh_read(client, board, engine):
     move(client, board["P3"], "proposal", 0)
-    fresh = db.make_engine(engine.url.database)
-    with TestClient(create_app(fresh, load_sample_data=False)) as other:
+    fresh = db.make_engine(Path(engine.url.database))
+    with TestClient(
+        create_app(fresh, load_sample_data=False, test_key=TEST_KEY), headers=bearer(make_token())
+    ) as other:
         assert column(other, "proposal") == ["P3", "P1", "P2"]
 
 

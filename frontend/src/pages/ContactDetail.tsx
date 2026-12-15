@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useContact, useContactTimeline } from '../api/queries'
 import { DealList } from '../components/DealList'
+import { AddedBy } from '../components/AddedBy'
 import { PageHeader } from '../components/PageHeader'
 import { StatusChip } from '../components/StatusChip'
 import { Timeline } from '../components/Timeline'
@@ -40,6 +41,9 @@ export default function ContactDetail() {
           <Plus size={16} /> Log activity
         </button>
       </PageHeader>
+      <p className="added-by-line">
+        <AddedBy addedBy={contact.added_by} changedBy={contact.changed_by} />
+      </p>
       <div className="detail-grid">
         <div className="detail-stack">
           <section className="panel">

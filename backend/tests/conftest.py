@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from backend import db
 from backend.deps import get_now, get_today
 from backend.main import create_app
+from backend.tests.tokens import TEST_KEY, bearer, make_token
 
 TODAY = date(2026, 6, 15)
 
@@ -21,12 +22,26 @@ def engine(tmp_path):
 
 
 @pytest.fixture
-def client(engine):
-    """An API client on an empty database. Today is TODAY, and the clock moves on a minute per call."""
-    app = create_app(engine, load_sample_data=False)
+def app(engine):
+    """The app on an empty database. Today is TODAY, and the clock moves on a minute per call."""
+    app = create_app(engine, load_sample_data=False, test_key=TEST_KEY)
     ticks = count()
     app.dependency_overrides[get_today] = lambda: TODAY
     app.dependency_overrides[get_now] = lambda: datetime(2026, 6, 15, 9, 0) + timedelta(minutes=next(ticks))
+    return app
+
+
+@pytest.fixture
+def client(app):
+    """An API client signed in as Ada Tester, with the browser's time zone."""
+    headers = {**bearer(make_token()), "X-Timezone": "UTC"}
+    with TestClient(app, headers=headers) as client:
+        yield client
+
+
+@pytest.fixture
+def anonymous_client(app):
+    """An API client with no token."""
     with TestClient(app) as client:
         yield client
 

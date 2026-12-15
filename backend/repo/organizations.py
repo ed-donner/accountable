@@ -5,8 +5,9 @@ from datetime import date, datetime
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend import db
+from backend.auth import CurrentUser
 from backend.errors import ConflictError
-from backend.repo import contacts, deals, get_row, plural
+from backend.repo import added_by, changed_by, contacts, deals, get_row, plural
 from backend.rules import OPEN_STAGES
 from backend.schemas import OrganizationIn
 
@@ -43,14 +44,15 @@ def get(conn: Connection, org_id: int, today: date) -> dict:
     return org
 
 
-def create(conn: Connection, data: OrganizationIn, today: date, now: datetime) -> dict:
-    org_id = conn.execute(insert(o).values(**data.model_dump(), created_at=now).returning(o.c.id)).scalar_one()
+def create(conn: Connection, data: OrganizationIn, today: date, now: datetime, user: CurrentUser) -> dict:
+    values = data.model_dump() | added_by(user)
+    org_id = conn.execute(insert(o).values(**values, created_at=now).returning(o.c.id)).scalar_one()
     return get(conn, org_id, today)
 
 
-def update_organization(conn: Connection, org_id: int, data: OrganizationIn, today: date) -> dict:
+def update_organization(conn: Connection, org_id: int, data: OrganizationIn, today: date, user: CurrentUser) -> dict:
     get_row(conn, o, org_id, "organization")
-    conn.execute(update(o).where(o.c.id == org_id).values(**data.model_dump()))
+    conn.execute(update(o).where(o.c.id == org_id).values(**data.model_dump(), **changed_by(user)))
     return get(conn, org_id, today)
 
 

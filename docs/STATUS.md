@@ -6,9 +6,18 @@ Build: `docs/changes/mvp/plan.md` is built, all seven phases, with every test in
 
 Dark mode: `docs/changes/dark-mode/plan.md` is built, all four phases, with every test in its Proof section passing. Screenshots of the dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
 
+Multi-user: `docs/changes/multi-user/plan.md` is built: sign-in with Supabase Auth, the Postgres database with migrations, who added and last changed each record, search, the user menu with Light, Dark and System, and FastAPI serving the built app for Render. Every automated test in its Proof section passes (138 pytest, 277 Vitest, 62 Playwright). What still needs a person with the Supabase and Render accounts is under "Checks that need Supabase or Render" below.
+
 ## Install and run
 
 You need Node.js 24 or later, [uv](https://docs.astral.sh/uv/) and Google Chrome.
+
+### Set up Supabase (once)
+
+1. Make a free project at [supabase.com](https://supabase.com).
+2. Copy `.env.example` to `.env` and fill in its three settings, with the comments there saying where each comes from. `DATABASE_URL` is the **session pooler** address: the direct address is IPv6 only, and Render's free plan can't reach it.
+3. Add each person under Authentication > Users, with an email and a password. Under their user metadata set `display_name` to their name, such as `{"display_name": "Dana Lee"}`. With no `display_name`, their email is shown instead. There is no sign-up page and no password reset: do both in the dashboard.
+4. `npm run seed` loads the sample data. It asks you to confirm, naming the database host, because the data is shared.
 
 ```sh
 npm install
@@ -16,13 +25,28 @@ uv sync
 npm run dev
 ```
 
-Then open http://localhost:5173. The first start creates `data/accountable.db` with the sample data.
+Then open http://localhost:5173 and sign in. The tables are created when the backend starts. A new SQLite database (only the tests use one) is filled with the sample data; Supabase's is not, so run `npm run seed` once.
+
+### Run the built app, the way Render does
+
+```sh
+npm run build
+npm run start:local
+```
+
+Then open http://localhost:8000. `npm start` is what Render runs: the same, with the settings taken from the environment, not from `.env`.
+
+### Deploy to Render
+
+`render.yaml` describes one free web service. Connect the repo in Render, and enter `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` when it asks (they are not in the file). Render builds the frontend, so it needs the two Supabase settings before the build, which it has. The service sleeps when idle, so the first visit after a while is slow, and a Supabase free project pauses after a quiet week: wake it from its dashboard.
 
 | Command | Does |
 | --- | --- |
-| `npm run dev` | Starts the backend (port 8000) and the frontend (port 5173) together |
-| `npm test` | Runs the backend tests (pytest), the frontend unit tests (Vitest) and the end-to-end tests (Playwright, in your installed Chrome). The end-to-end tests start their own servers on ports 8001 and 5174 with their own database, `data/e2e.db`, so they never touch your data |
-| `npm run seed` | Resets the data to the sample data |
+| `npm run dev` | Starts the backend (port 8000) and the frontend (port 5173) together, with the settings in `.env` |
+| `npm run build`, `npm start`, `npm run start:local` | Build the frontend; run the built app on `$PORT` (Render); run it on port 8000 with `.env` |
+| `npm run dev:ui-check` | Starts the app on ports 8002 and 5175 with its own SQLite database and a signed-in session in `data/ui-check-session.json`, for the `ui-check` agent. Ctrl+C stops it and deletes the file (gitleaks scans git-ignored files, and the file holds a signed token) |
+| `npm test` | Runs the backend tests (pytest), the frontend unit tests (Vitest) and the end-to-end tests (Playwright, in your installed Chrome). The end-to-end tests start their own servers on ports 8001 and 5174 with their own SQLite database, `data/e2e.db`, and sign in with tokens signed by a key of their own, so they never touch Supabase or your data |
+| `npm run seed` | Resets the data to the sample data, in the database `DATABASE_URL` names. Asks first on Postgres; `--yes` skips the question |
 | `npm run check` | Every check: Prettier, ESLint, ruff format and check, complexity at most 15, tsc, ty, gitleaks, then `npm test` with at least 80% unit test line coverage. Needs [gitleaks](https://github.com/gitleaks/gitleaks) installed |
 | `npm run check:quick` | The same, without the end-to-end tests |
 | `npm run format` | Fixes the formatting |
@@ -31,13 +55,24 @@ No Playwright browser download is needed: the tests use the installed Chrome.
 
 ## What's done
 
-- **Backend** (`backend/`): FastAPI with SQLAlchemy Core on SQLite. Every rule about stages, probabilities, close dates, customer status, deletes, timelines and dashboard figures is in the backend and covered by pytest (87 tests, 98% line coverage).
-- **Frontend** (`frontend/`): React with Vite, TanStack Query and Table, Recharts, dnd-kit, Radix, cmdk and sonner. The dashboard, organizations, contacts, deals and pipeline screens follow mockup C. 223 Vitest tests, with 99% line coverage.
-- **Dark mode**: a sun/moon toggle at the bottom of the rail, kept in `localStorage` (`accountable-theme`). Light is the default.
-- **End to end** (`e2e/`): 43 Playwright tests, one or more for each success criterion a browser can check. Each fails on any browser console error.
-- **Subagents** (`.claude/agents/`), both on Sonnet and neither changes code: `reviewer` reviews the branch with `docs/REVIEW.md` and reports findings by severity. `ui-check` screenshots each page with the Playwright MCP into `.playwright-mcp/` and reports anything off-brand or broken.
+- **Backend** (`backend/`): FastAPI with SQLAlchemy Core on Postgres (Supabase), and on SQLite in the tests. Alembic creates the tables when the app starts. Every rule about stages, probabilities, close dates, customer status, deletes, timelines and dashboard figures is in the backend and covered by pytest (138 tests, 99% line coverage). Every route but `GET /api/health` needs a Supabase token, checked against Supabase's public keys.
+- **Frontend** (`frontend/`): React with Vite, TanStack Query and Table, Recharts, dnd-kit, Radix, cmdk and sonner. The dashboard, organizations, contacts, deals and pipeline screens follow mockup C. 277 Vitest tests, with 99% line coverage. It signs in with Supabase Auth (`src/auth/`), shows a top bar with search and the user menu, and who added each record.
+- **Theme**: Light, Dark or System, chosen in the user menu and kept in `localStorage` (`accountable-theme`). Light is the default.
+- **End to end** (`e2e/`): 62 Playwright tests, one or more for each success criterion a browser can check. Each fails on any browser console error.
+- **Subagents** (`.claude/agents/`), both on Sonnet and neither changes code: `reviewer` reviews the branch with `docs/REVIEW.md` and reports findings by severity. `ui-check` starts from `npm run dev:ui-check`, screenshots the sign-in screen, the top bar, the search and each page with the Playwright MCP into `.playwright-mcp/` and reports anything off-brand or broken.
 
 ## Notes for whoever picks this up
+
+- Sign-in: `src/auth/supabase.ts` is the one place `@supabase/supabase-js` is imported. The session lives in the browser; `src/api/client.ts` sends its token and `X-Timezone` with every request, and a 401 clears the session. A session that ends while the app is open shows "Your session has ended. Sign in again."; a stored session that can't be renewed when the page loads shows the plain sign-in screen, because supabase-js drops it before the app is listening.
+- The backend's test signing key (`ACCOUNTABLE_TEST_KEY`, HS256) is the one way a token from outside Supabase gets in. `backend/settings.py` refuses to start with it unless `DATABASE_URL` is SQLite. Its value in `playwright.config.ts` is a plain placeholder, and it is never in `render.yaml`.
+- `uv run --env-file` stops with an error when the file is missing, so only `dev`, `seed` and `start:local` use it. The tests, the end-to-end run and Render pass their settings in the environment.
+- Supabase's pooler can't use prepared statements, so `backend/db.py` turns them off for Postgres.
+- "Today" and the clock come from the browser's time zone (`X-Timezone`, UTC if missing). Stored date-times are still local times with no zone, so people in different zones see each other's times as if they were their own: fine for a team in one zone, wrong for several.
+- Search matches in Python with `casefold()` so SQLite and Postgres agree. It reads every name: fine for a team's CRM, not for a million rows.
+- Names are stored with each record as they were at the time, so renaming someone in Supabase doesn't reach old records.
+- `data/accountable.db` isn't used any more, and isn't deleted.
+- End-to-end tests: `e2e/fake-supabase.ts` is a stand-in for Supabase Auth on port 54321, started by `e2e/sign-in.spec.ts`. The `request` fixture is signed in as Ada Tester; the `expectedErrors` option lists console errors a test provokes on purpose, such as a 401.
+- The top bar's search class is `top-search`: `.search` is the tables' own search box.
 
 - ESLint runs from the repo root with TypeScript 6 (a root dev dependency), because typescript-eslint can't use TypeScript 7 yet. The frontend's own `tsc` is TypeScript 7, in `frontend/node_modules`. ESLint is on 9 because eslint-plugin-jsx-a11y doesn't support 10 yet.
 - Hooks: lefthook's pre-commit formats the staged files, then runs `npm run lint`, `npm run typecheck` and gitleaks on the staged changes (`lefthook.yml`, installed by `npm install` through `prepare`). For Claude Code, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick` when a turn ends and sends a failure back once (it lets Claude stop when `stop_hook_active` is set), and `.claude/hooks/protect-env.mjs` blocks edits to `.env` and `.env.*` (not `.env.example`) by the file tools and by Bash commands that write.
@@ -94,6 +129,27 @@ Each success criterion in `docs/changes/mvp/intent.md`, and what shows it's met.
 | 6. Dashboard figures match the data and reflect a win or a new follow-up | `backend/tests/test_dashboard.py`, `e2e/win.spec.ts`, `e2e/activities.spec.ts` | |
 | 7. Sharp, modern, on brand; dashboard with a line chart, a bar chart and a pipeline visual | `e2e/dashboard.spec.ts` (the charts are there) | Screenshots compared with mockup C; a person's judgement |
 | 8. Used end to end in a real browser, with no console errors | None, on purpose | A person's walkthrough, recorded below |
+
+### Multi-user (`docs/changes/multi-user/intent.md`)
+
+| Criterion | Automated tests | Checked by hand |
+| --- | --- | --- |
+| 1. `npm run check` passes and never touches Supabase, with or without the settings | The whole suite: the tests sign in with a key of their own and use SQLite. CI is unchanged and needs no secrets | Run `npm run check` once with the settings file renamed away and once with it in place |
+| 2. Signed out, every page shows the sign-in screen and every API route refuses. Signed in, everything works as before | `backend/tests/test_auth.py`, `e2e/sign-in.spec.ts`, `frontend/src/auth/*.test.tsx`, every older test, now signed in | Sign in and out against Supabase |
+| 3. Every record and activity shows who added it | `backend/tests/test_who.py`, `e2e/who.spec.ts`, `AddedBy` and the detail page tests | Two real accounts each add and edit records |
+| 4. Search finds an organization, a contact and a deal by part of a name, in any case | `backend/tests/test_search.py`, `frontend/src/search/*.test.tsx`, `e2e/search.spec.ts` | |
+| 5. The menu's theme choice is remembered, and System follows the device | `frontend/src/lib/theme.test.ts`, `UserMenu.test.tsx`, `e2e/theme.spec.ts` | Change the device's setting with System chosen |
+| 6. The built app runs on this computer the way Render runs it, signed in against Supabase | `backend/tests/test_static.py` | `npm run build`, `npm run start:local`, sign in and use every section |
+
+### Checks that need Supabase or Render
+
+Not done yet, because they need the accounts. Each is a person's job:
+
+- **Phase 0 proofs with a real token**: that a token from Supabase for one of your people verifies against the project's public keys (`backend/auth.py` expects ES256 or RS256 keys at `SUPABASE_URL/auth/v1/.well-known/jwks.json`, issuer `SUPABASE_URL/auth/v1`, audience `authenticated`) and shows `display_name`. The unit tests prove the code with a locally made key; only a real token proves Supabase's side.
+- **Phase 1 walk-through**: `npm run seed` (confirm), `npm run dev`, sign in as two people and as one with no `display_name`, add and edit records, and see "Added by" and "Last changed by".
+- **Postgres is not SQLite**: the tests never run on Postgres. In the walk-through, watch for sorting by name (Postgres ignores case, SQLite doesn't), the type of a `SUM` and a value too large for a column. Any difference found gets a test.
+- **Phase 4**: the built app on this computer, then on Render's onrender.com address, including the first visit after it has slept. `render.yaml` is untested: if Render's Python service has no Node or no uv, switch to a Dockerfile.
+- **ui-check** over every page and the sign-in screen in both modes, with `npm run dev:ui-check` running, and then `docs/REVIEW.md` and `docs/IMPROVE.md` before the merge.
 
 ## Sign-off
 

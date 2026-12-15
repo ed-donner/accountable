@@ -56,3 +56,9 @@
   margin-left: 12px;
   align-self: center;
 }
+
+.added-by-line {
+  color: var(--muted);
+  font-size: 13px;
+  margin: -12px 0 18px;
+}

@@ -11,3 +11,7 @@ class ConflictError(Exception):
 
 class NotFoundError(Exception):
     """A record that doesn't exist, answered with 404."""
+
+
+class UnauthorizedError(Exception):
+    """A request with no valid token, answered with 401."""

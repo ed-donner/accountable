@@ -34,6 +34,8 @@ def activity_entries(conn: Connection, today: date, *where, limit: int | None = 
             "follow_up_date": r["follow_up_date"],
             "done": r["done"],
             "follow_up_state": follow_up_state(r, today),
+            "added_by": r["created_by_name"],
+            "changed_by": r["updated_by_name"],
             "contact": _ref(r["contact_id"], r["contact_name"]),
             "deal": _ref(r["deal_id"], r["deal_name"]),
         }

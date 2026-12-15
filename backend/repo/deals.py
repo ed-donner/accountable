@@ -5,7 +5,8 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend import db
-from backend.repo import get_row, require
+from backend.auth import CurrentUser
+from backend.repo import added_by, changed_by, get_row, require
 from backend.rules import DEFAULT_PROBABILITY, days_late, is_late, stage_change_effects
 from backend.schemas import DealIn
 
@@ -57,7 +58,9 @@ def _put_on_top(conn: Connection, deal_id: int, stage: str) -> None:
     _renumber(conn, [deal_id, *_column_ids(conn, stage, deal_id)])
 
 
-def change_stage(conn: Connection, deal_id: int, old_stage: str, new_stage: str, today: date, now: datetime) -> None:
+def change_stage(
+    conn: Connection, deal_id: int, old_stage: str, new_stage: str, today: date, now: datetime, user: CurrentUser
+) -> None:
     """Record a stage change and apply its effects: probability, close date, customer status."""
     effects = stage_change_effects(old_stage, new_stage, today)
     if not effects:
@@ -71,7 +74,7 @@ def change_stage(conn: Connection, deal_id: int, old_stage: str, new_stage: str,
     conn.execute(update(d).where(d.c.id == deal_id).values(**values))
     contact_id = conn.scalar(select(d.c.contact_id).where(d.c.id == deal_id))
     if effects["make_customer"] and contact_id is not None:
-        conn.execute(update(c).where(c.c.id == contact_id).values(status="customer"))
+        conn.execute(update(c).where(c.c.id == contact_id).values(status="customer", **changed_by(user)))
 
 
 def _check_links(conn: Connection, data: DealIn) -> None:
@@ -79,10 +82,10 @@ def _check_links(conn: Connection, data: DealIn) -> None:
     require(conn, c, data.contact_id, "contact")
 
 
-def create(conn: Connection, data: DealIn, today: date, now: datetime) -> dict:
+def create(conn: Connection, data: DealIn, today: date, now: datetime, user: CurrentUser) -> dict:
     """A new deal, at the top of its column. A deal created straight into a stage records no stage change."""
     _check_links(conn, data)
-    values = data.model_dump()
+    values = data.model_dump() | added_by(user)
     values["probability"] = data.probability if data.probability is not None else DEFAULT_PROBABILITY[data.stage]
     values["close_date"] = data.close_date or today + timedelta(days=NEW_DEAL_CLOSE_DAYS)
     deal_id = conn.execute(insert(d).values(**values, position=0, created_at=now).returning(d.c.id)).scalar_one()
@@ -90,32 +93,35 @@ def create(conn: Connection, data: DealIn, today: date, now: datetime) -> dict:
     return get(conn, deal_id, today)
 
 
-def update_deal(conn: Connection, deal_id: int, data: DealIn, today: date, now: datetime) -> dict:
+def update_deal(conn: Connection, deal_id: int, data: DealIn, today: date, now: datetime, user: CurrentUser) -> dict:
     """Save the form. A stage change resets probability and puts the deal on top of its new column."""
     old = get_row(conn, d, deal_id, "deal")
     _check_links(conn, data)
-    values = data.model_dump(exclude={"stage"})
+    values = data.model_dump(exclude={"stage"}) | changed_by(user)
     if values["probability"] is None:
         values["probability"] = old["probability"]
     if values["close_date"] is None:
         values["close_date"] = old["close_date"]
     conn.execute(update(d).where(d.c.id == deal_id).values(**values))
     if data.stage != old["stage"]:
-        change_stage(conn, deal_id, old["stage"], data.stage, today, now)
+        change_stage(conn, deal_id, old["stage"], data.stage, today, now, user)
         _put_on_top(conn, deal_id, data.stage)
         _renumber(conn, _column_ids(conn, old["stage"], deal_id))
     return get(conn, deal_id, today)
 
 
-def move(conn: Connection, deal_id: int, stage: str, position: int, today: date, now: datetime) -> dict:
+def move(
+    conn: Connection, deal_id: int, stage: str, position: int, today: date, now: datetime, user: CurrentUser
+) -> dict:
     """Put a deal at `position` in `stage`'s column, renumbering both columns from 0."""
     old_stage = get_row(conn, d, deal_id, "deal")["stage"]
     target = _column_ids(conn, stage, deal_id)
     target.insert(min(position, len(target)), deal_id)
     if stage != old_stage:
-        change_stage(conn, deal_id, old_stage, stage, today, now)
+        change_stage(conn, deal_id, old_stage, stage, today, now, user)
         _renumber(conn, _column_ids(conn, old_stage, deal_id))
     _renumber(conn, target)
+    conn.execute(update(d).where(d.c.id == deal_id).values(**changed_by(user)))
     return get(conn, deal_id, today)
 
 

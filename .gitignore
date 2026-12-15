@@ -43,6 +43,9 @@ htmlcov/
 coverage.xml
 coverage/
 
+# ui-check's signed-in browser session
+data/ui-check-session.json
+
 # Local databases
 *.db
 *.sqlite

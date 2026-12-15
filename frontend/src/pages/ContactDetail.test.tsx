@@ -21,6 +21,8 @@ const deal: Deal = {
   late: false,
   days_late: 0,
   created_at: '2026-10-01T09:00:00',
+  added_by: 'Dana Lee',
+  changed_by: 'Dana Lee',
 }
 
 const contact: Detail = {
@@ -33,6 +35,8 @@ const contact: Detail = {
   organization_name: 'Acme',
   status: 'customer',
   created_at: '2026-01-01T09:00:00',
+  added_by: 'Dana Lee',
+  changed_by: 'Dana Lee',
   deals: [deal],
   activity_count: 2,
   deal_count: 1,
@@ -48,6 +52,8 @@ const timeline: TimelineEntry[] = [
     follow_up_date: null,
     done: false,
     follow_up_state: null,
+    added_by: 'Dana Lee',
+    changed_by: 'Dana Lee',
     from_stage: null,
     to_stage: null,
     contact: { id: 7, name: 'Ada Lovelace' },
@@ -88,6 +94,12 @@ describe('ContactDetail', () => {
     const list = await screen.findByRole('list', { name: 'Timeline' })
     expect(within(list).getByText('Sent the proposal')).toBeInTheDocument()
     expect(within(list).getByRole('link', { name: 'Website rebuild' })).toHaveAttribute('href', '/deals/3')
+  })
+
+  test('shows who added it under the heading', async () => {
+    renderContact()
+    const [line] = await screen.findAllByText('Added by Dana Lee')
+    expect(line.closest('.added-by-line')).not.toBeNull()
   })
 
   test('shows dashes and placeholders for missing details', async () => {

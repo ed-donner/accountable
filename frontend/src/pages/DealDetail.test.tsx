@@ -21,6 +21,8 @@ const deal: Detail = {
   late: true,
   days_late: 9,
   created_at: '2026-10-01T09:00:00',
+  added_by: 'Dana Lee',
+  changed_by: 'Dana Lee',
   activity_count: 1,
 }
 
@@ -33,6 +35,8 @@ const entry = (fields: Partial<TimelineEntry>): TimelineEntry => ({
   follow_up_date: null,
   done: false,
   follow_up_state: null,
+  added_by: 'Dana Lee',
+  changed_by: 'Dana Lee',
   from_stage: null,
   to_stage: null,
   contact: null,
@@ -83,6 +87,12 @@ describe('DealDetail', () => {
     const list = await screen.findByRole('list', { name: 'Timeline' })
     expect(within(list).getByText('Walked through the proposal')).toBeInTheDocument()
     expect(within(list).getByText(/Moved from/)).toBeInTheDocument()
+  })
+
+  test('shows who added it under the heading', async () => {
+    renderDeal()
+    const [line] = await screen.findAllByText('Added by Dana Lee')
+    expect(line.closest('.added-by-line')).not.toBeNull()
   })
 
   test('says when the deal has no main contact', async () => {

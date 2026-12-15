@@ -2,6 +2,7 @@
 
 from sqlalchemy import Connection, Table, select
 
+from backend.auth import CurrentUser
 from backend.errors import NotFoundError, RuleError
 
 
@@ -17,6 +18,16 @@ def require(conn: Connection, table: Table, record_id: int | None, label: str) -
     """Refuse a link to a record that doesn't exist."""
     if record_id is not None and conn.scalar(select(table.c.id).where(table.c.id == record_id)) is None:
         raise RuleError(f"That {label} doesn't exist.")
+
+
+def added_by(user: CurrentUser) -> dict:
+    """Column values for a new row: the user both added and last changed it."""
+    return {"created_by_id": user.id, "created_by_name": user.name} | changed_by(user)
+
+
+def changed_by(user: CurrentUser) -> dict:
+    """Column values for a changed row."""
+    return {"updated_by_id": user.id, "updated_by_name": user.name}
 
 
 def plural(count: int, word: str) -> str:

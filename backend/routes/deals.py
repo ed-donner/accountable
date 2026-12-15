@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from backend import timeline
-from backend.deps import Conn, Now, Today
+from backend.deps import Conn, Now, Today, User
 from backend.repo import deals as repo
 from backend.schemas import DealDetail, DealIn, DealRow, MoveIn, TimelineEntry
 
@@ -14,8 +14,8 @@ def list_deals(conn: Conn, today: Today) -> list[DealRow]:
 
 
 @router.post("", status_code=201)
-def create_deal(data: DealIn, conn: Conn, today: Today, now: Now) -> DealDetail:
-    return DealDetail.model_validate(repo.create(conn, data, today, now))
+def create_deal(data: DealIn, conn: Conn, today: Today, now: Now, user: User) -> DealDetail:
+    return DealDetail.model_validate(repo.create(conn, data, today, now, user))
 
 
 @router.get("/{deal_id}")
@@ -24,13 +24,13 @@ def get_deal(deal_id: int, conn: Conn, today: Today) -> DealDetail:
 
 
 @router.put("/{deal_id}")
-def update_deal(deal_id: int, data: DealIn, conn: Conn, today: Today, now: Now) -> DealDetail:
-    return DealDetail.model_validate(repo.update_deal(conn, deal_id, data, today, now))
+def update_deal(deal_id: int, data: DealIn, conn: Conn, today: Today, now: Now, user: User) -> DealDetail:
+    return DealDetail.model_validate(repo.update_deal(conn, deal_id, data, today, now, user))
 
 
 @router.post("/{deal_id}/move")
-def move_deal(deal_id: int, data: MoveIn, conn: Conn, today: Today, now: Now) -> DealDetail:
-    return DealDetail.model_validate(repo.move(conn, deal_id, data.stage, data.position, today, now))
+def move_deal(deal_id: int, data: MoveIn, conn: Conn, today: Today, now: Now, user: User) -> DealDetail:
+    return DealDetail.model_validate(repo.move(conn, deal_id, data.stage, data.position, today, now, user))
 
 
 @router.delete("/{deal_id}", status_code=204)

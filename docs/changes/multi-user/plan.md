@@ -206,6 +206,23 @@ The user does the first two steps, because `.env` is edited by hand only.
 - **The old data file.** `data/e2e.db` from before this change has no new columns. The end-to-end run deletes it before it seeds. `data/accountable.db` is not used any more, and not deleted.
 - **Names can go stale.** A name is stored as it was when the change was made, so a rename in Supabase doesn't reach old records. The spec says so.
 
+## Where the build departed from this plan
+
+Phase 0, step 3, settled what it could without your accounts:
+
+- `uv run --env-file` **stops with an error when the file is missing**. So only `dev`, `seed` and the new `start:local` use it. `start` (Render, tests, end-to-end) takes its settings from the environment.
+- `signOut({ scope: 'local' })` **does clear the session** when Supabase can't be reached (it returns an error, and the stored session is gone). No extra clearing is needed.
+- Not done, needs a real token: that a Supabase token verifies against the project's public keys and shows `display_name`. `backend/auth.py` is written for ES256 or RS256 keys at `/auth/v1/.well-known/jwks.json`, and the unit test proves it with a local key.
+
+Departures while building:
+
+- **Part A.** `start` is `uv run --no-dev uvicorn …`: migrations run in the app's start-up, not in a step before it. `start:local` is the same on port 8000 with `--env-file`. Both exist because Render has no settings file and a person's computer has one.
+- **Part B.** `make_engine` takes a database URL or a `Path`. The four who columns are all `NOT NULL` for the names and nullable for the ids (sample data has no id). `seed` takes `--yes` and `backend.seed.run` holds the logic, so it can be tested.
+- **Part C.** `create_app(engine, load_sample_data, test_key, static_dir)`: tests pass the key and an engine, production passes neither, and `static_dir` turns on serving the built app (the module's own `app` does it when `frontend/dist` exists). Tokens are HS256 with the test key. The route list in `test_auth.py` comes from the OpenAPI schema, because FastAPI now nests included routers. `backend/tests/test_deps.py` (new) holds the time-zone tests, and `backend/tests/tokens.py` (new) the test tokens.
+- **Part F.** Layout gains a `.workspace` column (top bar above the page). `AuthProvider` treats any `SIGNED_OUT` it didn't start itself as "session ended". A stored session that can't be renewed when the page loads shows the sign-in screen with no notice, because supabase-js drops it before the app listens. A test double, `TestAuth` in `src/test/render.tsx`, replaces the provider in component tests.
+- **Part H.** The top bar's search is `.top-search`: `.search` is the tables' search box.
+- **Part J.** The browser is signed in by its stored session (`storageState`), and the `request` helpers by an override of the `request` fixture in `e2e/fixtures.ts`, not by `extraHTTPHeaders` (which would also override the app's own header and make expired-token tests impossible). `fixtures.ts` also gains an `expectedErrors` option for console errors a test provokes on purpose. The fake Supabase sign-in is `e2e/fake-supabase.ts` on port 54321, the dummy `SUPABASE_URL`, not on the backend's port. `dev:ui-check` deletes `data/ui-check-session.json` when it stops, because gitleaks scans git-ignored files and the file holds a signed token.
+
 ## Proof
 
 ### Backend unit tests (pytest, `backend/tests/`)

@@ -4,7 +4,7 @@ from itertools import pairwise
 
 from sqlalchemy import func, select, update
 
-from backend import db
+from backend import db, seed
 from backend.rules import STAGES, follow_up_state, is_late
 from backend.seed import build_sample_data, reset
 
@@ -80,3 +80,51 @@ def test_reset_replaces_changed_data(engine):
         names = conn.scalars(select(db.deals.c.name)).all()
         assert "Changed" not in names
         assert conn.scalar(select(func.count()).select_from(db.activities)) == 80
+
+
+def test_sample_records_show_sample_data_as_added_and_changed():
+    sample = data()
+    for table in ("organizations", "contacts", "deals", "activities"):
+        for row in sample[table]:
+            assert row["created_by_name"] == row["updated_by_name"] == "Sample data"
+            assert row["created_by_id"] is None and row["updated_by_id"] is None
+
+
+POSTGRES = db.make_engine("postgresql://user:pw@db.example.co:5432/postgres")
+
+
+def never_asked(question):
+    raise AssertionError(f"Asked: {question}")
+
+
+def fake_work(monkeypatch):
+    calls = []
+    monkeypatch.setattr(seed, "migrate", lambda engine: calls.append("migrate"))
+    monkeypatch.setattr(seed, "reset", lambda engine, today: calls.append("reset"))
+    return calls
+
+
+def test_postgres_is_refused_without_confirmation_and_the_question_names_the_host(monkeypatch):
+    calls = fake_work(monkeypatch)
+    questions = []
+
+    def ask(question):
+        questions.append(question)
+        return "no"
+
+    assert seed.run(POSTGRES, TODAY, yes=False, ask=ask) is False
+    assert "db.example.co" in questions[0]
+    assert calls == []
+
+
+def test_postgres_runs_when_confirmed_or_told_to_skip_the_question(monkeypatch):
+    calls = fake_work(monkeypatch)
+    assert seed.run(POSTGRES, TODAY, yes=False, ask=lambda q: "yes") is True
+    assert seed.run(POSTGRES, TODAY, yes=True, ask=never_asked) is True
+    assert calls == ["migrate", "reset"] * 2
+
+
+def test_sqlite_migrates_and_runs_without_a_question(tmp_path):
+    engine = db.make_engine(tmp_path / "fresh.db")
+    assert seed.run(engine, TODAY, yes=False, ask=never_asked) is True
+    assert seed.is_empty(engine) is False

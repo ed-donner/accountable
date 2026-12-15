@@ -5,7 +5,8 @@ from datetime import date, datetime
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend import db
-from backend.repo import deals, get_row, require
+from backend.auth import CurrentUser
+from backend.repo import added_by, changed_by, deals, get_row, require
 from backend.rules import STATUSES
 from backend.schemas import ContactIn
 
@@ -34,16 +35,17 @@ def get(conn: Connection, contact_id: int, today: date) -> dict:
     return contact
 
 
-def create(conn: Connection, data: ContactIn, today: date, now: datetime) -> dict:
+def create(conn: Connection, data: ContactIn, today: date, now: datetime, user: CurrentUser) -> dict:
     require(conn, o, data.organization_id, "organization")
-    contact_id = conn.execute(insert(c).values(**data.model_dump(), created_at=now).returning(c.c.id)).scalar_one()
+    values = data.model_dump() | added_by(user)
+    contact_id = conn.execute(insert(c).values(**values, created_at=now).returning(c.c.id)).scalar_one()
     return get(conn, contact_id, today)
 
 
-def update_contact(conn: Connection, contact_id: int, data: ContactIn, today: date) -> dict:
+def update_contact(conn: Connection, contact_id: int, data: ContactIn, today: date, user: CurrentUser) -> dict:
     get_row(conn, c, contact_id, "contact")
     require(conn, o, data.organization_id, "organization")
-    conn.execute(update(c).where(c.c.id == contact_id).values(**data.model_dump()))
+    conn.execute(update(c).where(c.c.id == contact_id).values(**data.model_dump(), **changed_by(user)))
     return get(conn, contact_id, today)
 
 

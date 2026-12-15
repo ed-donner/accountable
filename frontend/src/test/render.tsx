@@ -3,6 +3,16 @@ import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { vi } from 'vitest'
+import { AuthContext, type Auth } from '../auth/useAuth'
+import type { AppUser } from '../auth/user'
+
+export const ADA: AppUser = { id: 'ada-id', name: 'Ada Tester', email: 'ada@example.com' }
+
+/** A signed-in (or, with `user: null`, signed-out) session for tests, without Supabase. */
+export function TestAuth({ user = ADA, children, ...rest }: Partial<Auth> & { children: ReactElement }) {
+  const auth: Auth = { user, ready: true, notice: null, signIn: async () => null, signOut: async () => {}, ...rest }
+  return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>
+}
 
 type Reply = unknown | ((body: unknown) => unknown)
 
@@ -31,9 +41,11 @@ export function renderAt(element: ReactElement, { path = '/', route }: { path?: 
   )
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
-    <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
+    <TestAuth>
+      <QueryClientProvider client={client}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </TestAuth>,
   )
   return router
 }

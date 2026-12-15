@@ -21,6 +21,8 @@ const deal = (fields: Partial<Deal>): Deal => ({
   late: false,
   days_late: 0,
   created_at: '2026-11-01T09:00:00',
+  added_by: 'Dana Lee',
+  changed_by: 'Dana Lee',
   ...fields,
 })
 

@@ -2,13 +2,17 @@
 
 import calendar
 import random
+import sys
+from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
 from itertools import pairwise
 
 from sqlalchemy import Engine, delete, func, insert, select
 
 from backend import db
+from backend.migrate import migrate
 from backend.rules import DEFAULT_PROBABILITY, STAGES
+from backend.settings import load_settings
 
 ORGS = [
     ("Granite Works", "Manufacturing", "granite-works.example", "Family-owned fabricator, three plants."),
@@ -146,6 +150,13 @@ LATER = [10, 14, 18, 25]
 DONE = [-2, -4, -6, -10, -14, -20, -25, -30, -40, -50]
 ACTIVITY_COUNT = 80
 
+SAMPLE_WHO = {
+    "created_by_id": None,
+    "created_by_name": "Sample data",
+    "updated_by_id": None,
+    "updated_by_name": "Sample data",
+}
+
 
 def month_date(today: date, months_back: int, day: int) -> date:
     """A day in the month `months_back` before today's, never after today."""
@@ -268,13 +279,17 @@ def build_sample_data(today: date) -> dict[str, list[dict]]:
         for i, (name, org, title, status) in enumerate(CONTACTS)
     ]
     deals, changes = _build_deals(today)
-    return {
+    data: dict[str, list[dict]] = {
         "organizations": orgs,
         "contacts": contacts,
         "deals": deals,
         "stage_changes": changes,
         "activities": _build_activities(today, deals, rng),
     }
+    for table in ("organizations", "contacts", "deals", "activities"):
+        for row in data[table]:
+            row.update(SAMPLE_WHO)
+    return data
 
 
 TABLES = [db.organizations, db.contacts, db.deals, db.stage_changes, db.activities]
@@ -295,8 +310,20 @@ def is_empty(engine: Engine) -> bool:
         return conn.scalar(select(func.count()).select_from(db.organizations)) == 0
 
 
+def run(engine: Engine, today: date, yes: bool, ask: Callable[[str], str] = input) -> bool:
+    """Migrate, then reset to the sample data. On Postgres, asks first unless `yes`. True if it ran."""
+    if engine.dialect.name == "postgresql" and not yes:
+        question = f"This deletes every record in the database at {engine.url.host}. Type 'yes' to go on: "
+        if ask(question).strip().lower() != "yes":
+            return False
+    migrate(engine)
+    reset(engine, today)
+    return True
+
+
 if __name__ == "__main__":
-    engine = db.make_engine()
-    db.create_all(engine)
-    reset(engine, date.today())
-    print(f"Sample data loaded into {engine.url.database}")
+    engine = db.make_engine(load_settings().database_url)
+    if run(engine, date.today(), yes="--yes" in sys.argv):
+        print(f"Sample data loaded into {engine.url.render_as_string(hide_password=True)}")
+    else:
+        print("Nothing changed.")

@@ -12,6 +12,8 @@ const organization = (fields: Partial<Organization>): Organization => ({
   industry: '',
   notes: '',
   created_at: '2026-01-01T09:00:00',
+  added_by: 'Dana Lee',
+  changed_by: 'Dana Lee',
   contact_count: 0,
   deal_count: 0,
   open_deal_count: 0,

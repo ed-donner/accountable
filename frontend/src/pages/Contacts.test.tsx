@@ -15,6 +15,8 @@ const contact = (fields: Partial<Contact>): Contact => ({
   organization_name: null,
   status: 'lead',
   created_at: '2026-01-01T09:00:00',
+  added_by: 'Dana Lee',
+  changed_by: 'Dana Lee',
   ...fields,
 })
 

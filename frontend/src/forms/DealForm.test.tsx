@@ -14,6 +14,8 @@ const organization = (id: number, name: string): Organization => ({
   industry: '',
   notes: '',
   created_at: '2026-01-01T09:00:00',
+  added_by: 'Dana Lee',
+  changed_by: 'Dana Lee',
   contact_count: 0,
   deal_count: 0,
   open_deal_count: 0,
@@ -30,6 +32,8 @@ const contact = (id: number, name: string, org: Organization | null): Contact =>
   organization_name: org?.name ?? null,
   status: 'lead',
   created_at: '2026-01-01T09:00:00',
+  added_by: 'Dana Lee',
+  changed_by: 'Dana Lee',
 })
 
 const acme = organization(1, 'Acme')
@@ -55,6 +59,8 @@ const deal: Deal = {
   late: false,
   days_late: 0,
   created_at: '2026-01-01T09:00:00',
+  added_by: 'Dana Lee',
+  changed_by: 'Dana Lee',
 }
 
 const lists = { 'GET /api/organizations': [acme, globex], 'GET /api/contacts': contacts }

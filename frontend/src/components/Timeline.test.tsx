@@ -16,6 +16,8 @@ const entry = (fields: Partial<TimelineEntry>): TimelineEntry => ({
   follow_up_date: null,
   done: false,
   follow_up_state: null,
+  added_by: 'Dana Lee',
+  changed_by: 'Dana Lee',
   from_stage: null,
   to_stage: null,
   contact: null,
@@ -64,6 +66,15 @@ describe('Timeline', () => {
     expect(change).toHaveTextContent('Moved from Proposal to Negotiation')
     expect(within(change).queryByRole('button')).not.toBeInTheDocument()
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  test('each activity shows who added it, and who changed it when someone else did; stage changes show nobody', () => {
+    setup([entry({ added_by: 'Dana Lee', changed_by: 'Sam Roy' }), overdueCall, stageChange])
+    const [first, second, change] = items()
+    expect(first).toHaveTextContent('Added by Dana Lee · Last changed by Sam Roy')
+    expect(second).toHaveTextContent('Added by Dana Lee')
+    expect(second).not.toHaveTextContent('Last changed by')
+    expect(change).not.toHaveTextContent('Added by')
   })
 
   test('links each entry to its deal when asked', () => {

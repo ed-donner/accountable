@@ -1,0 +1,90 @@
+import * as Popover from '@radix-ui/react-popover'
+import { Command } from 'cmdk'
+import { Search } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { StageChip } from '../components/StageChip'
+import type { Hit } from './types'
+import { useSearch } from './useSearch'
+import './SearchBox.css'
+
+type Kind = 'organizations' | 'contacts' | 'deals'
+
+const GROUPS: { kind: Kind; heading: string }[] = [
+  { kind: 'organizations', heading: 'Organizations' },
+  { kind: 'contacts', heading: 'Contacts' },
+  { kind: 'deals', heading: 'Deals' },
+]
+
+/** The top bar's search: matches names as you type, in a panel of results grouped by kind. */
+export function SearchBox() {
+  const [text, setText] = useState('')
+  const [open, setOpen] = useState(false)
+  const field = useRef<HTMLDivElement>(null)
+  const navigate = useNavigate()
+  const { data } = useSearch(text)
+
+  const typed = text.trim() !== ''
+  const empty = data && GROUPS.every(({ kind }) => data[kind].length === 0)
+  const show = (value: boolean) => setOpen(value && typed)
+
+  const choose = (kind: Kind, hit: Hit) => {
+    setOpen(false)
+    navigate(`/${kind}/${hit.id}`)
+  }
+
+  return (
+    <Command shouldFilter={false} label="Search" className="top-search">
+      <Popover.Root open={open && typed && data !== undefined} onOpenChange={setOpen}>
+        <Popover.Anchor asChild>
+          <div className="search-field" ref={field}>
+            <Search size={16} aria-hidden />
+            <Command.Input
+              className="search-input"
+              aria-label="Search"
+              placeholder="Search organizations, contacts and deals"
+              value={text}
+              onValueChange={(value) => {
+                setText(value)
+                setOpen(value.trim() !== '')
+              }}
+              onFocus={() => show(true)}
+              onClick={() => show(true)}
+            />
+          </div>
+        </Popover.Anchor>
+        <Popover.Content
+          className="search-panel"
+          align="start"
+          sideOffset={6}
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          onCloseAutoFocus={(e) => e.preventDefault()}
+          onInteractOutside={(e) => field.current?.contains(e.target as Node) && e.preventDefault()}
+        >
+          <Command.List className="search-list">
+            {empty && <p className="search-empty serif">No matches</p>}
+            {data &&
+              GROUPS.map(({ kind, heading }) =>
+                data[kind].length === 0 ? null : (
+                  <Command.Group key={kind} heading={heading} className="search-group">
+                    {data[kind].map((hit) => (
+                      <Command.Item
+                        key={hit.id}
+                        value={`${kind}-${hit.id}`}
+                        onSelect={() => choose(kind, hit)}
+                        className="search-item"
+                      >
+                        <span className="search-name">{hit.name}</span>
+                        {hit.secondary && <span className="muted search-secondary">{hit.secondary}</span>}
+                        {'stage' in hit && <StageChip stage={hit.stage} />}
+                      </Command.Item>
+                    ))}
+                  </Command.Group>
+                ),
+              )}
+          </Command.List>
+        </Popover.Content>
+      </Popover.Root>
+    </Command>
+  )
+}

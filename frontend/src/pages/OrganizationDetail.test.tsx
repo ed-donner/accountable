@@ -15,6 +15,8 @@ const contact: Contact = {
   organization_name: 'Acme',
   status: 'customer',
   created_at: '2026-01-01T09:00:00',
+  added_by: 'Dana Lee',
+  changed_by: 'Dana Lee',
 }
 
 const deal: Deal = {
@@ -33,6 +35,8 @@ const deal: Deal = {
   late: true,
   days_late: 9,
   created_at: '2026-10-01T09:00:00',
+  added_by: 'Dana Lee',
+  changed_by: 'Dana Lee',
 }
 
 const org: Detail = {
@@ -42,6 +46,8 @@ const org: Detail = {
   industry: 'Retail',
   notes: 'Prefers calls in the morning.',
   created_at: '2026-01-01T09:00:00',
+  added_by: 'Dana Lee',
+  changed_by: 'Dana Lee',
   contact_count: 1,
   deal_count: 1,
   open_deal_count: 1,
@@ -94,6 +100,11 @@ describe('OrganizationDetail', () => {
     expect(screen.getByText('CTO')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Website rebuild' })).toHaveAttribute('href', '/deals/3')
     expect(screen.getByText('Late')).toBeInTheDocument()
+  })
+
+  test('shows who added it under the heading', async () => {
+    renderOrganization()
+    expect(await screen.findByText('Added by Dana Lee')).toBeInTheDocument()
   })
 
   test('shows placeholders when there is nothing to list', async () => {

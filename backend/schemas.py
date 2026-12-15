@@ -16,6 +16,13 @@ MAX_VALUE = 1_000_000_000_000
 """The largest deal value, $1 trillion: it fits SQLite and JavaScript numbers."""
 
 
+class Who(BaseModel):
+    """Who added and last changed a record, by the name they had then. Read from the stored columns."""
+
+    added_by: str = Field(validation_alias="created_by_name")
+    changed_by: str = Field(validation_alias="updated_by_name")
+
+
 class Ref(BaseModel):
     id: int
     name: str
@@ -31,7 +38,7 @@ class OrganizationIn(BaseModel):
     notes: str = ""
 
 
-class OrganizationRow(BaseModel):
+class OrganizationRow(Who):
     id: int
     name: str
     website: str
@@ -56,7 +63,7 @@ class ContactIn(BaseModel):
     status: Status = "lead"
 
 
-class ContactRow(BaseModel):
+class ContactRow(Who):
     id: int
     name: str
     email: str
@@ -86,7 +93,7 @@ class DealIn(BaseModel):
     close_date: date | None = None
 
 
-class DealRow(BaseModel):
+class DealRow(Who):
     id: int
     name: str
     organization_id: int
@@ -148,7 +155,7 @@ class ActivityUpdate(BaseModel):
     done: bool | None = None
 
 
-class ActivityOut(BaseModel):
+class ActivityOut(Who):
     id: int
     type: ActivityType
     contact_id: int | None
@@ -171,6 +178,8 @@ class TimelineEntry(BaseModel):
     follow_up_date: date | None = None
     done: bool = False
     follow_up_state: Literal["overdue", "upcoming"] | None = None
+    added_by: str | None = None
+    changed_by: str | None = None
     from_stage: Stage | None = None
     to_stage: Stage | None = None
     contact: Ref | None = None

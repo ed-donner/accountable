@@ -1,6 +1,5 @@
-"""SQLite engine and table definitions (SQLAlchemy Core)."""
+"""Engine and table definitions (SQLAlchemy Core), for Postgres and for SQLite."""
 
-import os
 from pathlib import Path
 
 from sqlalchemy import (
@@ -18,10 +17,20 @@ from sqlalchemy import (
     create_engine,
     event,
 )
-
-DEFAULT_DB = "data/accountable.db"
+from sqlalchemy.engine import make_url
 
 metadata = MetaData()
+
+
+def who_columns() -> list[Column]:
+    """Who added and last changed a row: the user's id and the name they had at the time."""
+    return [
+        Column("created_by_id", String, nullable=True),
+        Column("created_by_name", String, nullable=False),
+        Column("updated_by_id", String, nullable=True),
+        Column("updated_by_name", String, nullable=False),
+    ]
+
 
 organizations = Table(
     "organizations",
@@ -32,6 +41,7 @@ organizations = Table(
     Column("industry", String, nullable=False, default=""),
     Column("notes", Text, nullable=False, default=""),
     Column("created_at", DateTime, nullable=False),
+    *who_columns(),
 )
 
 contacts = Table(
@@ -45,6 +55,7 @@ contacts = Table(
     Column("organization_id", ForeignKey("organizations.id"), nullable=True),
     Column("status", String, nullable=False, default="lead"),
     Column("created_at", DateTime, nullable=False),
+    *who_columns(),
 )
 
 deals = Table(
@@ -60,6 +71,7 @@ deals = Table(
     Column("close_date", Date, nullable=False),
     Column("position", Integer, nullable=False, default=0),
     Column("created_at", DateTime, nullable=False),
+    *who_columns(),
 )
 
 activities = Table(
@@ -73,6 +85,7 @@ activities = Table(
     Column("happened_at", DateTime, nullable=False),
     Column("follow_up_date", Date, nullable=True),
     Column("done", Boolean, nullable=False, default=False),
+    *who_columns(),
 )
 
 stage_changes = Table(
@@ -93,11 +106,15 @@ def _enable_foreign_keys(dbapi_connection, _record) -> None:
     cursor.close()
 
 
-def make_engine(path: str | Path | None = None) -> Engine:
-    """Engine for the SQLite file at `path`, or ACCOUNTABLE_DB, creating its folder."""
-    db_path = Path(path or os.environ.get("ACCOUNTABLE_DB", DEFAULT_DB))
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(f"sqlite:///{db_path}")
+def make_engine(target: str | Path) -> Engine:
+    """Engine for a database URL, or for the SQLite file at a path (its folder is created)."""
+    url = make_url(f"sqlite:///{target}" if isinstance(target, Path) else target)
+    if url.get_backend_name() == "postgresql":
+        url = url.set(drivername="postgresql+psycopg")
+        return create_engine(url, connect_args={"prepare_threshold": None})
+    if url.database:
+        Path(url.database).parent.mkdir(parents=True, exist_ok=True)
+    engine = create_engine(url)
     event.listen(engine, "connect", _enable_foreign_keys)
     return engine
 

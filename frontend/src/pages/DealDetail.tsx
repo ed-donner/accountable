@@ -2,6 +2,7 @@ import { ChevronLeft, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useDeal, useDealTimeline } from '../api/queries'
+import { AddedBy } from '../components/AddedBy'
 import { PageHeader } from '../components/PageHeader'
 import { StageChip } from '../components/StageChip'
 import { Timeline } from '../components/Timeline'
@@ -40,6 +41,9 @@ export default function DealDetail() {
           <Plus size={16} /> Log activity
         </button>
       </PageHeader>
+      <p className="added-by-line">
+        <AddedBy addedBy={deal.added_by} changedBy={deal.changed_by} />
+      </p>
       <div className="detail-grid">
         <section className="panel">
           <h2>Details</h2>

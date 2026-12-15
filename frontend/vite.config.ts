@@ -8,11 +8,14 @@ const apiPort = process.env.API_PORT ?? '8000'
 
 export default defineConfig({
   plugins: [react()],
+  envDir: '..',
+  envPrefix: ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY'],
   server: {
     proxy: { '/api': `http://localhost:${apiPort}` },
   },
   test: {
     environment: 'jsdom',
+    env: { SUPABASE_URL: 'http://localhost:54321', SUPABASE_PUBLISHABLE_KEY: 'test-publishable-key' },
     setupFiles: ['./src/test/setup.ts'],
     coverage: {
       include: ['src/**/*.{ts,tsx}'],

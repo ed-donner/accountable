@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useOrganization } from '../api/queries'
 import { DealList } from '../components/DealList'
+import { AddedBy } from '../components/AddedBy'
 import { PageHeader } from '../components/PageHeader'
 import { StatusChip } from '../components/StatusChip'
 import { ContactForm } from '../forms/ContactForm'
@@ -35,6 +36,9 @@ export default function OrganizationDetail() {
           <Trash2 size={15} /> Delete
         </button>
       </PageHeader>
+      <p className="added-by-line">
+        <AddedBy addedBy={org.added_by} changedBy={org.changed_by} />
+      </p>
       <div className="detail-grid">
         <section className="panel">
           <h2>Details</h2>

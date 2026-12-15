@@ -34,4 +34,4 @@ Usual probability by stage: New 10%, Qualified 25%, Proposal 50%, Negotiation 75
 
 ## Deals (`/deals`, `/deals/:id`)
 
-Table columns: Name, Organization, Main contact, Stage (chip), Value, Probability, Expected revenue, Close date. A late deal shows a Raspberry "Late" chip beside its close date. The detail page shows the deal's fields, links to its organization and contact, "Log activity", and its timeline. It has Edit and Delete.
+Table columns: Name, Organization, Main contact, Stage (chip), Value, Probability, Expected revenue, Close date. A late deal shows a Raspberry "Late" chip beside its close date. The detail page shows the deal's fields, links to its organization and contact, "Log activity", and its timeline. It shows who added and last changed the deal. It has Edit and Delete.

@@ -53,7 +53,8 @@ The look follows mockup C, "Command center" (`docs/mockups/c-command.html` and i
 
 ## Layout
 
-- The icon rail is 76 px wide and Midnight. The Accountable logo (a Sea Green rounded square with an "A") is at the top, then an icon with a small Sea Mist label for each section. The current section's icon sits on a Sea Green tile. The light/dark toggle sits at the bottom, as an icon in the same style.
+- The icon rail is 76 px wide and Midnight. The Accountable logo (a Sea Green rounded square with an "A") is at the top, then an icon with a small Sea Mist label for each section. The current section's icon sits on a Sea Green tile.
+- The top bar is 64 px high, on the page background, with no outline and no line under it. The search box is a white field in light mode and a black one in dark mode, rounded 12 px with no outline. Its results panel and the user menu are rounded panels like the cards, in the same colors. The user button is a Sea Green circle with Midnight initials in both modes.
 - Midnight bands use Sea Mist for labels and white for figures. They're used only for the dashboard's summary and the pipeline's stage strip.
 - The content area is a 12-column grid with 18 px gaps. The dashboard has:
   - the summary band across the top
@@ -67,7 +68,8 @@ Short labels in plain business English. Sentence case. No exclamation marks. Mon
 
 ## Light and dark mode
 
-- At the bottom of the icon rail, on every page, a toggle switches between light and dark mode. It shows a moon in light mode and a sun in dark mode, and is named "Switch to dark mode" or "Switch to light mode" for the keyboard and screen readers.
-- Light mode is the default. The choice is kept in the browser, so it's still there after a refresh and after a restart. It isn't saved with the data, so `npm run seed` leaves it alone.
+- The theme is chosen in the user menu, under "Theme": Light, Dark or System. The icon rail has no toggle. Signed out, the sign-in screen follows the saved choice too.
+- System follows the device's own light or dark setting, and changes with it while the app is open.
+- Light mode is the default until a choice is made. The choice is kept in the browser, for everyone who uses it, not per account, so it's still there after a refresh and after a restart. It isn't saved with the data, so `npm run seed` leaves it alone.
 - A page opens straight in the chosen mode, with no flash of the other one.
 - The whole app follows the mode: every section, charts, dialogs, menus, pickers, tooltips and short confirmations.

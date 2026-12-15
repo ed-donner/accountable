@@ -2,7 +2,7 @@
 
 Part of `docs/spec.md`.
 
-A slim Midnight icon rail on the left links to the five sections. Each page has a heading with its main actions on the right, such as "New deal".
+A slim Midnight icon rail on the left links to the five sections. Above each page, a top bar holds the search box (see `search.md`) on the left and the user menu on the right (see `accounts.md`). The top bar sits on the page background, with no line under it. Each page has a heading with its main actions on the right, such as "New deal". Signed out, none of this shows, only the sign-in screen.
 
 ## Tables
 

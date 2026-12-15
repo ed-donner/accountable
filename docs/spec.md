@@ -8,18 +8,20 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ## Product
 
-Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday CRM essentials really well. It feels sharp, modern and professional, and is a pleasure to use.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for a small team, on the web: a shared Salesforce that does the everyday CRM essentials really well. It feels sharp, modern and professional, and is a pleasure to use.
 
-It has five sections: the dashboard, organizations, contacts, deals and the pipeline. From any contact or deal you can log activities and follow-ups, and every change of stage is recorded by itself.
+It has five sections: the dashboard, organizations, contacts, deals and the pipeline. From any contact or deal you can log activities and follow-ups, and every change of stage is recorded by itself. Everyone on the team signs in, each record shows who added it, and a search box in the top bar finds any organization, contact or deal.
 
 ## Users and scope
 
-One salesperson, on their own laptop or desktop, in a browser, every day. The rest of the sales team joins later. No other systems are involved. Light mode by default, with a dark mode to switch to, and a desktop layout of 1280 pixels wide or more.
+A small sales team, each on their own laptop or desktop, in a browser, every day, all working on the same data. Everyone signs in and can do everything. The only other system is Supabase, which holds the sign-in and the data, so an internet connection is needed. Light mode by default, with a dark mode and a system setting to choose from, and a desktop layout of 1280 pixels wide or more.
 
-Not in the product yet: sign-in, user accounts or several users; a layout for phones; following the device's own light or dark setting; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; making it available beyond the computer it runs on.
+Not in the product yet: roles and permissions; a sign-up page, a password reset, and sign-in with Google or by magic link; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data, including moving the old local SQLite data to Supabase.
 
 ## Index
 
+- [`docs/specs/accounts.md`](specs/accounts.md): Sign-in, who added and changed each record, and the user menu.
+- [`docs/specs/search.md`](specs/search.md): The search box in the top bar.
 - [`docs/specs/records.md`](specs/records.md): Rules shared by all records, and what happens when one is deleted.
 - [`docs/specs/organizations.md`](specs/organizations.md): The organization record and its screens.
 - [`docs/specs/contacts.md`](specs/contacts.md): The contact record and its screens.
@@ -29,6 +31,6 @@ Not in the product yet: sign-in, user accounts or several users; a layout for ph
 - [`docs/specs/dashboard.md`](specs/dashboard.md): The landing page: figures, charts and lists.
 - [`docs/specs/ui.md`](specs/ui.md): Layout of the screens, and the tables and forms every section shares.
 - [`docs/specs/look-and-feel.md`](specs/look-and-feel.md): Type, color, dark mode, contrast, mockup, layout and tone.
-- [`docs/specs/running.md`](specs/running.md): How it runs, its commands and its sample data.
+- [`docs/specs/running.md`](specs/running.md): How it runs, its settings, deploying to Render, its commands and its sample data.
 - [`docs/specs/architecture.md`](specs/architecture.md): Backend, API and frontend.
 - [`docs/specs/testing.md`](specs/testing.md): What each kind of test covers.

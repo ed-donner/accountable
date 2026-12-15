@@ -4,15 +4,22 @@ Part of `docs/spec.md`.
 
 ## Backend
 
-- FastAPI app in `backend/`, using SQLAlchemy Core with a SQLite file. The file's path comes from the `ACCOUNTABLE_DB` environment variable, by default `data/accountable.db` (git-ignored). The tests set their own path.
-- On start, it creates the tables and the sample data if the database is new.
-- `npm run seed` deletes the data and creates the sample data again.
-- Tables: `organizations`, `contacts`, `deals`, `activities`, `stage_changes`. Foreign keys are on. An activity has `contact_id` or `deal_id`, never both.
+- FastAPI app in `backend/`, using SQLAlchemy Core. The data lives in Postgres on Supabase, at `DATABASE_URL`. The tests use their own SQLite databases, which they set themselves. The code works the same on both.
+- On start, it runs the database migrations. A new SQLite database also gets the sample data.
+- `npm run seed` deletes the data and creates the sample data again, after asking on Postgres.
+- It also serves the built frontend, so one service answers for both.
+- Tables: `organizations`, `contacts`, `deals`, `activities`, `stage_changes`. Foreign keys are on. An activity has `contact_id` or `deal_id`, never both. Organizations, contacts, deals and activities each have the id and name of the person who added them and who last changed them. Stage changes don't.
 - All rules about stages, probabilities, close dates, customer status and deletes live in the backend, with unit tests. Stage changes from editing and from dragging go through one function.
+
+## Authentication
+
+- The browser signs in with Supabase Auth and holds only the publishable key.
+- The backend checks the token's signature and expiry against Supabase's public keys on every request except `GET /api/health`, and takes the user's id, name and email from it. A missing or bad token gets 401.
+- Tests and ui-check give the backend a key of their own in place of Supabase's, and sign tokens with it, so nobody's real password is involved and Supabase isn't reached.
 
 ## API
 
-JSON under `/api`.
+JSON under `/api`. Every route needs a valid token, except `GET /api/health`.
 
 | Method and path | Does |
 | --- | --- |
@@ -31,9 +38,10 @@ JSON under `/api`.
 | `GET /api/deals/{id}/timeline` | Deal timeline |
 | `POST /api/activities` | Create, on a contact or a deal |
 | `PUT /api/activities/{id}`, `DELETE /api/activities/{id}` | Update (including marking done), delete |
+| `GET /api/search?q=` | Up to 5 organizations, 5 contacts and 5 deals whose name contains `q`, ignoring case |
 | `GET /api/dashboard` | Every figure, chart series and list on the dashboard |
 
-Errors return a JSON `detail` with a message the frontend can show as it is: 400 for invalid input or a broken rule, 404 for a record that doesn't exist, 409 for a refused delete.
+Errors return a JSON `detail` with a message the frontend can show as it is: 400 for invalid input or a broken rule, 401 for a missing or bad token, 404 for a record that doesn't exist, 409 for a refused delete.
 
 ## Frontend
 
@@ -52,6 +60,6 @@ React with TypeScript and Vite, in `frontend/`. Vite's dev server sends `/api` t
 | Icons | Lucide |
 | Fonts | Fontsource |
 
-Colors are CSS custom properties in one file, with a second set of values for dark mode; Recharts reads them too. The mode is kept in `localStorage` and set on the page before React starts, so there is no flash. Dark mode needs no extra library.
+Colors are CSS custom properties in one file, with a second set of values for dark mode; Recharts reads them too. The choice of Light, Dark or System is kept in `localStorage`, and the mode is set on the page before React starts, so there is no flash. The sign-in session is kept in the browser by Supabase's sign-in client. Dark mode needs no extra library.
 
 The pipeline updates its own data at once when a card is dropped (an optimistic update), then saves. A drop first cancels any refresh of the board still under way, so the refresh can't put the card back.

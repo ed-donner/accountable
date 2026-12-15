@@ -19,4 +19,4 @@ Status is set by hand, except that when a deal moves to Won, its main contact's 
 
 ## Contacts (`/contacts`, `/contacts/:id`)
 
-Table columns: Name, Organization, Job title, Email, Phone, Status (chip). Above the table, a status filter with four options: All, Lead, Qualified, Customer, each with its count. The filter is kept in the address (`?status=lead`). The detail page shows the contact's fields, a link to their organization, their deals with "New deal", "Log activity", and their timeline. It has Edit and Delete.
+Table columns: Name, Organization, Job title, Email, Phone, Status (chip). Above the table, a status filter with four options: All, Lead, Qualified, Customer, each with its count. The filter is kept in the address (`?status=lead`). The detail page shows the contact's fields, a link to their organization, their deals with "New deal", "Log activity", and their timeline. It shows who added and last changed the contact. It has Edit and Delete.

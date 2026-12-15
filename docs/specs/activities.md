@@ -29,4 +29,4 @@ A timeline lists activities and stage changes, newest first by when they happene
 - **Deal timeline:** activities logged on the deal and its stage changes.
 - **Contact timeline:** activities logged on the contact, plus the activities and stage changes of every deal where they are the main contact. An entry from a deal shows the deal's name as a link. If a deal's main contact changes, the deal's entries move to the new contact's timeline.
 
-Each activity entry shows an icon for its type, its description, when it happened, and its follow-up date with a done checkbox if it has one, marked "Overdue" when it is. It has Edit and Delete. A stage change entry reads "Moved from Proposal to Negotiation" with a small chip in each stage's color, and has no actions.
+Each activity entry shows an icon for its type, its description, when it happened, who added it (and who last changed it, if someone else), and its follow-up date with a done checkbox if it has one, marked "Overdue" when it is. It has Edit and Delete. A stage change entry reads "Moved from Proposal to Negotiation" with a small chip in each stage's color, and has no actions.

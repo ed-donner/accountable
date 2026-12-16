@@ -74,7 +74,8 @@ def change_stage(
     conn.execute(update(d).where(d.c.id == deal_id).values(**values))
     contact_id = conn.scalar(select(d.c.contact_id).where(d.c.id == deal_id))
     if effects["make_customer"] and contact_id is not None:
-        conn.execute(update(c).where(c.c.id == contact_id).values(status="customer", **changed_by(user)))
+        not_yet_customer = update(c).where(c.c.id == contact_id, c.c.status != "customer")
+        conn.execute(not_yet_customer.values(status="customer", **changed_by(user)))
 
 
 def _check_links(conn: Connection, data: DealIn) -> None:

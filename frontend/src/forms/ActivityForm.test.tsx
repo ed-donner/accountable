@@ -17,7 +17,7 @@ const call: TimelineEntry = {
   done: false,
   follow_up_state: 'overdue',
   added_by: 'Dana Lee',
-  changed_by: 'Dana Lee',
+  changed_by: null,
   from_stage: null,
   to_stage: null,
   contact: { id: 7, name: 'Ada Lovelace' },

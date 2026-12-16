@@ -22,7 +22,7 @@ const deal: Deal = {
   days_late: 0,
   created_at: '2026-10-01T09:00:00',
   added_by: 'Dana Lee',
-  changed_by: 'Dana Lee',
+  changed_by: null,
 }
 
 const contact: Detail = {
@@ -36,7 +36,7 @@ const contact: Detail = {
   status: 'customer',
   created_at: '2026-01-01T09:00:00',
   added_by: 'Dana Lee',
-  changed_by: 'Dana Lee',
+  changed_by: null,
   deals: [deal],
   activity_count: 2,
   deal_count: 1,
@@ -53,7 +53,7 @@ const timeline: TimelineEntry[] = [
     done: false,
     follow_up_state: null,
     added_by: 'Dana Lee',
-    changed_by: 'Dana Lee',
+    changed_by: null,
     from_stage: null,
     to_stage: null,
     contact: { id: 7, name: 'Ada Lovelace' },

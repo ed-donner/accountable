@@ -337,3 +337,11 @@ The existing end-to-end tests all pass, signed in, and none logs a console error
 - The same on Render's onrender.com address, including the first visit after it has slept.
 - The ui-check agent's report on every page and the sign-in screen, in both modes, and the by-eye pass the spec asks for.
 - A person tries it once with two real accounts, each adding and editing records.
+
+## Review fixes
+
+- **Row-level security.** `0002_enable_row_level_security.py` turns it on, with no policies, for every table and `alembic_version`, on Postgres only.
+- **Sign-ups.** Turned off in Supabase's dashboard, now a setup step in `docs/STATUS.md`. No code.
+- **Tokens.** 30 seconds of clock leeway. A failed fetch of the public keys answers 503 (`UnavailableError`), not 401.
+- **Who.** `changed_by` is `null` unless a different user id changed the record last (`rules.changed_by_other`).
+- **Customers.** Winning a deal leaves a contact who is already a customer unchanged.

@@ -15,7 +15,7 @@ const acme: Organization = {
   notes: '',
   created_at: '2026-01-01T09:00:00',
   added_by: 'Dana Lee',
-  changed_by: 'Dana Lee',
+  changed_by: null,
   contact_count: 1,
   deal_count: 0,
   open_deal_count: 0,
@@ -33,7 +33,7 @@ const ada: Contact = {
   status: 'qualified',
   created_at: '2026-01-01T09:00:00',
   added_by: 'Dana Lee',
-  changed_by: 'Dana Lee',
+  changed_by: null,
 }
 
 afterEach(() => vi.restoreAllMocks())

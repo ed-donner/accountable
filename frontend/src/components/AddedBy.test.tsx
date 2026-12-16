@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { AddedBy } from './AddedBy'
 
 test('shows only who added it when the same person changed it last', () => {
-  render(<AddedBy addedBy="Dana Lee" changedBy="Dana Lee" />)
+  render(<AddedBy addedBy="Dana Lee" changedBy={null} />)
   expect(screen.getByText('Added by Dana Lee')).toBeInTheDocument()
 })
 

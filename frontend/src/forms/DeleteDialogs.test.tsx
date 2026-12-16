@@ -16,7 +16,7 @@ const acme: Organization = {
   notes: '',
   created_at: '2026-01-01T09:00:00',
   added_by: 'Dana Lee',
-  changed_by: 'Dana Lee',
+  changed_by: null,
   contact_count: 2,
   deal_count: 0,
   open_deal_count: 0,
@@ -34,7 +34,7 @@ const ada: ContactDetail = {
   status: 'lead',
   created_at: '2026-01-01T09:00:00',
   added_by: 'Dana Lee',
-  changed_by: 'Dana Lee',
+  changed_by: null,
   deals: [],
   activity_count: 3,
   deal_count: 1,
@@ -57,7 +57,7 @@ const bigOrder: DealDetail = {
   days_late: 0,
   created_at: '2026-01-01T09:00:00',
   added_by: 'Dana Lee',
-  changed_by: 'Dana Lee',
+  changed_by: null,
   activity_count: 0,
 }
 

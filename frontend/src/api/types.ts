@@ -4,7 +4,7 @@ import type { ActivityType, Stage, Status } from '../lib/stages'
 export type Ref = { id: number; name: string }
 
 /** Who added a record and who last changed it, by the name they had then. */
-export type Who = { added_by: string; changed_by: string }
+export type Who = { added_by: string; changed_by: string | null }
 
 export type OrganizationIn = { name: string; website: string; industry: string; notes: string }
 export type Organization = OrganizationIn &

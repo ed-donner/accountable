@@ -16,7 +16,7 @@ const contact: Contact = {
   status: 'customer',
   created_at: '2026-01-01T09:00:00',
   added_by: 'Dana Lee',
-  changed_by: 'Dana Lee',
+  changed_by: null,
 }
 
 const deal: Deal = {
@@ -36,7 +36,7 @@ const deal: Deal = {
   days_late: 9,
   created_at: '2026-10-01T09:00:00',
   added_by: 'Dana Lee',
-  changed_by: 'Dana Lee',
+  changed_by: null,
 }
 
 const org: Detail = {
@@ -47,7 +47,7 @@ const org: Detail = {
   notes: 'Prefers calls in the morning.',
   created_at: '2026-01-01T09:00:00',
   added_by: 'Dana Lee',
-  changed_by: 'Dana Lee',
+  changed_by: null,
   contact_count: 1,
   deal_count: 1,
   open_deal_count: 1,

@@ -1,7 +1,12 @@
+from io import StringIO
+
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
+from alembic.script import ScriptDirectory
 from sqlalchemy import inspect, select
 
 from backend import db
-from backend.migrate import migrate
+from backend.migrate import SCRIPTS, migrate
 
 
 def shape(engine) -> dict:
@@ -30,3 +35,15 @@ def test_migrations_create_the_tables_in_the_definitions_and_run_twice_safely(tm
     assert set(shape(migrated)) == set(db.metadata.tables)
     with migrated.connect() as conn:
         assert conn.execute(select(db.organizations)).fetchall() == []
+
+
+def test_on_postgres_every_table_has_row_level_security():
+    sql = StringIO()
+    context = MigrationContext.configure(dialect_name="postgresql", opts={"as_sql": True, "output_buffer": sql})
+    scripts = ScriptDirectory(str(SCRIPTS))
+    with Operations.context(context):
+        for script in reversed(list(scripts.walk_revisions())):
+            script.module.upgrade()
+
+    for table in [*db.metadata.tables, "alembic_version"]:
+        assert f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY" in sql.getvalue()

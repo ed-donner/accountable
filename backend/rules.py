@@ -68,3 +68,8 @@ def stage_change_effects(old_stage: str, new_stage: str, today: date) -> dict:
 def furthest_funnel_index(stages: list[str]) -> int:
     """Index in FUNNEL_STAGES of the furthest stage a deal reached, ignoring Lost."""
     return max((FUNNEL_STAGES.index(s) for s in stages if s in FUNNEL_STAGES), default=0)
+
+
+def changed_by_other(row) -> str | None:
+    """The name of whoever changed the row last, if that isn't the person who added it."""
+    return None if row["updated_by_id"] == row["created_by_id"] else row["updated_by_name"]

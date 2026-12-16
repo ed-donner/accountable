@@ -6,7 +6,7 @@ from sqlalchemy import Connection, or_, select
 
 from backend import db
 from backend.repo import get_row
-from backend.rules import follow_up_state
+from backend.rules import changed_by_other, follow_up_state
 
 a, s, c, d = db.activities, db.stage_changes, db.contacts, db.deals
 
@@ -35,7 +35,7 @@ def activity_entries(conn: Connection, today: date, *where, limit: int | None = 
             "done": r["done"],
             "follow_up_state": follow_up_state(r, today),
             "added_by": r["created_by_name"],
-            "changed_by": r["updated_by_name"],
+            "changed_by": changed_by_other(r),
             "contact": _ref(r["contact_id"], r["contact_name"]),
             "deal": _ref(r["deal_id"], r["deal_name"]),
         }

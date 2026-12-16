@@ -15,3 +15,7 @@ class NotFoundError(Exception):
 
 class UnauthorizedError(Exception):
     """A request with no valid token, answered with 401."""
+
+
+class UnavailableError(Exception):
+    """A service the request depends on can't be reached, answered with 503."""

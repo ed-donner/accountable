@@ -14,7 +14,8 @@ Part of `docs/spec.md`.
 ## Authentication
 
 - The browser signs in with Supabase Auth and holds only the publishable key.
-- The backend checks the token's signature and expiry against Supabase's public keys on every request except `GET /api/health`, and takes the user's id, name and email from it. A missing or bad token gets 401.
+- The backend checks the token's signature and expiry against Supabase's public keys on every request except `GET /api/health`, and takes the user's id, name and email from it, allowing 30 seconds of difference between the clocks. A missing or bad token gets 401.
+- On Postgres, every table has row-level security on and no policies, so the publishable key can't read or write any of them through Supabase's Data API. Only the backend reaches the data.
 - Tests and ui-check give the backend a key of their own in place of Supabase's, and sign tokens with it, so nobody's real password is involved and Supabase isn't reached.
 
 ## API
@@ -41,7 +42,7 @@ JSON under `/api`. Every route needs a valid token, except `GET /api/health`.
 | `GET /api/search?q=` | Up to 5 organizations, 5 contacts and 5 deals whose name contains `q`, ignoring case |
 | `GET /api/dashboard` | Every figure, chart series and list on the dashboard |
 
-Errors return a JSON `detail` with a message the frontend can show as it is: 400 for invalid input or a broken rule, 401 for a missing or bad token, 404 for a record that doesn't exist, 409 for a refused delete.
+Errors return a JSON `detail` with a message the frontend can show as it is: 400 for invalid input or a broken rule, 401 for a missing or bad token, 404 for a record that doesn't exist, 409 for a refused delete, 503 when Supabase's public keys can't be fetched (the person stays signed in).
 
 ## Frontend
 

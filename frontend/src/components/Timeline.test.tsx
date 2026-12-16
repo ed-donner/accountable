@@ -17,7 +17,7 @@ const entry = (fields: Partial<TimelineEntry>): TimelineEntry => ({
   done: false,
   follow_up_state: null,
   added_by: 'Dana Lee',
-  changed_by: 'Dana Lee',
+  changed_by: null,
   from_stage: null,
   to_stage: null,
   contact: null,

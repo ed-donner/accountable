@@ -22,7 +22,7 @@ const deal: Detail = {
   days_late: 9,
   created_at: '2026-10-01T09:00:00',
   added_by: 'Dana Lee',
-  changed_by: 'Dana Lee',
+  changed_by: null,
   activity_count: 1,
 }
 
@@ -36,7 +36,7 @@ const entry = (fields: Partial<TimelineEntry>): TimelineEntry => ({
   done: false,
   follow_up_state: null,
   added_by: 'Dana Lee',
-  changed_by: 'Dana Lee',
+  changed_by: null,
   from_stage: null,
   to_stage: null,
   contact: null,

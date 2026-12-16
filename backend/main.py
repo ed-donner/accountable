@@ -10,14 +10,14 @@ from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import Engine
 
 from backend import auth, db, seed
-from backend.errors import ConflictError, NotFoundError, RuleError, UnauthorizedError
+from backend.errors import ConflictError, NotFoundError, RuleError, UnauthorizedError, UnavailableError
 from backend.migrate import migrate
 from backend.routes import activities, contacts, dashboard, deals, organizations, search
 from backend.settings import load_settings
 
 DIST = Path(__file__).parent.parent / "frontend" / "dist"
 
-ERROR_STATUS = {RuleError: 400, ConflictError: 409, NotFoundError: 404, UnauthorizedError: 401}
+ERROR_STATUS = {RuleError: 400, ConflictError: 409, NotFoundError: 404, UnauthorizedError: 401, UnavailableError: 503}
 
 
 def startup(engine: Engine, today: date) -> None:

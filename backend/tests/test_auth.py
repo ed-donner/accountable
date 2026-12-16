@@ -79,6 +79,27 @@ def test_supabase_tokens_are_checked_against_the_public_key():
         verify(jwt.encode(claims, ec.generate_private_key(ec.SECP256R1()), algorithm="ES256"))
 
 
+def test_a_token_issued_by_a_clock_slightly_ahead_is_accepted():
+    private = ec.generate_private_key(ec.SECP256R1())
+    url = "https://abc.supabase.co"
+    now = int(time.time())
+    claims = {"sub": "x", "aud": "authenticated", "iss": f"{url}/auth/v1", "iat": now + 5, "exp": now + 60}
+    verify = auth.supabase_verifier(url, FakeKeys(private.public_key()))
+    assert verify(jwt.encode(claims, private, algorithm="ES256"))["sub"] == "x"
+
+
+class UnreachableKeys:
+    def get_signing_key_from_jwt(self, token):
+        raise jwt.PyJWKClientConnectionError("timed out")
+
+
+def test_unreachable_signing_keys_are_not_reported_as_a_bad_token(app, anonymous_client):
+    app.state.verifier = auth.supabase_verifier("https://abc.supabase.co", UnreachableKeys())
+    response = anonymous_client.get("/api/organizations", headers=bearer(make_token()))
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Can't check your sign-in just now. Try again."}
+
+
 def test_make_verifier_uses_the_test_key_when_given():
     verify = auth.make_verifier("https://abc.supabase.co", TEST_KEY)
     assert verify(make_token())["sub"] == "ada-id"

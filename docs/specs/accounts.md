@@ -6,7 +6,7 @@ A small team shares one Accountable. Everyone signs in, works on the same organi
 
 ## People
 
-- Sign-in uses Supabase Auth with an email and password. People are added in Supabase's dashboard. There is no sign-up page, no password reset, and no sign-in with Google or by magic link.
+- Sign-in uses Supabase Auth with an email and password. People are added in Supabase's dashboard, and new sign-ups are turned off there. There is no sign-up page, no password reset, and no sign-in with Google or by magic link.
 - A person's name is the `display_name` in their Supabase user metadata, set in the dashboard. Where there is none, their email address is shown in its place.
 - Initials are the first letters of the first and last words of the name, in capitals. A one-word name, or an email address, gives its first two letters (for an email, the first two before the @).
 

@@ -24,7 +24,7 @@ function deal(id: number, stage: Stage, position: number, value = 1000): Deal {
     days_late: 8,
     created_at: '2026-11-01T09:00:00',
     added_by: 'Dana Lee',
-    changed_by: 'Dana Lee',
+    changed_by: null,
   }
 }
 

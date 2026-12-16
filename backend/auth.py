@@ -7,9 +7,11 @@ from typing import Any, Protocol
 import jwt
 from fastapi import Request
 
-from backend.errors import UnauthorizedError
+from backend.errors import UnauthorizedError, UnavailableError
 
 Verifier = Callable[[str], dict]
+
+CLOCK_SKEW_SECONDS = 30
 
 
 class SigningKeys(Protocol):
@@ -43,6 +45,7 @@ def supabase_verifier(supabase_url: str, keys: SigningKeys | None = None) -> Ver
             algorithms=["ES256", "RS256"],
             audience="authenticated",
             issuer=issuer,
+            leeway=CLOCK_SKEW_SECONDS,
             options={"require": ["exp", "sub"]},
         )
 
@@ -61,11 +64,13 @@ def user_from_claims(claims: dict) -> CurrentUser:
 
 
 def current_user(request: Request) -> CurrentUser:
-    """The signed-in user, or a 401."""
+    """The signed-in user, or a 401. A 503 if the signing keys can't be fetched."""
     scheme, _, token = request.headers.get("Authorization", "").partition(" ")
     if scheme.lower() != "bearer" or not token:
         raise UnauthorizedError("Sign in to continue.")
     try:
         return user_from_claims(request.app.state.verifier(token))
+    except jwt.PyJWKClientConnectionError as error:
+        raise UnavailableError("Can't check your sign-in just now. Try again.") from error
     except jwt.PyJWTError as error:
         raise UnauthorizedError("Sign in to continue.") from error

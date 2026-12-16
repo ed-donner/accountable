@@ -6,7 +6,7 @@ Build: `docs/changes/mvp/plan.md` is built, all seven phases, with every test in
 
 Dark mode: `docs/changes/dark-mode/plan.md` is built, all four phases, with every test in its Proof section passing. Screenshots of the dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
 
-Multi-user: `docs/changes/multi-user/plan.md` is built: sign-in with Supabase Auth, the Postgres database with migrations, who added and last changed each record, search, the user menu with Light, Dark and System, and FastAPI serving the built app for Render. Every automated test in its Proof section passes (139 pytest, 278 Vitest, 63 Playwright). What still needs a person with the Supabase and Render accounts is under "Checks that need Supabase or Render" below.
+Multi-user: `docs/changes/multi-user/plan.md` is built: sign-in with Supabase Auth, the Postgres database with migrations, who added and last changed each record, search, the user menu with Light, Dark and System, and FastAPI serving the built app for Render. Every automated test in its Proof section passes (145 pytest, 278 Vitest, 63 Playwright). What still needs a person with the Supabase and Render accounts is under "Checks that need Supabase or Render" below.
 
 ## Install and run
 
@@ -16,8 +16,9 @@ You need Node.js 24 or later, [uv](https://docs.astral.sh/uv/) and Google Chrome
 
 1. Make a free project at [supabase.com](https://supabase.com).
 2. Copy `.env.example` to `.env` and fill in its three settings, with the comments there saying where each comes from. `DATABASE_URL` is the **session pooler** address: the direct address is IPv6 only, and Render's free plan can't reach it.
-3. Add each person under Authentication > Users, with an email and a password. Under their user metadata set `display_name` to their name, such as `{"display_name": "Dana Lee"}`. With no `display_name`, their email is shown instead. There is no sign-up page and no password reset: do both in the dashboard.
-4. `npm run seed` loads the sample data. It asks you to confirm, naming the database host, because the data is shared.
+3. Under Authentication > Sign In / Providers, turn off "Allow new users to sign up". The backend lets in anyone with an account in the project.
+4. Add each person under Authentication > Users, with an email and a password. Under their user metadata set `display_name` to their name, such as `{"display_name": "Dana Lee"}`. With no `display_name`, their email is shown instead. There is no sign-up page and no password reset: do both in the dashboard.
+5. `npm run seed` loads the sample data. It asks you to confirm, naming the database host, because the data is shared.
 
 ```sh
 npm install
@@ -55,7 +56,7 @@ No Playwright browser download is needed: the tests use the installed Chrome.
 
 ## What's done
 
-- **Backend** (`backend/`): FastAPI with SQLAlchemy Core on Postgres (Supabase), and on SQLite in the tests. Alembic creates the tables when the app starts. Every rule about stages, probabilities, close dates, customer status, deletes, timelines and dashboard figures is in the backend and covered by pytest (138 tests, 99% line coverage). Every route but `GET /api/health` needs a Supabase token, checked against Supabase's public keys.
+- **Backend** (`backend/`): FastAPI with SQLAlchemy Core on Postgres (Supabase), and on SQLite in the tests. Alembic creates the tables when the app starts. Every rule about stages, probabilities, close dates, customer status, deletes, timelines and dashboard figures is in the backend and covered by pytest (145 tests, 99% line coverage). Every route but `GET /api/health` needs a Supabase token, checked against Supabase's public keys.
 - **Frontend** (`frontend/`): React with Vite, TanStack Query and Table, Recharts, dnd-kit, Radix, cmdk and sonner. The dashboard, organizations, contacts, deals and pipeline screens follow mockup C. 277 Vitest tests, with 99% line coverage. It signs in with Supabase Auth (`src/auth/`), shows a top bar with search and the user menu, and who added each record.
 - **Theme**: Light, Dark or System, chosen in the user menu and kept in `localStorage` (`accountable-theme`). Light is the default.
 - **End to end** (`e2e/`): 63 Playwright tests, one or more for each success criterion a browser can check. Each fails on any browser console error.

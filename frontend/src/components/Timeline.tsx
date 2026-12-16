@@ -88,7 +88,7 @@ function ActivityEntry({ entry, showDeal, onEdit, onDelete }: EntryProps) {
         <p className="tl-text">{entry.description}</p>
         <div className="tl-meta">
           <span className="mono">{formatDateTime(entry.at)}</span>
-          <AddedBy addedBy={entry.added_by!} changedBy={entry.changed_by!} />
+          <AddedBy addedBy={entry.added_by!} changedBy={entry.changed_by} />
           {showDeal && entry.deal && <Link to={`/deals/${entry.deal.id}`}>{entry.deal.name}</Link>}
         </div>
         {entry.follow_up_date && (

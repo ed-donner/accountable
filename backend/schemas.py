@@ -3,7 +3,9 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, model_validator
+
+from backend.rules import changed_by_other
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 Status = Literal["lead", "qualified", "customer"]
@@ -17,10 +19,15 @@ MAX_VALUE = 1_000_000_000_000
 
 
 class Who(BaseModel):
-    """Who added and last changed a record, by the name they had then. Read from the stored columns."""
+    """Who added a record, and who else changed it last, by the names they had then."""
 
-    added_by: str = Field(validation_alias="created_by_name")
-    changed_by: str = Field(validation_alias="updated_by_name")
+    added_by: str
+    changed_by: str | None
+
+    @model_validator(mode="before")
+    @classmethod
+    def from_columns(cls, row):
+        return {**row, "added_by": row["created_by_name"], "changed_by": changed_by_other(row)}
 
 
 class Ref(BaseModel):

@@ -295,6 +295,18 @@ def build_sample_data(today: date) -> dict[str, list[dict]]:
 TABLES = [db.organizations, db.contacts, db.deals, db.stage_changes, db.activities]
 
 
+def sequence_resets() -> list:
+    """Statements that move each table's id counter past its highest id (Postgres only).
+
+    The sample rows are inserted with explicit ids, which doesn't advance Postgres's counter,
+    so the next new record would reuse id 1, 2, 3 and collide.
+    """
+    return [
+        select(func.setval(func.pg_get_serial_sequence(t.name, "id"), select(func.max(t.c.id)).scalar_subquery()))
+        for t in TABLES
+    ]
+
+
 def reset(engine: Engine, today: date) -> None:
     """Delete every record and insert the sample data, in one transaction."""
     data = build_sample_data(today)
@@ -303,6 +315,9 @@ def reset(engine: Engine, today: date) -> None:
             conn.execute(delete(table))
         for table in TABLES:
             conn.execute(insert(table), data[table.name])
+        if conn.dialect.name == "postgresql":
+            for statement in sequence_resets():
+                conn.execute(statement)
 
 
 def is_empty(engine: Engine) -> bool:

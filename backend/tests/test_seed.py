@@ -93,6 +93,16 @@ def test_sample_records_show_sample_data_as_added_and_changed():
 POSTGRES = db.make_engine("postgresql://user:pw@db.example.co:5432/postgres")
 
 
+def test_postgres_id_counters_are_moved_past_the_sample_ids():
+    from sqlalchemy.dialects import postgresql
+
+    sql = [str(s.compile(dialect=postgresql.dialect())) for s in seed.sequence_resets()]
+    assert len(sql) == 5
+    for statement, table in zip(sql, seed.TABLES, strict=True):
+        assert "setval(pg_get_serial_sequence(%(" in statement
+        assert f"max({table.name}.id)" in statement
+
+
 def never_asked(question):
     raise AssertionError(f"Asked: {question}")
 

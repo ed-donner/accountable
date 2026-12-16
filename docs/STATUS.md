@@ -6,7 +6,7 @@ Build: `docs/changes/mvp/plan.md` is built, all seven phases, with every test in
 
 Dark mode: `docs/changes/dark-mode/plan.md` is built, all four phases, with every test in its Proof section passing. Screenshots of the dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
 
-Multi-user: `docs/changes/multi-user/plan.md` is built: sign-in with Supabase Auth, the Postgres database with migrations, who added and last changed each record, search, the user menu with Light, Dark and System, and FastAPI serving the built app for Render. Every automated test in its Proof section passes (138 pytest, 277 Vitest, 62 Playwright). What still needs a person with the Supabase and Render accounts is under "Checks that need Supabase or Render" below.
+Multi-user: `docs/changes/multi-user/plan.md` is built: sign-in with Supabase Auth, the Postgres database with migrations, who added and last changed each record, search, the user menu with Light, Dark and System, and FastAPI serving the built app for Render. Every automated test in its Proof section passes (139 pytest, 278 Vitest, 63 Playwright). What still needs a person with the Supabase and Render accounts is under "Checks that need Supabase or Render" below.
 
 ## Install and run
 
@@ -58,7 +58,7 @@ No Playwright browser download is needed: the tests use the installed Chrome.
 - **Backend** (`backend/`): FastAPI with SQLAlchemy Core on Postgres (Supabase), and on SQLite in the tests. Alembic creates the tables when the app starts. Every rule about stages, probabilities, close dates, customer status, deletes, timelines and dashboard figures is in the backend and covered by pytest (138 tests, 99% line coverage). Every route but `GET /api/health` needs a Supabase token, checked against Supabase's public keys.
 - **Frontend** (`frontend/`): React with Vite, TanStack Query and Table, Recharts, dnd-kit, Radix, cmdk and sonner. The dashboard, organizations, contacts, deals and pipeline screens follow mockup C. 277 Vitest tests, with 99% line coverage. It signs in with Supabase Auth (`src/auth/`), shows a top bar with search and the user menu, and who added each record.
 - **Theme**: Light, Dark or System, chosen in the user menu and kept in `localStorage` (`accountable-theme`). Light is the default.
-- **End to end** (`e2e/`): 62 Playwright tests, one or more for each success criterion a browser can check. Each fails on any browser console error.
+- **End to end** (`e2e/`): 63 Playwright tests, one or more for each success criterion a browser can check. Each fails on any browser console error.
 - **Subagents** (`.claude/agents/`), both on Sonnet and neither changes code: `reviewer` reviews the branch with `docs/REVIEW.md` and reports findings by severity. `ui-check` starts from `npm run dev:ui-check`, screenshots the sign-in screen, the top bar, the search and each page with the Playwright MCP into `.playwright-mcp/` and reports anything off-brand or broken.
 
 ## Notes for whoever picks this up
@@ -143,12 +143,12 @@ Each success criterion in `docs/changes/mvp/intent.md`, and what shows it's met.
 
 ### Checks that need Supabase or Render
 
-Not done yet, because they need the accounts. Each is a person's job:
+What needs a person with the accounts. The first three are done; the rest are not:
 
-- **Phase 0 proofs with a real token**: that a token from Supabase for one of your people verifies against the project's public keys (`backend/auth.py` expects ES256 or RS256 keys at `SUPABASE_URL/auth/v1/.well-known/jwks.json`, issuer `SUPABASE_URL/auth/v1`, audience `authenticated`) and shows `display_name`. The unit tests prove the code with a locally made key; only a real token proves Supabase's side.
-- **Phase 1 walk-through**: `npm run seed` (confirm), `npm run dev`, sign in as two people and as one with no `display_name`, add and edit records, and see "Added by" and "Last changed by".
-- **Postgres is not SQLite**: the tests never run on Postgres. In the walk-through, watch for sorting by name (Postgres ignores case, SQLite doesn't), the type of a `SUM` and a value too large for a column. Any difference found gets a test.
-- **Phase 4**: the built app on this computer, then on Render's onrender.com address, including the first visit after it has slept. `render.yaml` is untested: if Render's Python service has no Node or no uv, switch to a Dockerfile.
+- **Done:** sign-in against real Supabase tokens works (so they verify against the project's public keys), and a user with no `display_name` shows their email. Checked by hand.
+- **Done:** the Phase 1 walk-through on Supabase (seed, sign in as several people, add and edit records, who added and changed).
+- **Postgres is not SQLite**: the tests never run on Postgres. One difference has been found already: seeding left each table's id counter at 1, so new records collided with sample ones. Fixed in `backend/seed.py`; re-run `npm run seed` on a database seeded before the fix. In the walk-through, watch for sorting by name (Postgres ignores case, SQLite doesn't), the type of a `SUM` and a value too large for a column. Any difference found gets a test.
+- **Phase 4, built app on this computer:** done by hand (`npm run build`, `npm run start:local`, every section). **Still to do:** the deploy to Render, and the first visit after it has slept. `render.yaml` is untested: if Render's Python service has no Node or no uv, switch to a Dockerfile.
 - **ui-check** over every page and the sign-in screen in both modes, with `npm run dev:ui-check` running, and then `docs/REVIEW.md` and `docs/IMPROVE.md` before the merge.
 
 ## Sign-off

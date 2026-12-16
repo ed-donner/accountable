@@ -37,6 +37,16 @@ describe('SearchBox', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
   })
 
+  test('tells screen readers the panel is open only while it shows', async () => {
+    const { user, box } = show({ 'GET /api/search?q=acme': all })
+    expect(box).toHaveAttribute('aria-expanded', 'false')
+    await user.type(box, 'acme')
+    await screen.findByRole('listbox')
+    expect(box).toHaveAttribute('aria-expanded', 'true')
+    await user.keyboard('{Escape}')
+    expect(box).toHaveAttribute('aria-expanded', 'false')
+  })
+
   test('groups results as Organizations, Contacts, Deals with secondary text and the deal’s stage chip', async () => {
     const { user, box } = show({ 'GET /api/search?q=acme': all })
     await user.type(box, 'acme')

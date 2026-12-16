@@ -1,7 +1,7 @@
 import * as Popover from '@radix-ui/react-popover'
 import { Command } from 'cmdk'
 import { Search } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ComponentProps } from 'react'
 import { useNavigate } from 'react-router'
 import { StageChip } from '../components/StageChip'
 import type { Hit } from './types'
@@ -16,6 +16,11 @@ const GROUPS: { kind: Kind; heading: string }[] = [
   { kind: 'deals', heading: 'Deals' },
 ]
 
+/** The input cmdk fills in. It says whether the panel shows; cmdk alone always says it does. */
+function ExpandedInput({ expanded, ...props }: ComponentProps<'input'> & { expanded: boolean }) {
+  return <input {...props} role="combobox" aria-controls={props['aria-controls']} aria-expanded={expanded} />
+}
+
 /** The top bar's search: matches names as you type, in a panel of results grouped by kind. */
 export function SearchBox() {
   const [text, setText] = useState('')
@@ -26,6 +31,7 @@ export function SearchBox() {
 
   const typed = text.trim() !== ''
   const empty = data && GROUPS.every(({ kind }) => data[kind].length === 0)
+  const shown = open && typed && data !== undefined
   const show = (value: boolean) => setOpen(value && typed)
 
   const choose = (kind: Kind, hit: Hit) => {
@@ -35,11 +41,12 @@ export function SearchBox() {
 
   return (
     <Command shouldFilter={false} label="Search" className="top-search">
-      <Popover.Root open={open && typed && data !== undefined} onOpenChange={setOpen}>
+      <Popover.Root open={shown} onOpenChange={setOpen}>
         <Popover.Anchor asChild>
           <div className="search-field" ref={field}>
             <Search size={16} aria-hidden />
             <Command.Input
+              asChild
               className="search-input"
               aria-label="Search"
               placeholder="Search organizations, contacts and deals"
@@ -50,7 +57,9 @@ export function SearchBox() {
               }}
               onFocus={() => show(true)}
               onClick={() => show(true)}
-            />
+            >
+              <ExpandedInput expanded={shown} />
+            </Command.Input>
           </div>
         </Popover.Anchor>
         <Popover.Content

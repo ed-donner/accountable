@@ -49,7 +49,7 @@ test('a stage change made by dragging shows in the timeline and recent activity'
   await page.goto('/')
   const recent = page.getByRole('region', { name: 'Recent activity' })
   const latest = recent.locator('tbody tr').filter({ hasText: deal.name })
-  await expect(latest.getByLabel('Moved from qualified to proposal')).toBeVisible()
+  await expect(latest.getByLabel('Moved from Qualified to Proposal')).toBeVisible()
 })
 
 test('edit and delete an activity', async ({ page, request }) => {

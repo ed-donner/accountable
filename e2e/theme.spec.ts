@@ -109,6 +109,14 @@ test.describe('signed out', () => {
   })
 })
 
+test('a table’s search placeholder is readable in dark mode', async ({ page }) => {
+  await openDashboard(page)
+  await choose(page, 'Dark')
+  await page.goto('/deals')
+  const placeholder = await page.getByRole('searchbox').evaluate((el) => getComputedStyle(el, '::placeholder').color)
+  expect(placeholder).toBe('rgb(138, 163, 171)')
+})
+
 test('dialogs, the search panel and the menu follow the mode', async ({ page }) => {
   await openDashboard(page)
   await choose(page, 'Dark')

@@ -27,6 +27,9 @@
   color: var(--ink);
   font-size: 14px;
 }
+.search input::placeholder {
+  color: var(--muted);
+}
 .search:focus-within {
   outline: 2px solid var(--focus);
   outline-offset: 0;

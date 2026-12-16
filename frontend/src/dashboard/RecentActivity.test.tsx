@@ -57,7 +57,7 @@ describe('RecentActivity', () => {
     expect(on).toHaveTextContent('Ada Lovelace')
     expect(when).toHaveTextContent('2 hours ago')
     expect(within(note).getByRole('link')).toHaveAttribute('href', '/contacts/7')
-    expect(within(move).getByLabelText('Moved from proposal to won')).toHaveTextContent('Proposal → Won')
+    expect(within(move).getByLabelText('Moved from Proposal to Won')).toHaveTextContent('Proposal → Won')
     expect(within(move).getByRole('link', { name: 'Big order' })).toHaveAttribute('href', '/deals/5')
     expect(move).toHaveTextContent('Yesterday')
     expect(within(orphan).queryByRole('link')).not.toBeInTheDocument()

@@ -223,6 +223,10 @@ Departures while building:
 - **Part H.** The top bar's search is `.top-search`: `.search` is the tables' search box.
 - **Part J.** The browser is signed in by its stored session (`storageState`), and the `request` helpers by an override of the `request` fixture in `e2e/fixtures.ts`, not by `extraHTTPHeaders` (which would also override the app's own header and make expired-token tests impossible). `fixtures.ts` also gains an `expectedErrors` option for console errors a test provokes on purpose. The fake Supabase sign-in is `e2e/fake-supabase.ts` on port 54321, the dummy `SUPABASE_URL`, not on the backend's port. `dev:ui-check` deletes `data/ui-check-session.json` when it stops, because gitleaks scans git-ignored files and the file holds a signed token.
 
+Found on Supabase, and fixed:
+
+- **Id counters after seeding.** The seed inserts rows with explicit ids, which doesn't advance Postgres's counter, so the first new record collided with a seeded one (`duplicate key value violates unique constraint "deals_pkey"`). `seed.reset` now moves each table's counter past its highest id on Postgres (`seed.sequence_resets`, tested by compiling the statements for Postgres; the effect itself is only proven by running the seed on Supabase).
+
 ## Proof
 
 ### Backend unit tests (pytest, `backend/tests/`)

@@ -3,6 +3,7 @@ import type { Dashboard, TimelineEntry } from '../api/types'
 import { StageChip } from '../components/StageChip'
 import { TypeIcon } from '../components/TypeIcon'
 import { formatWhen } from '../lib/format'
+import { STAGE } from '../lib/stages'
 
 function On({ entry }: { entry: TimelineEntry }) {
   if (entry.deal) return <Link to={`/deals/${entry.deal.id}`}>{entry.deal.name}</Link>
@@ -34,7 +35,10 @@ export function RecentActivity({ recent }: { recent: Dashboard['recent'] }) {
               <tr key={`${e.kind}${e.id}`}>
                 <td>
                   {e.kind === 'stage_change' ? (
-                    <span className="what" aria-label={`Moved from ${e.from_stage} to ${e.to_stage}`}>
+                    <span
+                      className="what"
+                      aria-label={`Moved from ${STAGE[e.from_stage!].label} to ${STAGE[e.to_stage!].label}`}
+                    >
                       <TypeIcon type="stage" /> <StageChip stage={e.from_stage!} /> → <StageChip stage={e.to_stage!} />
                     </span>
                   ) : (

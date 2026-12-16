@@ -54,7 +54,7 @@ The look follows mockup C, "Command center" (`docs/mockups/c-command.html` and i
 ## Layout
 
 - The icon rail is 76 px wide and Midnight. The Accountable logo (a Sea Green rounded square with an "A") is at the top, then an icon with a small Sea Mist label for each section. The current section's icon sits on a Sea Green tile.
-- The top bar is 64 px high, on the page background, with no outline and no line under it. The search box is a white field in light mode and a black one in dark mode, rounded 12 px with no outline. Its results panel and the user menu are rounded panels like the cards, in the same colors. The user button is a Sea Green circle with Midnight initials in both modes.
+- The top bar is 64 px high, on the page background, with no outline and no line under it. The search box is a white field in light mode and a black one in dark mode, rounded 12 px with no outline. Its results panel and the user menu are rounded panels like the cards, in the same colors. In dark mode they keep a faint light ring and a shadow, unlike cards, so that they stand out from the black cards beneath them. The user button is a Sea Green circle with Midnight initials in both modes.
 - Midnight bands use Sea Mist for labels and white for figures. They're used only for the dashboard's summary and the pipeline's stage strip.
 - The content area is a 12-column grid with 18 px gaps. The dashboard has:
   - the summary band across the top

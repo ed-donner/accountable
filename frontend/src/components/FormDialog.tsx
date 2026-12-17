@@ -1,6 +1,8 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { toast } from 'sonner'
+import { errorText } from '../i18n/errorText'
+import { useT } from '../i18n/useT'
 import { useReturnFocus } from './useReturnFocus'
 
 type Props = {
@@ -21,13 +23,14 @@ export function FormDialog({
   open,
   onOpenChange,
   title,
-  submitLabel = 'Save',
+  submitLabel,
   successMessage,
   onSubmit,
   initialFocus,
   children,
 }: Props) {
-  const [error, setError] = useState<string | null>(null)
+  const { t } = useT()
+  const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const returnFocus = useReturnFocus()
 
@@ -47,7 +50,7 @@ export function FormDialog({
       change(false)
       toast(successMessage)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong. Try again.')
+      setError(e)
     } finally {
       setBusy(false)
     }
@@ -71,20 +74,20 @@ export function FormDialog({
         >
           <Dialog.Title>{title}</Dialog.Title>
           <form onSubmit={submit} noValidate>
-            {error && (
+            {error !== null && (
               <div className="form-error" role="alert">
-                {error}
+                {errorText(error, t)}
               </div>
             )}
             {children}
             <div className="dialog-actions">
               <Dialog.Close asChild>
                 <button type="button" className="btn ghost">
-                  Cancel
+                  {t('common.cancel')}
                 </button>
               </Dialog.Close>
               <button type="submit" className="btn" disabled={busy}>
-                {submitLabel}
+                {submitLabel ?? t('common.save')}
               </button>
             </div>
           </form>

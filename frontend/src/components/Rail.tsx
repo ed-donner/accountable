@@ -1,19 +1,22 @@
-import { Building2, DollarSign, LayoutGrid, SquareKanban, Users } from 'lucide-react'
+import { Building2, DollarSign, LayoutGrid, SquareKanban, Users, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
+import type { MessageKey } from '../i18n/catalogs/en'
+import { useT } from '../i18n/useT'
 import './Rail.css'
 
-const ITEMS = [
-  { to: '/', label: 'Home', icon: LayoutGrid, end: true },
-  { to: '/organizations', label: 'Orgs', icon: Building2 },
-  { to: '/contacts', label: 'Contacts', icon: Users },
-  { to: '/deals', label: 'Deals', icon: DollarSign },
-  { to: '/pipeline', label: 'Pipeline', icon: SquareKanban },
+const ITEMS: { to: string; label: MessageKey; icon: LucideIcon; end?: boolean }[] = [
+  { to: '/', label: 'nav.home', icon: LayoutGrid, end: true },
+  { to: '/organizations', label: 'nav.organizations', icon: Building2 },
+  { to: '/contacts', label: 'nav.contacts', icon: Users },
+  { to: '/deals', label: 'nav.deals', icon: DollarSign },
+  { to: '/pipeline', label: 'nav.pipeline', icon: SquareKanban },
 ]
 
 /** The slim Midnight icon rail linking to the five sections. */
 export function Rail() {
+  const { t } = useT()
   return (
-    <nav className="rail" aria-label="Sections">
+    <nav className="rail" aria-label={t('nav.sections')}>
       <span className="rail-logo" aria-label="Accountable">
         A
       </span>
@@ -22,7 +25,7 @@ export function Rail() {
           <span className="rail-tile">
             <Icon size={20} strokeWidth={1.75} aria-hidden />
           </span>
-          <small>{label}</small>
+          <small>{t(label)}</small>
         </NavLink>
       ))}
     </nav>

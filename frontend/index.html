@@ -12,6 +12,8 @@
       const theme = localStorage.getItem('accountable-theme')
       const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
       document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      const language = localStorage.getItem('accountable-language')
+      if (['en', 'es', 'fr', 'de', 'nl'].includes(language)) document.documentElement.lang = language
     </script>
     <link rel="stylesheet" href="/src/styles/tokens.css" />
     <link rel="stylesheet" href="/src/styles/global.css" />

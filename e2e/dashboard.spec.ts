@@ -26,7 +26,9 @@ test('hovering a funnel band shows its tooltip', async ({ page }) => {
 
 test('the funnel still fits its panel after the window is resized', async ({ page }) => {
   const fill = () =>
-    page.getByTestId('funnel').evaluate((box) => Math.round(box.querySelector('svg')!.getBoundingClientRect().width - box.clientWidth))
+    page
+      .getByTestId('funnel')
+      .evaluate((box) => Math.round(box.querySelector('svg')!.getBoundingClientRect().width - box.clientWidth))
   await expect.poll(fill).toBe(0)
   for (const width of [1280, 1700]) {
     const before = await page.getByTestId('funnel').evaluate((box) => box.clientWidth)

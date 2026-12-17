@@ -16,6 +16,7 @@ import {
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, Ellipsis, Pencil, Search, Trash2 } from 'lucide-react'
 import { useMemo, useState, type MouseEvent, type ReactNode } from 'react'
+import { useT } from '../i18n/useT'
 import './DataTable.css'
 
 const features = tableFeatures({
@@ -42,7 +43,7 @@ export type Column<T> = {
 type Props<T extends RowData> = {
   data: T[]
   columns: Column<T>[]
-  noun: string
+  noun: 'organization' | 'contact' | 'deal'
   defaultSort: { id: string; desc?: boolean }
   onOpen: (row: T) => void
   onEdit?: (row: T) => void
@@ -61,6 +62,7 @@ export function DataTable<T extends RowData>({
   onDelete,
   toolbar,
 }: Props<T>) {
+  const { t } = useT()
   const [sorting, setSorting] = useState<SortingState>([{ id: defaultSort.id, desc: !!defaultSort.desc }])
   const [globalFilter, setGlobalFilter] = useState('')
   const tableColumns = useMemo(() => columns.map(toColumnDef), [columns])
@@ -91,8 +93,8 @@ export function DataTable<T extends RowData>({
           <Search size={15} aria-hidden />
           <input
             type="search"
-            placeholder={`Search ${noun}s`}
-            aria-label={`Search ${noun}s`}
+            placeholder={t(`table.search.${noun}`)}
+            aria-label={t(`table.search.${noun}`)}
             value={globalFilter}
             onChange={(e) => setGlobalFilter(e.target.value)}
           />
@@ -113,13 +115,13 @@ export function DataTable<T extends RowData>({
                   >
                     <button type="button" className="sort" onClick={header.column.getToggleSortingHandler()}>
                       <table.FlexRender header={header} />
-                      {sorted === 'asc' && <ArrowUp size={13} aria-label="ascending" />}
-                      {sorted === 'desc' && <ArrowDown size={13} aria-label="descending" />}
+                      {sorted === 'asc' && <ArrowUp size={13} aria-label={t('common.ascending')} />}
+                      {sorted === 'desc' && <ArrowDown size={13} aria-label={t('common.descending')} />}
                     </button>
                   </th>
                 )
               })}
-              {hasActions && <th aria-label="Actions" className="actions-col" />}
+              {hasActions && <th aria-label={t('common.actions')} className="actions-col" />}
             </tr>
           ))}
         </thead>
@@ -148,14 +150,14 @@ export function DataTable<T extends RowData>({
       </table>
       {data.length === 0 && (
         <div className="empty">
-          <p className="serif">No {noun}s yet</p>
-          <p>Add the first one with the button above.</p>
+          <p className="serif">{t(`table.empty.${noun}`)}</p>
+          <p>{t('table.emptyHint')}</p>
         </div>
       )}
       {data.length > 0 && rows.length === 0 && (
         <div className="empty">
-          <p className="serif">No matches</p>
-          <p>Nothing matches “{globalFilter}”. Try another search.</p>
+          <p className="serif">{t('common.noMatches')}</p>
+          <p>{t('table.noMatchesHint', { query: globalFilter })}</p>
         </div>
       )}
     </div>
@@ -179,21 +181,22 @@ function toColumnDef<T extends RowData>(column: Column<T>): ColumnDef<typeof fea
 }
 
 function RowActions({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () => void }) {
+  const { t } = useT()
   return (
     <Menu.Root modal={false}>
-      <Menu.Trigger className="icon-btn" aria-label="Actions">
+      <Menu.Trigger className="icon-btn" aria-label={t('common.actions')}>
         <Ellipsis size={18} />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content className="menu" align="end" sideOffset={4}>
           {onEdit && (
             <Menu.Item className="menu-item" onSelect={onEdit}>
-              <Pencil size={14} /> Edit
+              <Pencil size={14} /> {t('common.edit')}
             </Menu.Item>
           )}
           {onDelete && (
             <Menu.Item className="menu-item danger" onSelect={onDelete}>
-              <Trash2 size={14} /> Delete
+              <Trash2 size={14} /> {t('common.delete')}
             </Menu.Item>
           )}
         </Menu.Content>

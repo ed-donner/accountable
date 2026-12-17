@@ -1,20 +1,23 @@
 import { Link, useNavigate } from 'react-router'
 import type { Deal } from '../api/types'
-import { formatDate, money } from '../lib/format'
+import { useFormat } from '../i18n/useFormat'
+import { useT } from '../i18n/useT'
 import { StageChip } from './StageChip'
 
 /** A small table of deals on a detail page. */
 export function DealList({ deals }: { deals: Deal[] }) {
   const navigate = useNavigate()
-  if (deals.length === 0) return <p className="panel-empty">No deals yet.</p>
+  const { t } = useT()
+  const { money, formatDate } = useFormat()
+  if (deals.length === 0) return <p className="panel-empty">{t('dealList.empty')}</p>
   return (
     <table className="small-table">
       <thead>
         <tr>
-          <th>Name</th>
-          <th>Stage</th>
-          <th className="num">Value</th>
-          <th className="num">Close date</th>
+          <th>{t('dealList.name')}</th>
+          <th>{t('dealList.stage')}</th>
+          <th className="num">{t('dealList.value')}</th>
+          <th className="num">{t('dealList.closeDate')}</th>
         </tr>
       </thead>
       <tbody>
@@ -32,7 +35,7 @@ export function DealList({ deals }: { deals: Deal[] }) {
             <td className="num" style={d.late ? { color: 'var(--raspberry-text)', fontWeight: 600 } : undefined}>
               {d.late && (
                 <span className="late-chip" style={{ marginRight: 6 }}>
-                  Late
+                  {t('common.late')}
                 </span>
               )}
               {formatDate(d.close_date)}

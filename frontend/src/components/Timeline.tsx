@@ -6,7 +6,9 @@ import type { TimelineEntry } from '../api/types'
 import { AddedBy } from './AddedBy'
 import { ActivityForm } from '../forms/ActivityForm'
 import { activityMessage } from '../forms/deleteMessages'
-import { formatDate, formatDateTime } from '../lib/format'
+import { fill } from '../i18n/fill'
+import { useFormat } from '../i18n/useFormat'
+import { useT } from '../i18n/useT'
 import { ConfirmDialog } from './ConfirmDialog'
 import { StageChip } from './StageChip'
 import { TypeIcon } from './TypeIcon'
@@ -16,6 +18,8 @@ type Props = { entries: TimelineEntry[]; showDeal?: boolean }
 
 /** Activities and stage changes, newest first. Activities can be marked done, edited and deleted. */
 export function Timeline({ entries, showDeal }: Props) {
+  const { t } = useT()
+  const { formatDateTime } = useFormat()
   const [editing, setEditing] = useState<TimelineEntry | null>(null)
   const [deleting, setDeleting] = useState<TimelineEntry | null>(null)
   const remove = useDeleteActivity()
@@ -23,15 +27,15 @@ export function Timeline({ entries, showDeal }: Props) {
   if (entries.length === 0) {
     return (
       <div className="empty">
-        <p className="serif">Nothing here yet</p>
-        <p>Log a call, email or note to start the timeline.</p>
+        <p className="serif">{t('timeline.emptyTitle')}</p>
+        <p>{t('timeline.emptyHint')}</p>
       </div>
     )
   }
 
   return (
     <>
-      <ol className="timeline" aria-label="Timeline">
+      <ol className="timeline" aria-label={t('timeline.label')}>
         {entries.map((entry) =>
           entry.kind === 'activity' ? (
             <ActivityEntry
@@ -48,7 +52,10 @@ export function Timeline({ entries, showDeal }: Props) {
               </span>
               <div className="tl-body">
                 <div className="tl-stage">
-                  Moved from <StageChip stage={entry.from_stage!} /> to <StageChip stage={entry.to_stage!} />
+                  {fill(t('timeline.moved'), {
+                    from: <StageChip stage={entry.from_stage!} />,
+                    to: <StageChip stage={entry.to_stage!} />,
+                  })}
                 </div>
                 <div className="tl-meta">
                   <span className="mono">{formatDateTime(entry.at)}</span>
@@ -64,9 +71,9 @@ export function Timeline({ entries, showDeal }: Props) {
         <ConfirmDialog
           open
           onOpenChange={() => setDeleting(null)}
-          title="Delete activity"
-          message={activityMessage(deleting.type!).message}
-          successMessage="Activity deleted"
+          title={t('activity.deleteTitle')}
+          message={activityMessage(t, deleting.type!).message}
+          successMessage={t('activity.deleted')}
           onConfirm={() => remove.mutateAsync(deleting.id)}
         />
       )}
@@ -77,6 +84,8 @@ export function Timeline({ entries, showDeal }: Props) {
 type EntryProps = { entry: TimelineEntry; showDeal?: boolean; onEdit: () => void; onDelete: () => void }
 
 function ActivityEntry({ entry, showDeal, onEdit, onDelete }: EntryProps) {
+  const { t } = useT()
+  const { formatDate, formatDateTime } = useFormat()
   const save = useSaveActivity()
   const tone = entry.done ? 'done' : (entry.follow_up_state ?? '')
   return (
@@ -97,19 +106,21 @@ function ActivityEntry({ entry, showDeal, onEdit, onDelete }: EntryProps) {
               type="checkbox"
               checked={entry.done}
               onChange={(e) => save.mutate({ id: entry.id, data: { done: e.target.checked } })}
-              aria-label={`Follow-up done: ${entry.description}`}
+              aria-label={t('timeline.followUpDone', { description: entry.description ?? '' })}
             />
-            Follow up <span className="mono">{formatDate(entry.follow_up_date)}</span>
-            {entry.done && <span className="muted">· Done</span>}
-            {!entry.done && entry.follow_up_state === 'overdue' && <span className="late-chip">Overdue</span>}
+            {fill(t('timeline.followUp'), { date: <span className="mono">{formatDate(entry.follow_up_date)}</span> })}
+            {entry.done && <span className="muted">· {t('timeline.done')}</span>}
+            {!entry.done && entry.follow_up_state === 'overdue' && (
+              <span className="late-chip">{t('timeline.overdue')}</span>
+            )}
           </label>
         )}
       </div>
       <div className="tl-actions">
-        <button type="button" className="icon-btn" aria-label="Edit activity" onClick={onEdit}>
+        <button type="button" className="icon-btn" aria-label={t('activity.editTitle')} onClick={onEdit}>
           <Pencil size={15} />
         </button>
-        <button type="button" className="icon-btn" aria-label="Delete activity" onClick={onDelete}>
+        <button type="button" className="icon-btn" aria-label={t('activity.deleteTitle')} onClick={onDelete}>
           <Trash2 size={15} />
         </button>
       </div>

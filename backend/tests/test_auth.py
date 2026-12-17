@@ -44,7 +44,7 @@ def test_every_route_but_health_needs_a_token(app, anonymous_client):
 def test_a_bad_token_is_refused(anonymous_client, token):
     response = anonymous_client.get("/api/organizations", headers=bearer(token))
     assert response.status_code == 401
-    assert response.json() == {"detail": "Sign in to continue."}
+    assert response.json()["detail"] == "Sign in to continue."
 
 
 def test_a_header_that_is_not_a_bearer_token_is_refused(anonymous_client):
@@ -97,7 +97,7 @@ def test_unreachable_signing_keys_are_not_reported_as_a_bad_token(app, anonymous
     app.state.verifier = auth.supabase_verifier("https://abc.supabase.co", UnreachableKeys())
     response = anonymous_client.get("/api/organizations", headers=bearer(make_token()))
     assert response.status_code == 503
-    assert response.json() == {"detail": "Can't check your sign-in just now. Try again."}
+    assert response.json()["detail"] == "Can't check your sign-in just now. Try again."
 
 
 def test_make_verifier_uses_the_test_key_when_given():

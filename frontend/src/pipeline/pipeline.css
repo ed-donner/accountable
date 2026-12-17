@@ -156,12 +156,18 @@
 .card-line {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 8px;
   margin-top: 6px;
   font: 12px var(--font-mono);
   color: var(--muted);
 }
+.card-line > span {
+  white-space: nowrap;
+}
 .card-line b {
   color: var(--ink);
+  white-space: nowrap;
   font-size: 13px;
 }
 .late-date {

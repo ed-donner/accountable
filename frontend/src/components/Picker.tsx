@@ -2,6 +2,7 @@ import * as Popover from '@radix-ui/react-popover'
 import { Command } from 'cmdk'
 import { Check, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
+import { useT } from '../i18n/useT'
 import './Picker.css'
 
 export type PickerOption = { id: number; label: string; hint?: string; group?: string }
@@ -25,6 +26,7 @@ const NONE = 'none'
  * the surrounding dialog, not in a portal, so it scrolls.
  */
 export function Picker({ id, options, value, onChange, placeholder, noneLabel, invalid }: Props) {
+  const { t } = useT()
   const [open, setOpen] = useState(false)
   const selected = options.find((o) => o.id === value)
   const groups = [...new Set(options.map((o) => o.group ?? ''))]
@@ -46,9 +48,9 @@ export function Picker({ id, options, value, onChange, placeholder, noneLabel, i
             keywords?.join(' ').toLowerCase().includes(search.toLowerCase()) ? 1 : 0
           }
         >
-          <Command.Input className="picker-search" placeholder="Type to search" />
+          <Command.Input className="picker-search" placeholder={t('picker.search')} />
           <Command.List className="picker-list">
-            <Command.Empty className="picker-empty">No matches</Command.Empty>
+            <Command.Empty className="picker-empty">{t('common.noMatches')}</Command.Empty>
             {noneLabel && (
               <Command.Item value={NONE} keywords={[noneLabel]} onSelect={() => choose(null)} className="picker-item">
                 <span className="muted">{noneLabel}</span>

@@ -1,9 +1,10 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { AuthProvider } from './AuthProvider'
 import { supabase } from './supabase'
 import { useAuth } from './useAuth'
+import { render } from '../test/render'
 
 vi.mock('./supabase', () => ({
   supabase: { auth: { onAuthStateChange: vi.fn(), signInWithPassword: vi.fn(), signOut: vi.fn() } },
@@ -100,5 +101,20 @@ describe('AuthProvider', () => {
     act(() => emit('SIGNED_IN', dana))
     act(() => emit('SIGNED_OUT', null))
     expect(screen.getByText(/session has ended/)).toBeInTheDocument()
+  })
+
+  test.each([
+    ['es', 'Correo o contraseña incorrectos', 'Su sesión ha terminado. Inicie sesión de nuevo.'],
+    ['de', 'E-Mail oder Passwort falsch', 'Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.'],
+  ])('writes its messages in the saved language: %s', async (language, wrong, ended) => {
+    localStorage.setItem('accountable-language', language)
+    vi.mocked(supabase.auth.signInWithPassword).mockResolvedValue({ error: {} } as never)
+    const alert = vi.spyOn(window, 'alert').mockImplementation(() => {})
+    show()
+    await userEvent.click(screen.getByRole('button', { name: 'sign in' }))
+    expect(alert).toHaveBeenCalledWith(wrong)
+    act(() => emit('INITIAL_SESSION', dana))
+    act(() => emit('SIGNED_OUT', null))
+    expect(screen.getByText(ended)).toBeInTheDocument()
   })
 })

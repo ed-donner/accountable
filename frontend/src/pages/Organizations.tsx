@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useOrganizations } from '../api/queries'
 import type { Organization } from '../api/types'
@@ -7,14 +7,16 @@ import { DataTable, type Column } from '../components/DataTable'
 import { PageHeader } from '../components/PageHeader'
 import { DeleteOrganization } from '../forms/DeleteDialogs'
 import { OrganizationForm } from '../forms/OrganizationForm'
-import { money, websiteUrl } from '../lib/format'
+import { useFormat } from '../i18n/useFormat'
+import { useT, type Translate } from '../i18n/useT'
+import { websiteUrl, type Format } from '../lib/format'
 
 const NONE: Organization[] = []
 
-const columns: Column<Organization>[] = [
+const makeColumns = (t: Translate, { money }: Format): Column<Organization>[] => [
   {
     id: 'name',
-    header: 'Name',
+    header: t('field.name'),
     value: (o) => o.name,
     cell: (o) => (
       <Link className="cell-name" to={`/organizations/${o.id}`}>
@@ -22,10 +24,10 @@ const columns: Column<Organization>[] = [
       </Link>
     ),
   },
-  { id: 'industry', header: 'Industry', value: (o) => o.industry },
+  { id: 'industry', header: t('field.industry'), value: (o) => o.industry },
   {
     id: 'website',
-    header: 'Website',
+    header: t('field.website'),
     value: (o) => o.website,
     cell: (o) =>
       o.website && (
@@ -34,11 +36,11 @@ const columns: Column<Organization>[] = [
         </a>
       ),
   },
-  { id: 'contacts', header: 'Contacts', value: (o) => o.contact_count, kind: 'number' },
-  { id: 'open_deals', header: 'Open deals', value: (o) => o.open_deal_count, kind: 'number' },
+  { id: 'contacts', header: t('column.contacts'), value: (o) => o.contact_count, kind: 'number' },
+  { id: 'open_deals', header: t('column.openDeals'), value: (o) => o.open_deal_count, kind: 'number' },
   {
     id: 'open_value',
-    header: 'Open value',
+    header: t('column.openValue'),
     value: (o) => o.open_value,
     cell: (o) => money(o.open_value),
     kind: 'number',
@@ -46,6 +48,9 @@ const columns: Column<Organization>[] = [
 ]
 
 export default function Organizations() {
+  const { t } = useT()
+  const format = useFormat()
+  const columns = useMemo(() => makeColumns(t, format), [t, format])
   const { data = NONE, isPending } = useOrganizations()
   const navigate = useNavigate()
   const [form, setForm] = useState<{ organization?: Organization } | null>(null)
@@ -53,9 +58,12 @@ export default function Organizations() {
 
   return (
     <>
-      <PageHeader title="Organizations" subtitle={isPending ? undefined : `${data.length} organizations`}>
+      <PageHeader
+        title={t('page.organizations')}
+        subtitle={isPending ? undefined : t('count.organizations', { count: data.length })}
+      >
         <button type="button" className="btn" onClick={() => setForm({})}>
-          <Plus size={16} /> New organization
+          <Plus size={16} /> {t('organization.new')}
         </button>
       </PageHeader>
       {!isPending && (

@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render } from '@testing-library/react'
+import { render as renderPlain, type RenderResult } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { vi } from 'vitest'
 import { AuthContext, type Auth } from '../auth/useAuth'
 import type { AppUser } from '../auth/user'
+import { I18nProvider } from '../i18n/I18nProvider'
 
 export const ADA: AppUser = { id: 'ada-id', name: 'Ada Tester', email: 'ada@example.com' }
 
@@ -13,6 +14,9 @@ export function TestAuth({ user = ADA, children, ...rest }: Partial<Auth> & { ch
   const auth: Auth = { user, ready: true, notice: null, signIn: async () => null, signOut: async () => {}, ...rest }
   return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>
 }
+
+/** Like Testing Library's `render`, with the app's language provider around it (English unless one is stored). */
+export const render = (element: ReactElement): RenderResult => renderPlain(<I18nProvider>{element}</I18nProvider>)
 
 type Reply = unknown | ((body: unknown) => unknown)
 

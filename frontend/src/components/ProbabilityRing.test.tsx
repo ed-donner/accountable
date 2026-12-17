@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { ProbabilityRing } from './ProbabilityRing'
+import { render } from '../test/render'
 
 describe('ProbabilityRing', () => {
   test('shows the percentage and fills the ring to it', () => {

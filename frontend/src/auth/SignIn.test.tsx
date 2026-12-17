@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
-import { TestAuth } from '../test/render'
+import { TestAuth, render } from '../test/render'
 import { SignIn } from './SignIn'
 
 const show = (signIn = vi.fn().mockResolvedValue(null), notice: string | null = null) =>
@@ -61,5 +61,17 @@ describe('SignIn', () => {
   test('shows why the person is back here', () => {
     show(undefined, 'Your session has ended. Sign in again.')
     expect(screen.getByText('Your session has ended. Sign in again.')).toBeInTheDocument()
+  })
+
+  test.each([
+    ['es', 'Inicie sesión en Accountable', 'Contraseña'],
+    ['fr', 'Connectez-vous à Accountable', 'Mot de passe'],
+    ['de', 'Bei Accountable anmelden', 'Passwort'],
+    ['nl', 'Log in bij Accountable', 'Wachtwoord'],
+  ])('follows the saved language: %s', (language, heading, password) => {
+    localStorage.setItem('accountable-language', language)
+    show(undefined, 'Your session has ended. Sign in again.')
+    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
+    expect(screen.getByLabelText(password)).toBeRequired()
   })
 })

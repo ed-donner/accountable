@@ -76,7 +76,9 @@ test('deleting a deal gives its message', async ({ page, request }) => {
   await page.goto('/deals')
   await page.getByRole('searchbox').fill(name)
   await rowAction(page, name, 'Delete')
-  await expect(page.getByRole('alertdialog')).toContainText(`Delete ${name}? Its 1 activity and its stage history will be deleted.`)
+  await expect(page.getByRole('alertdialog')).toContainText(
+    `Delete ${name}? Its 1 activity and its stage history will be deleted.`,
+  )
   await page.getByRole('button', { name: 'Delete' }).click()
   await expect(page.getByRole('alertdialog')).toBeHidden()
   await page.reload()

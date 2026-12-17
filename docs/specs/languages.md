@@ -9,6 +9,7 @@ The app can be shown in English, Spanish, French, German or Dutch. English is th
 - The user menu has a "Language" section under "Theme". It lists English, Español, Français, Deutsch and Nederlands, each in its own language, so a person can find theirs whatever language is on screen. The current one is marked, the way the current theme is.
 - Choosing one applies at once, with no reload, and keeps the menu open. An open form keeps what was typed in it.
 - The first visit is in English, whatever the browser's own language is. The choice is kept in the browser, for everyone who uses it, not per account, so it's still there after a refresh and after a restart. It isn't saved with the data, so `npm run seed` leaves it alone.
+- Two tabs of the same browser follow each other: a change in one applies in the other at once, even under an open form, which keeps what was typed.
 - The sign-in screen follows the saved choice. It has no language picker of its own, so a browser that hasn't chosen yet sees it in English.
 - A page opens straight in the chosen language, with no flash of English. The page's `lang` attribute is set to it, so screen readers and spell checkers use the right language.
 
@@ -46,5 +47,5 @@ The name "Accountable" and its logo stay as they are.
 ## Layout
 
 - At 1280 pixels wide, no text is cut off in any language and nothing overlaps. Where a translation is longer, the text wraps, or the wording is shortened, before the layout changes.
-- The icon rail is the one part that gets wider: 76 px in English, and in another language as wide as its longest section name needs, up to 100 px. If a name still doesn't fit at 100 px, its wording is shortened.
+- The icon rail is the one part that gets wider: 76 px in English, and in another language as wide as its longest section name needs, up to 100 px (92 px in Spanish and German, 84 px in French). If a name still doesn't fit at 100 px, its wording is shortened.
 - The bundled fonts have every character the five languages use.

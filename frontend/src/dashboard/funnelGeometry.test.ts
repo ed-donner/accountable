@@ -15,7 +15,7 @@ describe('funnelGeometry', () => {
   })
 
   test('share kept after the first stage', () => {
-    expect(funnelGeometry(stages(1000, 830, 415), WIDTH).map((b) => b.kept)).toEqual([null, '83% kept', '50% kept'])
+    expect(funnelGeometry(stages(1000, 830, 415), WIDTH).map((b) => b.kept)).toEqual([null, 83, 50])
   })
 
   test('all stages $0: zero widths, nothing NaN or Infinity', () => {
@@ -32,6 +32,6 @@ describe('funnelGeometry', () => {
   })
 
   test('a $0 stage followed by a non-zero one shows "–"', () => {
-    expect(funnelGeometry(stages(1000, 0, 200), WIDTH).map((b) => b.kept)).toEqual([null, '0% kept', '–'])
+    expect(funnelGeometry(stages(1000, 0, 200), WIDTH).map((b) => b.kept)).toEqual([null, 0, '–'])
   })
 })

@@ -4,7 +4,7 @@ import type { Stage } from '../lib/stages'
 export const BAND_HEIGHT = 30
 export const JOIN_HEIGHT = 12
 export const LABEL_WIDTH = 92
-export const VALUE_WIDTH = 96
+export const VALUE_WIDTH = 112
 
 export type FunnelBand = {
   stage: Stage
@@ -12,8 +12,8 @@ export type FunnelBand = {
   x: number
   y: number
   width: number
-  /** "83% kept" from the stage before, "–" after a $0 stage, null for the first. */
-  kept: string | null
+  /** The whole percent kept from the stage before, "–" after a $0 stage, null for the first. */
+  kept: number | '–' | null
   /** Points of the faint taper down to the next band, if there is one. */
   taper: string | null
 }
@@ -36,7 +36,7 @@ export function funnelGeometry(stages: { stage: Stage; value: number }[], width:
       const bottom = y + BAND_HEIGHT + JOIN_HEIGHT - 2
       taper = `${center - w / 2},${top} ${center + w / 2},${top} ${center + w2 / 2},${bottom} ${center - w2 / 2},${bottom}`
     }
-    const kept = !prev ? null : prev.value > 0 ? `${Math.round((value / prev.value) * 100)}% kept` : '–'
+    const kept = !prev ? null : prev.value > 0 ? Math.round((value / prev.value) * 100) : '–'
     return { stage, value, x: center - w / 2, y, width: w, kept, taper }
   })
 }

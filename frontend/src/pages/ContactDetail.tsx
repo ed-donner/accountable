@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useContact, useContactTimeline } from '../api/queries'
 import { DealList } from '../components/DealList'
 import { AddedBy } from '../components/AddedBy'
+import { useT } from '../i18n/useT'
 import { PageHeader } from '../components/PageHeader'
 import { StatusChip } from '../components/StatusChip'
 import { Timeline } from '../components/Timeline'
@@ -15,6 +16,7 @@ import { NotFound } from './OrganizationDetail'
 import './detail.css'
 
 export default function ContactDetail() {
+  const { t } = useT()
   const id = Number(useParams().id)
   const { data: contact, isError } = useContact(id)
   const { data: timeline } = useContactTimeline(id)
@@ -28,17 +30,17 @@ export default function ContactDetail() {
   return (
     <>
       <Link to="/contacts" className="back">
-        <ChevronLeft size={14} /> Contacts
+        <ChevronLeft size={14} /> {t('page.contacts')}
       </Link>
       <PageHeader title={contact.name} subtitle={<StatusChip status={contact.status} />}>
         <button type="button" className="btn light" onClick={() => setDialog('edit')}>
-          <Pencil size={15} /> Edit
+          <Pencil size={15} /> {t('common.edit')}
         </button>
         <button type="button" className="btn light" onClick={() => setDialog('delete')}>
-          <Trash2 size={15} /> Delete
+          <Trash2 size={15} /> {t('common.delete')}
         </button>
         <button type="button" className="btn" onClick={() => setDialog('activity')}>
-          <Plus size={16} /> Log activity
+          <Plus size={16} /> {t('activity.log')}
         </button>
       </PageHeader>
       <p className="added-by-line">
@@ -47,29 +49,29 @@ export default function ContactDetail() {
       <div className="detail-grid">
         <div className="detail-stack">
           <section className="panel">
-            <h2>Details</h2>
+            <h2>{t('detail.details')}</h2>
             <dl className="facts">
-              <dt>Organization</dt>
+              <dt>{t('field.organization_id')}</dt>
               <dd>
                 {contact.organization_id ? (
                   <Link to={`/organizations/${contact.organization_id}`}>{contact.organization_name}</Link>
                 ) : (
-                  'No organization'
+                  t('form.noOrganization')
                 )}
               </dd>
-              <dt>Job title</dt>
+              <dt>{t('field.job_title')}</dt>
               <dd>{contact.job_title || '–'}</dd>
-              <dt>Email</dt>
+              <dt>{t('field.email')}</dt>
               <dd>{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : '–'}</dd>
-              <dt>Phone</dt>
+              <dt>{t('field.phone')}</dt>
               <dd className="mono">{contact.phone || '–'}</dd>
             </dl>
           </section>
           <section className="panel">
             <div className="panel-head">
-              <h2>Deals</h2>
+              <h2>{t('page.deals')}</h2>
               <button type="button" className="btn light small" onClick={() => setDialog('deal')}>
-                <Plus size={14} /> New deal
+                <Plus size={14} /> {t('deal.new')}
               </button>
             </div>
             <DealList deals={contact.deals} />
@@ -78,8 +80,8 @@ export default function ContactDetail() {
         <section className="panel">
           <div className="panel-head">
             <div>
-              <h2>Timeline</h2>
-              <p className="sub">Activities on this contact and their deals, newest first</p>
+              <h2>{t('timeline.label')}</h2>
+              <p className="sub">{t('detail.contactTimelineSub')}</p>
             </div>
           </div>
           {timeline && <Timeline entries={timeline} showDeal />}

@@ -1,6 +1,8 @@
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { errorText } from '../i18n/errorText'
+import { useT } from '../i18n/useT'
 import { useReturnFocus } from './useReturnFocus'
 
 type Props = {
@@ -16,7 +18,8 @@ type Props = {
 
 /** Asks before deleting, and says what happens to linked records. */
 export function ConfirmDialog({ open, onOpenChange, title, message, refused, successMessage, onConfirm }: Props) {
-  const [error, setError] = useState<string | null>(null)
+  const { t } = useT()
+  const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const returnFocus = useReturnFocus()
 
@@ -28,7 +31,7 @@ export function ConfirmDialog({ open, onOpenChange, title, message, refused, suc
       onOpenChange(false)
       if (successMessage) toast(successMessage)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong. Try again.')
+      setError(e)
     } finally {
       setBusy(false)
     }
@@ -41,19 +44,19 @@ export function ConfirmDialog({ open, onOpenChange, title, message, refused, suc
         <AlertDialog.Content className="dialog narrow" onCloseAutoFocus={returnFocus}>
           <AlertDialog.Title>{title}</AlertDialog.Title>
           <AlertDialog.Description className="message">{message}</AlertDialog.Description>
-          {error && (
+          {error !== null && (
             <div className="form-error" role="alert">
-              {error}
+              {errorText(error, t)}
             </div>
           )}
           <div className="dialog-actions">
             {refused ? (
-              <AlertDialog.Cancel className="btn">Close</AlertDialog.Cancel>
+              <AlertDialog.Cancel className="btn">{t('common.close')}</AlertDialog.Cancel>
             ) : (
               <>
-                <AlertDialog.Cancel className="btn ghost">Cancel</AlertDialog.Cancel>
+                <AlertDialog.Cancel className="btn ghost">{t('common.cancel')}</AlertDialog.Cancel>
                 <button type="button" className="btn danger" onClick={confirm} disabled={busy}>
-                  Delete
+                  {t('common.delete')}
                 </button>
               </>
             )}

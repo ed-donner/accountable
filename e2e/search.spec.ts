@@ -12,7 +12,12 @@ async function makeRecords(request: import('@playwright/test').APIRequestContext
   const tag = word()
   const org = await api(request, 'post', '/organizations', { name: `${tag} Holdings`, industry: 'Mining' })
   const contact = await api(request, 'post', '/contacts', { name: `${tag} Person`, organization_id: org.id })
-  const deal = await api(request, 'post', '/deals', { name: `${tag} Deal`, organization_id: org.id, value: 900, stage: 'proposal' })
+  const deal = await api(request, 'post', '/deals', {
+    name: `${tag} Deal`,
+    organization_id: org.id,
+    value: 900,
+    stage: 'proposal',
+  })
   return { tag, org, contact, deal }
 }
 

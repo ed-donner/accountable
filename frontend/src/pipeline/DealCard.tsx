@@ -3,18 +3,21 @@ import { CSS } from '@dnd-kit/utilities'
 import { useNavigate } from 'react-router'
 import type { Deal } from '../api/types'
 import { ProbabilityRing } from '../components/ProbabilityRing'
-import { formatShortDate, money } from '../lib/format'
+import { useFormat } from '../i18n/useFormat'
+import { useT } from '../i18n/useT'
 import { STAGE } from '../lib/stages'
 
 /** The card's face, used on the board and in the drag overlay. */
 export function CardFace({ deal, floating }: { deal: Deal; floating?: boolean }) {
+  const { t } = useT()
+  const { money, formatShortDate } = useFormat()
   return (
     <div className={`card${deal.late ? ' late' : ''}${floating ? ' floating' : ''}`}>
       <ProbabilityRing percent={deal.probability} color={STAGE[deal.stage].color} />
       <div className="card-body">
         <div className="card-name">{deal.name}</div>
         <div className="card-org">{deal.organization_name}</div>
-        {deal.late && <span className="late-chip card-late">Late · {deal.days_late}d</span>}
+        {deal.late && <span className="late-chip card-late">{t('pipeline.late', { days: deal.days_late })}</span>}
         <div className="card-line">
           <b>{money(deal.value)}</b>
           <span className={deal.late ? 'late-date' : ''}>{formatShortDate(deal.close_date)}</span>
@@ -30,6 +33,8 @@ export function CardFace({ deal, floating }: { deal: Deal; floating?: boolean })
  */
 export function DealCard({ deal }: { deal: Deal }) {
   const navigate = useNavigate()
+  const { t } = useT()
+  const { money } = useFormat()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id })
   return (
     <div
@@ -46,8 +51,8 @@ export function DealCard({ deal }: { deal: Deal }) {
         if (e.key === 'Enter') navigate(`/deals/${deal.id}`)
         else listeners?.onKeyDown?.(e)
       }}
-      aria-roledescription="Deal card"
-      aria-label={`${deal.name}, ${money(deal.value)}`}
+      aria-roledescription={t('pipeline.card')}
+      aria-label={t('pipeline.cardLabel', { name: deal.name, value: money(deal.value) })}
     >
       <CardFace deal={deal} />
     </div>

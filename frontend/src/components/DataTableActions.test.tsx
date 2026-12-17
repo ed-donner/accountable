@@ -1,7 +1,8 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 import { DataTable, type Column } from './DataTable'
+import { render } from '../test/render'
 
 type Row = { name: string; stage: string; rank: number }
 const rows: Row[] = [

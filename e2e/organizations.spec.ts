@@ -33,7 +33,10 @@ test('add, search, sort, edit and keep an organization', async ({ page }) => {
 
 test('the website is a link in the table', async ({ page }) => {
   await page.goto('/organizations')
-  const link = page.getByRole('row').filter({ hasText: 'Cobalt Bank' }).getByRole('link', { name: 'cobalt-bank.example' })
+  const link = page
+    .getByRole('row')
+    .filter({ hasText: 'Cobalt Bank' })
+    .getByRole('link', { name: 'cobalt-bank.example' })
   await expect(link).toHaveAttribute('href', 'https://cobalt-bank.example')
 })
 
@@ -51,7 +54,9 @@ test('deleting an organization with no deals keeps its contacts', async ({ page,
   const contact = await api(request, 'post', '/contacts', { name: uniqueName('Kept Person'), organization_id: org.id })
   await page.goto('/organizations')
   await rowAction(page, name, 'Delete')
-  await expect(page.getByRole('alertdialog')).toContainText(`Delete ${name}? Its 1 contact will be kept, with no organization.`)
+  await expect(page.getByRole('alertdialog')).toContainText(
+    `Delete ${name}? Its 1 contact will be kept, with no organization.`,
+  )
   await page.getByRole('button', { name: 'Delete' }).click()
   await expect(page.getByRole('alertdialog')).toBeHidden()
   await page.reload()

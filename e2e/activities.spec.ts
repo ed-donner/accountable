@@ -44,7 +44,9 @@ test('a stage change made by dragging shows in the timeline and recent activity'
   const { deal } = await makeDealWithContact(request, 'qualified')
   await dragToColumn(page, deal.name, 'proposal')
   await page.goto(`/deals/${deal.id}`)
-  await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first()).toHaveText(/Moved from Qualified to Proposal/)
+  await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first()).toHaveText(
+    /Moved from Qualified to Proposal/,
+  )
 
   await page.goto('/')
   const recent = page.getByRole('region', { name: 'Recent activity' })

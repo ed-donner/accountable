@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { AddedBy } from './AddedBy'
+import { render } from '../test/render'
 
 test('shows only who added it when the same person changed it last', () => {
   render(<AddedBy addedBy="Dana Lee" changedBy={null} />)

@@ -1,7 +1,8 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 import { DataTable, type Column } from './DataTable'
+import { render } from '../test/render'
 
 type Row = { name: string; city: string; value: number }
 const rows: Row[] = [
@@ -16,7 +17,7 @@ const columns: Column<Row>[] = [
 ]
 
 function setup(data = rows) {
-  render(<DataTable data={data} columns={columns} noun="thing" defaultSort={{ id: 'name' }} onOpen={vi.fn()} />)
+  render(<DataTable data={data} columns={columns} noun="deal" defaultSort={{ id: 'name' }} onOpen={vi.fn()} />)
   return userEvent.setup()
 }
 
@@ -55,13 +56,13 @@ describe('DataTable', () => {
 
   test('shows "no records" when empty', () => {
     setup([])
-    expect(screen.getByText('No things yet')).toBeInTheDocument()
+    expect(screen.getByText('No deals yet')).toBeInTheDocument()
   })
 
   test('shows "no matches" when the search finds nothing', async () => {
     const user = setup()
     await user.type(screen.getByRole('searchbox'), 'zzz')
     expect(screen.getByText('No matches')).toBeInTheDocument()
-    expect(screen.queryByText('No things yet')).not.toBeInTheDocument()
+    expect(screen.queryByText('No deals yet')).not.toBeInTheDocument()
   })
 })

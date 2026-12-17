@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { PageHeader } from './PageHeader'
+import { render } from '../test/render'
 
 describe('PageHeader', () => {
   test('shows the title, subtitle and actions', () => {

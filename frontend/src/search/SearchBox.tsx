@@ -4,16 +4,18 @@ import { Search } from 'lucide-react'
 import { useRef, useState, type ComponentProps } from 'react'
 import { useNavigate } from 'react-router'
 import { StageChip } from '../components/StageChip'
+import type { MessageKey } from '../i18n/catalogs/en'
+import { useT } from '../i18n/useT'
 import type { Hit } from './types'
 import { useSearch } from './useSearch'
 import './SearchBox.css'
 
 type Kind = 'organizations' | 'contacts' | 'deals'
 
-const GROUPS: { kind: Kind; heading: string }[] = [
-  { kind: 'organizations', heading: 'Organizations' },
-  { kind: 'contacts', heading: 'Contacts' },
-  { kind: 'deals', heading: 'Deals' },
+const GROUPS: { kind: Kind; heading: MessageKey }[] = [
+  { kind: 'organizations', heading: 'page.organizations' },
+  { kind: 'contacts', heading: 'page.contacts' },
+  { kind: 'deals', heading: 'page.deals' },
 ]
 
 /** The input cmdk fills in. It says whether the panel shows; cmdk alone always says it does. */
@@ -23,6 +25,7 @@ function ExpandedInput({ expanded, ...props }: ComponentProps<'input'> & { expan
 
 /** The top bar's search: matches names as you type, in a panel of results grouped by kind. */
 export function SearchBox() {
+  const { t } = useT()
   const [text, setText] = useState('')
   const [open, setOpen] = useState(false)
   const field = useRef<HTMLDivElement>(null)
@@ -40,7 +43,7 @@ export function SearchBox() {
   }
 
   return (
-    <Command shouldFilter={false} label="Search" className="top-search">
+    <Command shouldFilter={false} label={t('search.label')} className="top-search">
       <Popover.Root open={shown} onOpenChange={setOpen}>
         <Popover.Anchor asChild>
           <div className="search-field" ref={field}>
@@ -48,8 +51,8 @@ export function SearchBox() {
             <Command.Input
               asChild
               className="search-input"
-              aria-label="Search"
-              placeholder="Search organizations, contacts and deals"
+              aria-label={t('search.label')}
+              placeholder={t('search.placeholder')}
               value={text}
               onValueChange={(value) => {
                 setText(value)
@@ -71,11 +74,11 @@ export function SearchBox() {
           onInteractOutside={(e) => field.current?.contains(e.target as Node) && e.preventDefault()}
         >
           <Command.List className="search-list">
-            {empty && <p className="search-empty serif">No matches</p>}
+            {empty && <p className="search-empty serif">{t('common.noMatches')}</p>}
             {data &&
               GROUPS.map(({ kind, heading }) =>
                 data[kind].length === 0 ? null : (
-                  <Command.Group key={kind} heading={heading} className="search-group">
+                  <Command.Group key={kind} heading={t(heading)} className="search-group">
                     {data[kind].map((hit) => (
                       <Command.Item
                         key={hit.id}

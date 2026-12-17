@@ -61,6 +61,10 @@ def delete_organization(conn: Connection, org_id: int) -> None:
     name = get_row(conn, o, org_id, "organization")["name"]
     deal_count = conn.scalar(select(func.count()).where(d.c.organization_id == org_id))
     if deal_count:
-        raise ConflictError(f"{name} has {plural(deal_count, 'deal')}. Move or delete them before deleting {name}.")
+        raise ConflictError(
+            f"{name} has {plural(deal_count, 'deal')}. Move or delete them before deleting {name}.",
+            code="organization_has_deals",
+            values={"name": name, "count": deal_count},
+        )
     conn.execute(update(c).where(c.c.organization_id == org_id).values(organization_id=None))
     conn.execute(delete(o).where(o.c.id == org_id))

@@ -34,7 +34,8 @@ def test_an_unknown_api_path_is_a_json_404_not_the_page(web):
     for path in ("/api/nothing", "/api"):
         response = web.get(path)
         assert response.status_code == 404
-        assert response.json() == {"detail": "Not found."}
+        assert response.json()["detail"] == "Not found."
+        assert response.json()["code"] == "no_such_path"
 
 
 def test_it_cannot_read_outside_the_built_folder(web):

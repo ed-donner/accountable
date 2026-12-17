@@ -1,9 +1,10 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import { Picker, type PickerOption } from './Picker'
+import { render } from '../test/render'
 
 const options: PickerOption[] = [
   { id: 1, label: 'Sam Lee', hint: 'Acme' },

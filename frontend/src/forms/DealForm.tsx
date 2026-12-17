@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useT } from '../i18n/useT'
 import { useContacts, useOrganizations, useSaveDeal } from '../api/queries'
 import type { Deal, DealIn } from '../api/types'
 import { FormDialog } from '../components/FormDialog'
@@ -49,6 +50,7 @@ const MAX_VALUE = 1_000_000_000_000
 const isWhole = (text: string, max = Infinity) => /^\d+$/.test(text.trim()) && Number(text) <= max
 
 export function DealForm({ open, onOpenChange, deal, defaults }: Props) {
+  const { t } = useT()
   const [form, setForm] = useState<FormState>(() => initial(deal, defaults))
   const [errors, setErrors] = useState<Errors<Key>>({})
   const save = useSaveDeal()
@@ -63,19 +65,21 @@ export function DealForm({ open, onOpenChange, deal, defaults }: Props) {
       label: c.name,
       hint: c.organization_name ?? undefined,
       group:
-        form.organization_id && c.organization_id === form.organization_id ? 'This organization' : 'Other contacts',
+        form.organization_id && c.organization_id === form.organization_id
+          ? t('form.thisOrganization')
+          : t('form.otherContacts'),
     }))
-    .sort((a, b) => (a.group === b.group ? 0 : a.group === 'This organization' ? -1 : 1))
+    .sort((a, b) => (a.group === b.group ? 0 : a.group === t('form.thisOrganization') ? -1 : 1))
 
   const changeStage = (stage: Stage) => setForm({ ...form, stage, probability: String(STAGE[stage].probability) })
 
   const submit = () => {
     const next: Errors<Key> = {}
-    if (!form.name.trim()) next.name = 'Enter a name.'
-    if (!form.organization_id) next.organization_id = 'Choose an organization.'
-    if (!isWhole(form.value, MAX_VALUE)) next.value = 'Enter a whole number of dollars, from $0 to $1 trillion.'
-    if (!isWhole(form.probability, 100)) next.probability = 'Enter a percentage from 0 to 100.'
-    if (!form.close_date) next.close_date = 'Choose a close date.'
+    if (!form.name.trim()) next.name = 'form.nameRequired'
+    if (!form.organization_id) next.organization_id = 'form.organizationRequired'
+    if (!isWhole(form.value, MAX_VALUE)) next.value = 'form.valueInvalid'
+    if (!isWhole(form.probability, 100)) next.probability = 'form.probabilityInvalid'
+    if (!form.close_date) next.close_date = 'form.closeDateRequired'
     setErrors(next)
     if (Object.keys(next).length) return false
     const data: DealIn = {
@@ -94,11 +98,11 @@ export function DealForm({ open, onOpenChange, deal, defaults }: Props) {
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={deal ? 'Edit deal' : 'New deal'}
-      successMessage="Deal saved"
+      title={deal ? t('deal.edit') : t('deal.new')}
+      successMessage={t('deal.saved')}
       onSubmit={submit}
     >
-      <Field label="Name" htmlFor="deal-name" required error={errors.name}>
+      <Field label={t('field.name')} htmlFor="deal-name" required error={errors.name}>
         <input
           id="deal-name"
           className="input"
@@ -108,29 +112,29 @@ export function DealForm({ open, onOpenChange, deal, defaults }: Props) {
         />
       </Field>
       <div className="field-row">
-        <Field label="Organization" htmlFor="deal-org" required error={errors.organization_id}>
+        <Field label={t('field.organization_id')} htmlFor="deal-org" required error={errors.organization_id}>
           <Picker
             id="deal-org"
             options={organizations.map((o) => ({ id: o.id, label: o.name }))}
             value={form.organization_id}
             onChange={(id) => setForm({ ...form, organization_id: id })}
-            placeholder="Choose an organization"
+            placeholder={t('form.chooseOrganization')}
             invalid={!!errors.organization_id}
           />
         </Field>
-        <Field label="Main contact" htmlFor="deal-contact">
+        <Field label={t('form.mainContact')} htmlFor="deal-contact">
           <Picker
             id="deal-contact"
             options={contactOptions}
             value={form.contact_id}
             onChange={(id) => setForm({ ...form, contact_id: id })}
-            placeholder="No contact"
-            noneLabel="No contact"
+            placeholder={t('form.noContact')}
+            noneLabel={t('form.noContact')}
           />
         </Field>
       </div>
       <div className="field-row">
-        <Field label="Stage" htmlFor="deal-stage">
+        <Field label={t('field.stage')} htmlFor="deal-stage">
           <select
             id="deal-stage"
             className="input"
@@ -139,12 +143,12 @@ export function DealForm({ open, onOpenChange, deal, defaults }: Props) {
           >
             {STAGES.map((s) => (
               <option key={s} value={s}>
-                {STAGE[s].label}
+                {t(`stage.${s}`)}
               </option>
             ))}
           </select>
         </Field>
-        <Field label="Value (USD)" htmlFor="deal-value" required error={errors.value}>
+        <Field label={t('form.value')} htmlFor="deal-value" required error={errors.value}>
           <input
             id="deal-value"
             className="input mono"
@@ -157,7 +161,7 @@ export function DealForm({ open, onOpenChange, deal, defaults }: Props) {
         </Field>
       </div>
       <div className="field-row">
-        <Field label="Probability (%)" htmlFor="deal-probability" error={errors.probability}>
+        <Field label={t('form.probability')} htmlFor="deal-probability" error={errors.probability}>
           <input
             id="deal-probability"
             className="input mono"
@@ -167,7 +171,7 @@ export function DealForm({ open, onOpenChange, deal, defaults }: Props) {
             {...invalid('deal-probability', errors.probability)}
           />
         </Field>
-        <Field label="Close date" htmlFor="deal-close" required error={errors.close_date}>
+        <Field label={t('field.close_date')} htmlFor="deal-close" required error={errors.close_date}>
           <input
             id="deal-close"
             type="date"

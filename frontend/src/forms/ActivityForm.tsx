@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
+import { useT } from '../i18n/useT'
 import { useSaveActivity } from '../api/queries'
 import type { TimelineEntry } from '../api/types'
 import { FormDialog } from '../components/FormDialog'
 import { TypeIcon } from '../components/TypeIcon'
 import { toISODateTime } from '../lib/format'
-import { ACTIVITY_LABEL, ACTIVITY_TYPES, type ActivityType } from '../lib/stages'
+import { ACTIVITY_TYPES, type ActivityType } from '../lib/stages'
 import { Field, invalid, type Errors } from './Field'
 
 type Props = {
@@ -17,6 +18,7 @@ type Props = {
 
 /** Logs or edits a note, call or email, with an optional follow-up date. */
 export function ActivityForm({ open, onOpenChange, on, activity }: Props) {
+  const { t } = useT()
   const [type, setType] = useState<ActivityType>(activity?.type ?? 'call')
   const [description, setDescription] = useState(activity?.description ?? '')
   const [happenedAt, setHappenedAt] = useState(activity ? activity.at.slice(0, 16) : toISODateTime(new Date()))
@@ -28,8 +30,8 @@ export function ActivityForm({ open, onOpenChange, on, activity }: Props) {
 
   const submit = () => {
     const next: Errors<'description' | 'happened_at'> = {}
-    if (!description.trim()) next.description = 'Enter a description.'
-    if (!happenedAt) next.happened_at = 'Choose when it happened.'
+    if (!description.trim()) next.description = 'form.descriptionRequired'
+    if (!happenedAt) next.happened_at = 'form.happenedAtRequired'
     setErrors(next)
     if (Object.keys(next).length) return false
     const data = {
@@ -46,25 +48,25 @@ export function ActivityForm({ open, onOpenChange, on, activity }: Props) {
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={activity ? 'Edit activity' : 'Log activity'}
-      successMessage="Activity saved"
+      title={activity ? t('activity.editTitle') : t('activity.log')}
+      successMessage={t('activity.saved')}
       onSubmit={submit}
       initialFocus={descriptionRef}
     >
       <div className="field">
         <span className="label" id="activity-type">
-          Type
+          {t('field.type')}
         </span>
         <div className="segmented" role="radiogroup" aria-labelledby="activity-type">
-          {ACTIVITY_TYPES.map((t) => (
-            <button key={t} type="button" role="radio" aria-checked={type === t} onClick={() => setType(t)}>
-              <TypeIcon type={t} />
-              {ACTIVITY_LABEL[t]}
+          {ACTIVITY_TYPES.map((kind) => (
+            <button key={kind} type="button" role="radio" aria-checked={type === kind} onClick={() => setType(kind)}>
+              <TypeIcon type={kind} />
+              {t(`activity.${kind}`)}
             </button>
           ))}
         </div>
       </div>
-      <Field label="Description" htmlFor="activity-description" required error={errors.description}>
+      <Field label={t('field.description')} htmlFor="activity-description" required error={errors.description}>
         <textarea
           id="activity-description"
           ref={descriptionRef}
@@ -75,7 +77,7 @@ export function ActivityForm({ open, onOpenChange, on, activity }: Props) {
         />
       </Field>
       <div className="field-row">
-        <Field label="Happened at" htmlFor="activity-at" required error={errors.happened_at}>
+        <Field label={t('form.happenedAt')} htmlFor="activity-at" required error={errors.happened_at}>
           <input
             id="activity-at"
             type="datetime-local"
@@ -84,7 +86,7 @@ export function ActivityForm({ open, onOpenChange, on, activity }: Props) {
             onChange={(e) => setHappenedAt(e.target.value)}
           />
         </Field>
-        <Field label="Follow-up date" htmlFor="activity-follow-up">
+        <Field label={t('field.follow_up_date')} htmlFor="activity-follow-up">
           <input
             id="activity-follow-up"
             type="date"
@@ -96,7 +98,7 @@ export function ActivityForm({ open, onOpenChange, on, activity }: Props) {
       </div>
       {activity && followUp && (
         <label className="check-row">
-          <input type="checkbox" checked={done} onChange={(e) => setDone(e.target.checked)} /> Follow-up done
+          <input type="checkbox" checked={done} onChange={(e) => setDone(e.target.checked)} /> {t('form.followUpDone')}
         </label>
       )}
     </FormDialog>

@@ -10,10 +10,15 @@ import { ContactForm } from '../forms/ContactForm'
 import { DealForm } from '../forms/DealForm'
 import { DeleteOrganization } from '../forms/DeleteDialogs'
 import { OrganizationForm } from '../forms/OrganizationForm'
-import { money, websiteUrl } from '../lib/format'
+import { fill } from '../i18n/fill'
+import { useFormat } from '../i18n/useFormat'
+import { useT } from '../i18n/useT'
+import { websiteUrl } from '../lib/format'
 import './detail.css'
 
 export default function OrganizationDetail() {
+  const { t } = useT()
+  const { money } = useFormat()
   const id = Number(useParams().id)
   const { data: org, isError } = useOrganization(id)
   const navigate = useNavigate()
@@ -26,14 +31,14 @@ export default function OrganizationDetail() {
   return (
     <>
       <Link to="/organizations" className="back">
-        <ChevronLeft size={14} /> Organizations
+        <ChevronLeft size={14} /> {t('page.organizations')}
       </Link>
       <PageHeader title={org.name} subtitle={org.industry || undefined}>
         <button type="button" className="btn light" onClick={() => setDialog('edit')}>
-          <Pencil size={15} /> Edit
+          <Pencil size={15} /> {t('common.edit')}
         </button>
         <button type="button" className="btn light" onClick={() => setDialog('delete')}>
-          <Trash2 size={15} /> Delete
+          <Trash2 size={15} /> {t('common.delete')}
         </button>
       </PageHeader>
       <p className="added-by-line">
@@ -41,9 +46,9 @@ export default function OrganizationDetail() {
       </p>
       <div className="detail-grid">
         <section className="panel">
-          <h2>Details</h2>
+          <h2>{t('detail.details')}</h2>
           <dl className="facts">
-            <dt>Website</dt>
+            <dt>{t('field.website')}</dt>
             <dd>
               {org.website ? (
                 <a href={websiteUrl(org.website)} target="_blank" rel="noreferrer">
@@ -53,11 +58,11 @@ export default function OrganizationDetail() {
                 '–'
               )}
             </dd>
-            <dt>Industry</dt>
+            <dt>{t('field.industry')}</dt>
             <dd>{org.industry || '–'}</dd>
-            <dt>Open deals</dt>
+            <dt>{t('column.openDeals')}</dt>
             <dd className="mono">{org.open_deal_count}</dd>
-            <dt>Open value</dt>
+            <dt>{t('column.openValue')}</dt>
             <dd className="mono">{money(org.open_value)}</dd>
           </dl>
           {org.notes && <p className="notes">{org.notes}</p>}
@@ -65,20 +70,20 @@ export default function OrganizationDetail() {
         <div className="detail-stack">
           <section className="panel">
             <div className="panel-head">
-              <h2>Contacts</h2>
+              <h2>{t('page.contacts')}</h2>
               <button type="button" className="btn light small" onClick={() => setDialog('contact')}>
-                <Plus size={14} /> New contact
+                <Plus size={14} /> {t('contact.new')}
               </button>
             </div>
             {org.contacts.length === 0 ? (
-              <p className="panel-empty">No contacts yet.</p>
+              <p className="panel-empty">{t('detail.noContacts')}</p>
             ) : (
               <table className="small-table">
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Job title</th>
-                    <th>Status</th>
+                    <th>{t('field.name')}</th>
+                    <th>{t('field.job_title')}</th>
+                    <th>{t('field.status')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -106,9 +111,9 @@ export default function OrganizationDetail() {
           </section>
           <section className="panel">
             <div className="panel-head">
-              <h2>Deals</h2>
+              <h2>{t('page.deals')}</h2>
               <button type="button" className="btn light small" onClick={() => setDialog('deal')}>
-                <Plus size={14} /> New deal
+                <Plus size={14} /> {t('deal.new')}
               </button>
             </div>
             <DealList deals={org.deals} />
@@ -125,13 +130,12 @@ export default function OrganizationDetail() {
   )
 }
 
-export function NotFound({ what, to }: { what: string; to: string }) {
+export function NotFound({ what, to }: { what: 'organization' | 'contact' | 'deal'; to: string }) {
+  const { t } = useT()
   return (
     <div className="panel empty">
-      <p className="serif">This {what} doesn’t exist</p>
-      <p>
-        It may have been deleted. <Link to={to}>Back to the list</Link>
-      </p>
+      <p className="serif">{t(`notFound.${what}`)}</p>
+      <p>{fill(t('notFound.hint'), { link: <Link to={to}>{t('notFound.back')}</Link> })}</p>
     </div>
   )
 }

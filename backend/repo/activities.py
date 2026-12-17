@@ -20,7 +20,7 @@ def get(conn: Connection, activity_id: int) -> dict:
 def create(conn: Connection, data: ActivityIn, now: datetime, user: CurrentUser) -> dict:
     """Log an activity on exactly one contact or one deal."""
     if (data.contact_id is None) == (data.deal_id is None):
-        raise RuleError("An activity belongs to one contact or one deal.")
+        raise RuleError("An activity belongs to one contact or one deal.", code="activity_one_parent")
     require(conn, db.contacts, data.contact_id, "contact")
     require(conn, db.deals, data.deal_id, "deal")
     values = data.model_dump() | added_by(user)

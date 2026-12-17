@@ -1,12 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, test, vi, type MockInstance } from 'vitest'
 import { router } from './App'
 import { AuthProvider } from './auth/AuthProvider'
 import { supabase } from './auth/supabase'
-import { mockApi } from './test/render'
+import { mockApi, render } from './test/render'
 
 vi.mock('./auth/supabase', () => ({
   supabase: {

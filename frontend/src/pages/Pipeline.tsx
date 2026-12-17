@@ -20,7 +20,8 @@ import { keys, moveDeal, useDeals } from '../api/queries'
 import type { Deal } from '../api/types'
 import { PageHeader } from '../components/PageHeader'
 import { DealForm } from '../forms/DealForm'
-import { money } from '../lib/format'
+import { useFormat } from '../i18n/useFormat'
+import { useT } from '../i18n/useT'
 import { STAGE, STAGES, type Stage } from '../lib/stages'
 import {
   boardDeals,
@@ -31,6 +32,7 @@ import {
   moveCard,
   type Board,
 } from '../pipeline/boardMath'
+import { announcementsFor, instructionsFor } from '../pipeline/announcements'
 import { Column } from '../pipeline/Column'
 import { CardFace } from '../pipeline/DealCard'
 import '../pipeline/pipeline.css'
@@ -43,6 +45,8 @@ function stageOf(board: Board, id: UniqueIdentifier): Stage | undefined {
 }
 
 export default function Pipeline() {
+  const { t } = useT()
+  const { money } = useFormat()
   const { data: deals = NONE } = useDeals()
   const client = useQueryClient()
   const saved = useMemo(() => buildBoard(deals), [deals])
@@ -101,7 +105,7 @@ export default function Pipeline() {
     } catch {
       // Put the card back at once, then refetch: a later drop may have saved since.
       client.setQueryData(keys.deals, previous)
-      toast.error('Couldn’t move the deal. Try again.')
+      toast.error(t('pipeline.moveFailed'))
     }
     await client.invalidateQueries()
   }
@@ -113,29 +117,29 @@ export default function Pipeline() {
 
   return (
     <>
-      <PageHeader title="Pipeline">
+      <PageHeader title={t('page.pipeline')}>
         <div className="pipeline-totals">
           <span>
-            <span className="label">Open pipeline</span>
+            <span className="label">{t('pipeline.openPipeline')}</span>
             <span className="mono" data-testid="open-value">
               {money(totals.value)}
             </span>
           </span>
           <span>
-            <span className="label">Expected revenue</span>
+            <span className="label">{t('pipeline.expectedRevenue')}</span>
             <span className="mono" data-testid="open-expected">
               {money(totals.expected)}
             </span>
           </span>
         </div>
         <button type="button" className="btn" onClick={() => setAdding('new')}>
-          <Plus size={16} /> New deal
+          <Plus size={16} /> {t('deal.new')}
         </button>
       </PageHeader>
       <div className="board-scroll">
         <div className="strip band">
           {STAGES.map((stage) => {
-            const t = columnTotals(saved[stage])
+            const column = columnTotals(saved[stage])
             return (
               <div key={stage} className="tile" data-testid={`tile-${stage}`}>
                 <div className="tile-top">
@@ -144,22 +148,22 @@ export default function Pipeline() {
                       className={`dot${stage === 'negotiation' ? ' outlined' : ''}`}
                       style={{ background: STAGE[stage].color }}
                     />
-                    {STAGE[stage].label} · <span data-testid="count">{t.count}</span>
+                    {t(`stage.${stage}`)} · <span data-testid="count">{column.count}</span>
                   </span>
                   <button
                     type="button"
                     className="tile-add"
-                    aria-label={`New deal in ${STAGE[stage].label}`}
+                    aria-label={t('pipeline.newDealIn', { stage: t(`stage.${stage}`) })}
                     onClick={() => setAdding(stage)}
                   >
                     <Plus size={14} />
                   </button>
                 </div>
                 <div className="tile-value" data-testid="value">
-                  {money(t.value)}
+                  {money(column.value)}
                 </div>
                 <div className="tile-expected" data-testid="expected">
-                  Expected {money(t.expected)}
+                  {t('pipeline.expected', { value: money(column.expected) })}
                 </div>
               </div>
             )
@@ -172,6 +176,13 @@ export default function Pipeline() {
           onDragOver={over}
           onDragEnd={end}
           onDragCancel={cancel}
+          accessibility={{
+            announcements: announcementsFor(t, {
+              nameOf: (id) => deals.find((d) => d.id === Number(id))?.name ?? '',
+              stageOf: (id) => stageOf(board, id),
+            }),
+            screenReaderInstructions: instructionsFor(t),
+          }}
         >
           <div className="board">
             {STAGES.map((stage) => (

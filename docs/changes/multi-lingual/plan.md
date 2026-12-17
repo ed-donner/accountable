@@ -186,3 +186,14 @@ Every test starts signed in as Ada Tester, in English, and fails on any console 
 ### By eye, with Supabase (Phase 7)
 
 Every section, in each language and both modes, signed in against Supabase: nothing cut off or overlapping, no English left behind, dates and money written the language's way, the console clean. Screenshots of the dashboard and the pipeline in each language are in `docs/changes/multi-lingual/`.
+
+
+## As built (departures from this plan)
+
+- `errorText`: an `ApiError` with no code shows its own message. The client uses the code `generic` when a reply has no string `detail`.
+- `watchLanguage` listens for the `storage` event, so a change in another tab applies at once. A modal form blocks the menu, so another tab is the only way to change the language under an open form.
+- New files: `i18n/fill.tsx` (puts elements into `{placeholder}` positions), `pipeline/announcements.ts` (translated drag-and-drop announcements), and a `Catalog` type in `catalogs/en.ts`.
+- The e2e helpers (`chooseLanguage`, `findLayoutProblems`) are in `e2e/helpers.ts`, not `fixtures.ts`.
+- `DataTable`'s `noun` is `'organization' | 'contact' | 'deal'`; `funnelGeometry`'s `kept` is a number, `'–'` or `null`; `Field` and `Errors` hold `MessageKey`s so errors re-translate.
+- Delete messages reuse `error.organization_has_deals`. `field.*` keys label forms too.
+- Layout fixes found by `findLayoutProblems` and by eye: rail widths per language in `Rail.css`; the stage-bars grid sizes its columns to its content; the revenue chart's axis is as wide as its labels (`axisWidth`); the funnel's value column is 112px; follow-up dates wrap; a deal card's amount and date wrap onto two lines instead of colliding.

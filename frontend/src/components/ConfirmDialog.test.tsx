@@ -1,9 +1,10 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { describe, expect, test, vi } from 'vitest'
 import { ConfirmDialog } from './ConfirmDialog'
+import { render } from '../test/render'
 
 vi.mock('sonner', () => ({ toast: vi.fn() }))
 

@@ -21,7 +21,9 @@ test('add contacts at each status, filter, search, sort and edit', async ({ page
   await page.reload()
   await expect(page.getByRole('radio', { name: /Customer/ })).toHaveAttribute('aria-checked', 'true')
   await expect(page.locator('tbody tr').filter({ hasText: tag })).toHaveCount(1)
-  for (const status of await page.locator('tbody tr td:last-child').evaluateAll((cells) => cells.map((c) => c.previousElementSibling?.textContent))) {
+  for (const status of await page
+    .locator('tbody tr td:last-child')
+    .evaluateAll((cells) => cells.map((c) => c.previousElementSibling?.textContent))) {
     expect(status).toBe('Customer')
   }
 
@@ -82,8 +84,14 @@ test('deleting a contact gives the counts', async ({ page, request }) => {
   const name = uniqueName('Gone Person')
   const org = await api(request, 'post', '/organizations', { name: uniqueName('Gone Co') })
   const contact = await api(request, 'post', '/contacts', { name, organization_id: org.id })
-  await api(request, 'post', '/deals', { name: uniqueName('Gone deal'), organization_id: org.id, contact_id: contact.id, value: 1000 })
-  for (const text of ['One', 'Two']) await api(request, 'post', '/activities', { type: 'note', description: text, contact_id: contact.id })
+  await api(request, 'post', '/deals', {
+    name: uniqueName('Gone deal'),
+    organization_id: org.id,
+    contact_id: contact.id,
+    value: 1000,
+  })
+  for (const text of ['One', 'Two'])
+    await api(request, 'post', '/activities', { type: 'note', description: text, contact_id: contact.id })
 
   await page.goto('/contacts')
   await page.getByRole('searchbox').fill(name)

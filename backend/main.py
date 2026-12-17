@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import Engine
 
 from backend import auth, db, seed
-from backend.errors import ConflictError, NotFoundError, RuleError, UnauthorizedError, UnavailableError
+from backend.errors import AppError, ConflictError, NotFoundError, RuleError, UnauthorizedError, UnavailableError
 from backend.migrate import migrate
 from backend.routes import activities, contacts, dashboard, deals, organizations, search
 from backend.settings import load_settings
@@ -79,28 +79,35 @@ def _serve_frontend(app: FastAPI, root: Path) -> None:
     @app.get("/{path:path}", include_in_schema=False)
     def frontend(path: str) -> FileResponse:
         if path == "api" or path.startswith("api/"):
-            raise NotFoundError("Not found.")
+            raise NotFoundError("Not found.", code="no_such_path")
         file = (root / path).resolve()
         return FileResponse(file if file.is_file() and file.is_relative_to(root) else root / "index.html")
 
 
 def _handler(status: int):
-    async def handle(_request: Request, exc: Exception) -> JSONResponse:
-        return JSONResponse({"detail": str(exc)}, status_code=status)
+    async def handle(_request: Request, exc: AppError) -> JSONResponse:
+        return JSONResponse({"detail": str(exc), "code": exc.code, "values": exc.values}, status_code=status)
 
     return handle
 
 
+def _is_required(error: dict) -> bool:
+    return error["type"] in ("missing", "string_too_short")
+
+
 def _field_message(error: dict) -> str:
     field = str(error["loc"][-1]).replace("_", " ").capitalize()
-    if error["type"] in ("missing", "string_too_short"):
+    if _is_required(error):
         return f"{field} is required."
     return f"{field}: {error['msg']}."
 
 
 async def _validation_handler(_request: Request, exc: RequestValidationError) -> JSONResponse:
-    """Validation errors as one readable message, with 400."""
-    return JSONResponse({"detail": " ".join(_field_message(e) for e in exc.errors())}, status_code=400)
+    """Validation errors as one readable message, with 400. The code and values describe the first problem."""
+    errors = exc.errors()
+    values = {"field": str(errors[0]["loc"][-1]), "kind": "required" if _is_required(errors[0]) else "other"}
+    detail = " ".join(_field_message(e) for e in errors)
+    return JSONResponse({"detail": detail, "code": "invalid", "values": values}, status_code=400)
 
 
 app = create_app(static_dir=DIST if DIST.is_dir() else None)

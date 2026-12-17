@@ -13,6 +13,7 @@ import { RouterProvider } from 'react-router'
 import { Toaster } from 'sonner'
 import { router } from './App'
 import { AuthProvider } from './auth/AuthProvider'
+import { I18nProvider } from './i18n/I18nProvider'
 import { watchSystemTheme } from './lib/theme'
 
 watchSystemTheme()
@@ -22,9 +23,11 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false,
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
+      <I18nProvider>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </I18nProvider>
       <Toaster
         position="top-center"
         toastOptions={{

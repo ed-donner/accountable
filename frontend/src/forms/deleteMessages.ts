@@ -1,34 +1,35 @@
 /** The confirmation shown before each delete, saying what happens to linked records. */
 
-const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n === 1 ? word : many}`
+import type { ActivityType } from '../lib/stages'
+import type { Translate } from '../i18n/useT'
 
 export type DeleteMessage = { message: string; refused?: boolean }
 
-export function organizationMessage(name: string, dealCount: number, contactCount: number): DeleteMessage {
+export function organizationMessage(
+  t: Translate,
+  name: string,
+  dealCount: number,
+  contactCount: number,
+): DeleteMessage {
   if (dealCount > 0) {
-    return {
-      refused: true,
-      message: `${name} has ${plural(dealCount, 'deal')}. Move or delete them before deleting ${name}.`,
-    }
+    return { refused: true, message: t('error.organization_has_deals', { name, count: dealCount }) }
   }
-  if (contactCount === 0) return { message: `Delete ${name}?` }
-  return { message: `Delete ${name}? Its ${plural(contactCount, 'contact')} will be kept, with no organization.` }
+  if (contactCount === 0) return { message: t('delete.confirm', { name }) }
+  return { message: t('delete.organization.keepsContacts', { name, count: contactCount }) }
 }
 
-export function contactMessage(name: string, activityCount: number, dealCount: number): DeleteMessage {
-  const parts = [`Delete ${name}?`]
-  if (activityCount > 0) parts.push(`Their ${plural(activityCount, 'activity', 'activities')} will be deleted.`)
-  if (dealCount > 0) parts.push(`Their ${plural(dealCount, 'deal')} will be kept, with no main contact.`)
+export function contactMessage(t: Translate, name: string, activityCount: number, dealCount: number): DeleteMessage {
+  const parts = [t('delete.confirm', { name })]
+  if (activityCount > 0) parts.push(t('delete.contact.activities', { count: activityCount }))
+  if (dealCount > 0) parts.push(t('delete.contact.deals', { count: dealCount }))
   return { message: parts.join(' ') }
 }
 
-export function dealMessage(name: string, activityCount: number): DeleteMessage {
-  if (activityCount === 0) return { message: `Delete ${name}? Its stage history will be deleted.` }
-  return {
-    message: `Delete ${name}? Its ${plural(activityCount, 'activity', 'activities')} and its stage history will be deleted.`,
-  }
+export function dealMessage(t: Translate, name: string, activityCount: number): DeleteMessage {
+  if (activityCount === 0) return { message: t('delete.deal.history', { name }) }
+  return { message: t('delete.deal.activitiesAndHistory', { name, count: activityCount }) }
 }
 
-export function activityMessage(type: 'note' | 'call' | 'email'): DeleteMessage {
-  return { message: `Delete this ${type}?` }
+export function activityMessage(t: Translate, type: ActivityType): DeleteMessage {
+  return { message: t(`delete.activity.${type}`) }
 }

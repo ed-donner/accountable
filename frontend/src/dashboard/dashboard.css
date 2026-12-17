@@ -29,19 +29,24 @@
 .stage-bars {
   color: inherit;
   font-weight: 400;
-  display: block;
+  display: grid;
+  /* 86px and 60px, as designed, until a language's words need more. */
+  grid-template-columns: minmax(86px, max-content) 1fr minmax(60px, max-content);
+  column-gap: 10px;
+  align-content: start;
   border-radius: 10px;
 }
 .stage-bars:hover {
   text-decoration: none;
 }
 .stage-bars .figure-label {
+  grid-column: 1 / -1;
   margin-bottom: 12px;
 }
 .stage-bar {
   display: grid;
-  grid-template-columns: 86px 1fr 60px;
-  gap: 10px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
   font-size: 12.5px;
   margin-bottom: 6px;
@@ -146,7 +151,7 @@
 }
 .task {
   display: grid;
-  grid-template-columns: 18px 1fr auto;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: start;
   padding: 10px 12px;
@@ -176,7 +181,8 @@
 .when {
   font: 600 11.5px var(--font-mono);
   color: var(--muted);
-  white-space: nowrap;
+  max-width: 84px;
+  text-align: right;
 }
 .task.over .when {
   color: var(--raspberry-text);

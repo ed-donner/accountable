@@ -5,8 +5,12 @@ import { api, dragCard, row, uniqueName } from './helpers'
 const column = (page: Page, stage: string) => page.locator(`[data-stage="${stage}"]`)
 const card = (page: Page, name: string) => page.locator(`[data-deal="${name}"]`)
 const tile = (page: Page, stage: string) => page.getByTestId(`tile-${stage}`)
-const dollars = async (locator: ReturnType<Page['locator']>) => Number((await locator.textContent())!.replace(/[^0-9]/g, ''))
-const order = (page: Page, stage: string) => column(page, stage).locator('[data-deal]').evaluateAll((els) => els.map((e) => e.getAttribute('data-deal')))
+const dollars = async (locator: ReturnType<Page['locator']>) =>
+  Number((await locator.textContent())!.replace(/[^0-9]/g, ''))
+const order = (page: Page, stage: string) =>
+  column(page, stage)
+    .locator('[data-deal]')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('data-deal')))
 
 async function makeDeal(request: APIRequestContext, stage: string, value = 10000, name = uniqueName('Board deal')) {
   const org = (await api(request, 'get', '/organizations'))[0]
@@ -35,8 +39,12 @@ test('drag a card from Qualified to Proposal', async ({ page, request }) => {
     expected: await dollars(page.getByTestId('open-expected')),
   }
   const response = drop(page, name, column(page, 'proposal').locator('[data-deal]').first(), 0.25)
-  await expect(tile(page, 'qualified').getByTestId('value')).toHaveText(`$${(before.qualified - 10000).toLocaleString('en-US')}`)
-  await expect(tile(page, 'proposal').getByTestId('value')).toHaveText(`$${(before.proposal + 10000).toLocaleString('en-US')}`)
+  await expect(tile(page, 'qualified').getByTestId('value')).toHaveText(
+    `$${(before.qualified - 10000).toLocaleString('en-US')}`,
+  )
+  await expect(tile(page, 'proposal').getByTestId('value')).toHaveText(
+    `$${(before.proposal + 10000).toLocaleString('en-US')}`,
+  )
   await expect(page.getByTestId('open-expected')).toHaveText(`$${(before.expected + 2500).toLocaleString('en-US')}`)
   await expect(card(page, name)).toContainText('50%')
   expect((await response).ok()).toBeTruthy()

@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { StageChip } from './StageChip'
 import { StatusChip } from './StatusChip'
+import { render } from '../test/render'
 
 describe('chips', () => {
   test('a stage chip shows the stage’s label', () => {

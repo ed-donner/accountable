@@ -1,10 +1,14 @@
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis, type LabelProps } from 'recharts'
 import type { Dashboard } from '../api/types'
-import { money, moneyCompact } from '../lib/format'
-import { axisTick, ChartTip, monthLabels } from './chartParts'
+import { fill } from '../i18n/fill'
+import { useFormat } from '../i18n/useFormat'
+import { useT } from '../i18n/useT'
+import { localeOf } from '../i18n/languages'
+import type { Format } from '../lib/format'
+import { axisTick, axisWidth, ChartTip, monthLabels } from './chartParts'
 
 /** The current month's revenue, written beside its point. */
-function makeLastLabel(lastIndex: number) {
+function makeLastLabel(lastIndex: number, money: Format['money']) {
   return function LastLabel({ x, y, value, index }: LabelProps & { index?: number }) {
     if (index !== lastIndex) return null
     return (
@@ -17,11 +21,13 @@ function makeLastLabel(lastIndex: number) {
 
 /** Revenue won each month: a Sea Green line with a soft fill under it. */
 export function RevenueChart({ months }: { months: Dashboard['months'] }) {
-  const data = months.map((m) => ({ ...monthLabels(m.month), revenue: m.revenue }))
+  const { t, language } = useT()
+  const { money, moneyCompact } = useFormat()
+  const data = months.map((m) => ({ ...monthLabels(m.month, localeOf(language)), revenue: m.revenue }))
   return (
-    <section className="panel" style={{ gridColumn: 'span 5' }} aria-label="Revenue won by month">
-      <h2>Revenue won</h2>
-      <p className="sub">By month, last 12 months</p>
+    <section className="panel" style={{ gridColumn: 'span 5' }} aria-label={t('revenue.label')}>
+      <h2>{t('revenue.title')}</h2>
+      <p className="sub">{t('chart.byMonth')}</p>
       <AreaChart
         responsive
         data={data}
@@ -42,13 +48,15 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
           tick={axisTick}
           axisLine={false}
           tickLine={false}
-          width={52}
+          width={axisWidth([moneyCompact(999_000), moneyCompact(1_500_000)])}
         />
         <Tooltip
           cursor={{ stroke: 'var(--sea-mist)' }}
           content={({ active, payload }) => (
             <ChartTip active={active} title={payload?.[0]?.payload.name}>
-              <span className="mono">{money(Number(payload?.[0]?.value ?? 0))}</span> won
+              {fill(t('revenue.tip'), {
+                value: <span className="mono">{money(Number(payload?.[0]?.value ?? 0))}</span>,
+              })}
             </ChartTip>
           )}
         />
@@ -60,7 +68,7 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
           fill="url(#revenue-fill)"
           dot={{ r: 3, fill: 'var(--sea-green)', strokeWidth: 0 }}
           activeDot={{ r: 5, fill: 'var(--sea-green)', stroke: 'var(--panel)', strokeWidth: 2 }}
-          label={makeLastLabel(data.length - 1)}
+          label={makeLastLabel(data.length - 1, money)}
           isAnimationActive={false}
         />
       </AreaChart>

@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useContacts } from '../api/queries'
 import type { Contact } from '../api/types'
@@ -8,14 +8,15 @@ import { PageHeader } from '../components/PageHeader'
 import { StatusChip } from '../components/StatusChip'
 import { ContactForm } from '../forms/ContactForm'
 import { DeleteContact } from '../forms/DeleteDialogs'
-import { STATUS, STATUSES, type Status } from '../lib/stages'
+import { useT, type Translate } from '../i18n/useT'
+import { STATUSES, type Status } from '../lib/stages'
 
 const NONE: Contact[] = []
 
-const columns: Column<Contact>[] = [
+const makeColumns = (t: Translate): Column<Contact>[] => [
   {
     id: 'name',
-    header: 'Name',
+    header: t('field.name'),
     value: (c) => c.name,
     cell: (c) => (
       <Link className="cell-name" to={`/contacts/${c.id}`}>
@@ -25,17 +26,17 @@ const columns: Column<Contact>[] = [
   },
   {
     id: 'organization',
-    header: 'Organization',
+    header: t('field.organization_id'),
     value: (c) => c.organization_name ?? '',
     cell: (c) => c.organization_id && <Link to={`/organizations/${c.organization_id}`}>{c.organization_name}</Link>,
   },
-  { id: 'job_title', header: 'Job title', value: (c) => c.job_title },
-  { id: 'email', header: 'Email', value: (c) => c.email },
-  { id: 'phone', header: 'Phone', value: (c) => c.phone },
+  { id: 'job_title', header: t('field.job_title'), value: (c) => c.job_title },
+  { id: 'email', header: t('field.email'), value: (c) => c.email },
+  { id: 'phone', header: t('field.phone'), value: (c) => c.phone },
   {
     id: 'status',
-    header: 'Status',
-    value: (c) => STATUS[c.status].label,
+    header: t('field.status'),
+    value: (c) => t(`status.${c.status}`),
     cell: (c) => <StatusChip status={c.status} />,
   },
 ]
@@ -43,6 +44,8 @@ const columns: Column<Contact>[] = [
 const isStatus = (value: string | null): value is Status => STATUSES.includes(value as Status)
 
 export default function Contacts() {
+  const { t } = useT()
+  const columns = useMemo(() => makeColumns(t), [t])
   const [params, setParams] = useSearchParams()
   const param = params.get('status')
   const status = isStatus(param) ? param : undefined
@@ -52,11 +55,11 @@ export default function Contacts() {
   const [deleting, setDeleting] = useState<Contact | null>(null)
 
   const filters: { key: Status | undefined; label: string }[] = [
-    { key: undefined, label: 'All' },
-    ...STATUSES.map((s) => ({ key: s, label: STATUS[s].label })),
+    { key: undefined, label: t('contacts.all') },
+    ...STATUSES.map((s) => ({ key: s, label: t(`status.${s}`) })),
   ]
   const filter = (
-    <div className="segmented" role="radiogroup" aria-label="Filter by status">
+    <div className="segmented" role="radiogroup" aria-label={t('contacts.filter')}>
       {filters.map(({ key, label }) => (
         <button
           key={label}
@@ -73,9 +76,12 @@ export default function Contacts() {
 
   return (
     <>
-      <PageHeader title="Contacts" subtitle={data ? `${data.counts.all} contacts` : undefined}>
+      <PageHeader
+        title={t('page.contacts')}
+        subtitle={data ? t('count.contacts', { count: data.counts.all }) : undefined}
+      >
         <button type="button" className="btn" onClick={() => setForm({})}>
-          <Plus size={16} /> New contact
+          <Plus size={16} /> {t('contact.new')}
         </button>
       </PageHeader>
       {!isPending && (

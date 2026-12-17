@@ -9,12 +9,15 @@ import { Timeline } from '../components/Timeline'
 import { ActivityForm } from '../forms/ActivityForm'
 import { DealForm } from '../forms/DealForm'
 import { DeleteDeal } from '../forms/DeleteDialogs'
-import { money } from '../lib/format'
+import { useFormat } from '../i18n/useFormat'
+import { useT } from '../i18n/useT'
 import { CloseDate } from './Deals'
 import { NotFound } from './OrganizationDetail'
 import './detail.css'
 
 export default function DealDetail() {
+  const { t } = useT()
+  const { money, percent } = useFormat()
   const id = Number(useParams().id)
   const { data: deal, isError } = useDeal(id)
   const { data: timeline } = useDealTimeline(id)
@@ -28,17 +31,17 @@ export default function DealDetail() {
   return (
     <>
       <Link to="/deals" className="back">
-        <ChevronLeft size={14} /> Deals
+        <ChevronLeft size={14} /> {t('page.deals')}
       </Link>
       <PageHeader title={deal.name} subtitle={<StageChip stage={deal.stage} />}>
         <button type="button" className="btn light" onClick={() => setDialog('edit')}>
-          <Pencil size={15} /> Edit
+          <Pencil size={15} /> {t('common.edit')}
         </button>
         <button type="button" className="btn light" onClick={() => setDialog('delete')}>
-          <Trash2 size={15} /> Delete
+          <Trash2 size={15} /> {t('common.delete')}
         </button>
         <button type="button" className="btn" onClick={() => setDialog('activity')}>
-          <Plus size={16} /> Log activity
+          <Plus size={16} /> {t('activity.log')}
         </button>
       </PageHeader>
       <p className="added-by-line">
@@ -46,31 +49,31 @@ export default function DealDetail() {
       </p>
       <div className="detail-grid">
         <section className="panel">
-          <h2>Details</h2>
+          <h2>{t('detail.details')}</h2>
           <dl className="facts">
-            <dt>Organization</dt>
+            <dt>{t('field.organization_id')}</dt>
             <dd>
               <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>
             </dd>
-            <dt>Main contact</dt>
+            <dt>{t('form.mainContact')}</dt>
             <dd>
               {deal.contact_id ? (
                 <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link>
               ) : (
-                'No main contact'
+                t('detail.noMainContact')
               )}
             </dd>
-            <dt>Stage</dt>
+            <dt>{t('field.stage')}</dt>
             <dd>
               <StageChip stage={deal.stage} />
             </dd>
-            <dt>Value</dt>
+            <dt>{t('field.value')}</dt>
             <dd className="mono">{money(deal.value)}</dd>
-            <dt>Probability</dt>
-            <dd className="mono">{deal.probability}%</dd>
-            <dt>Expected revenue</dt>
+            <dt>{t('field.probability')}</dt>
+            <dd className="mono">{percent(deal.probability / 100)}</dd>
+            <dt>{t('column.expectedRevenue')}</dt>
             <dd className="mono">{money(deal.expected_revenue)}</dd>
-            <dt>Close date</dt>
+            <dt>{t('field.close_date')}</dt>
             <dd className="mono" style={{ display: 'flex' }}>
               <CloseDate deal={deal} />
             </dd>
@@ -79,8 +82,8 @@ export default function DealDetail() {
         <section className="panel">
           <div className="panel-head">
             <div>
-              <h2>Timeline</h2>
-              <p className="sub">Activities and stage changes, newest first</p>
+              <h2>{t('timeline.label')}</h2>
+              <p className="sub">{t('detail.dealTimelineSub')}</p>
             </div>
           </div>
           {timeline && <Timeline entries={timeline} />}

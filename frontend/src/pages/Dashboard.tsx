@@ -10,16 +10,19 @@ import { SummaryBand } from '../dashboard/SummaryBand'
 import { WonLostChart } from '../dashboard/WonLostChart'
 import '../dashboard/dashboard.css'
 import { DealForm } from '../forms/DealForm'
-import { formatLongToday } from '../lib/format'
+import { useFormat } from '../i18n/useFormat'
+import { useT } from '../i18n/useT'
 
 export default function Dashboard() {
+  const { t } = useT()
+  const { formatLongToday } = useFormat()
   const { data } = useDashboard()
   const [adding, setAdding] = useState(false)
   return (
     <>
-      <PageHeader title="Dashboard" subtitle={data && formatLongToday(data.today)}>
+      <PageHeader title={t('page.dashboard')} subtitle={data && formatLongToday(data.today)}>
         <button type="button" className="btn" onClick={() => setAdding(true)}>
-          <Plus size={16} /> New deal
+          <Plus size={16} /> {t('deal.new')}
         </button>
       </PageHeader>
       {data && (

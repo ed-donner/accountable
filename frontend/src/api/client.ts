@@ -3,9 +3,14 @@ import { supabase } from '../auth/supabase'
 
 export class ApiError extends Error {
   status: number
-  constructor(message: string, status: number) {
+  /** What went wrong, for writing the message in the chosen language. `generic` when the reply had no message. */
+  code?: string
+  values: Record<string, string | number>
+  constructor(message: string, status: number, code?: string, values: Record<string, string | number> = {}) {
     super(message)
     this.status = status
+    this.code = code
+    this.values = values
   }
 }
 
@@ -28,10 +33,9 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   if (response.status === 401) await supabase.auth.signOut({ scope: 'local' })
   if (!response.ok) {
     const data = await response.json().catch(() => ({}))
-    throw new ApiError(
-      typeof data.detail === 'string' ? data.detail : 'Something went wrong. Try again.',
-      response.status,
-    )
+    if (typeof data.detail !== 'string')
+      throw new ApiError('Something went wrong. Try again.', response.status, 'generic')
+    throw new ApiError(data.detail, response.status, data.code, data.values)
   }
   return response.status === 204 ? (undefined as T) : response.json()
 }

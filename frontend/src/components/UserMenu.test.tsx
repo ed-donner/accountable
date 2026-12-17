@@ -1,7 +1,10 @@
-import { render, screen, within } from '@testing-library/react'
+import { render as renderPlain, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { TestAuth } from '../test/render'
+import { CATALOGS } from '../i18n/catalogs'
+import { en } from '../i18n/catalogs/en'
+import { I18nProvider } from '../i18n/I18nProvider'
+import { TestAuth, render } from '../test/render'
 import { UserMenu } from './UserMenu'
 
 beforeEach(() => {
@@ -36,7 +39,7 @@ describe('UserMenu', () => {
     const menu = await screen.findByRole('menu')
     expect(within(menu).getByText('Dana Lee')).toBeInTheDocument()
     expect(within(menu).getByText('dana@example.com')).toBeInTheDocument()
-    const choices = within(menu).getAllByRole('menuitemradio')
+    const choices = within(within(menu).getByRole('group', { name: 'Theme' })).getAllByRole('menuitemradio')
     expect(choices.map((c) => c.textContent?.trim())).toEqual(['Light', 'Dark', 'System'])
     expect(choices.map((c) => c.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false'])
     expect(within(menu).getByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument()
@@ -79,5 +82,84 @@ describe('UserMenu', () => {
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
     expect(button).toHaveFocus()
+  })
+
+  describe('language', () => {
+    const spanish = { ...en, 'menu.theme': 'Tema', 'menu.language': 'Idioma', 'menu.signOut': 'Cerrar sesión' }
+    const catalogs = { ...CATALOGS, es: spanish }
+
+    function showWithSpanish() {
+      renderPlain(
+        <I18nProvider catalogs={catalogs}>
+          <TestAuth user={dana}>
+            <UserMenu />
+          </TestAuth>
+        </I18nProvider>,
+      )
+      return userEvent.setup()
+    }
+
+    const languages = () =>
+      within(screen.getByRole('group', { name: /Language|Idioma|Taal/ })).getAllByRole('menuitemradio')
+
+    test('lists the five languages by their own names, with English marked', async () => {
+      const { user, button } = show()
+      await user.click(button)
+      await screen.findByRole('menu')
+      expect(languages().map((c) => c.textContent?.trim())).toEqual([
+        'English',
+        'Español',
+        'Français',
+        'Deutsch',
+        'Nederlands',
+      ])
+      expect(languages().map((c) => c.getAttribute('aria-checked'))).toEqual([
+        'true',
+        'false',
+        'false',
+        'false',
+        'false',
+      ])
+    })
+
+    test('starts with the stored language marked', async () => {
+      localStorage.setItem('accountable-language', 'nl')
+      const user = userEvent.setup()
+      render(
+        <TestAuth user={dana}>
+          <UserMenu />
+        </TestAuth>,
+      )
+      await user.click(screen.getByRole('button', { name: 'Accountmenu' }))
+      await screen.findByRole('menu')
+      expect(languages().map((c) => c.getAttribute('aria-checked'))).toEqual([
+        'false',
+        'false',
+        'false',
+        'false',
+        'true',
+      ])
+    })
+
+    test('choosing one switches the menu’s own text, keeps the menu open and stores the choice', async () => {
+      const user = showWithSpanish()
+      await user.click(screen.getByRole('button', { name: 'Account menu' }))
+      await user.click(await screen.findByRole('menuitemradio', { name: 'Español' }))
+      expect(screen.getByRole('menu')).toBeInTheDocument()
+      expect(screen.getByRole('menuitem', { name: 'Cerrar sesión' })).toBeInTheDocument()
+      expect(screen.getByRole('group', { name: 'Tema' })).toBeInTheDocument()
+      expect(screen.getByRole('menuitemradio', { name: 'Español' })).toHaveAttribute('aria-checked', 'true')
+      expect(localStorage.getItem('accountable-language')).toBe('es')
+      expect(document.documentElement.lang).toBe('es')
+    })
+
+    test('choosing English puts the text back', async () => {
+      const user = showWithSpanish()
+      await user.click(screen.getByRole('button', { name: 'Account menu' }))
+      await user.click(await screen.findByRole('menuitemradio', { name: 'Español' }))
+      await user.click(screen.getByRole('menuitemradio', { name: 'English' }))
+      expect(screen.getByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument()
+      expect(localStorage.getItem('accountable-language')).toBe('en')
+    })
   })
 })

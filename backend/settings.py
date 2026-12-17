@@ -11,6 +11,9 @@ class SettingsError(Exception):
     """A setting is missing or unsafe, so the app must not start."""
 
 
+REQUIRED = ("DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY")
+
+
 @dataclass(frozen=True)
 class Settings:
     database_url: str
@@ -21,7 +24,7 @@ class Settings:
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     """Read the settings, naming every missing one. The test key needs a SQLite database."""
     env = os.environ if env is None else env
-    missing = [name for name in ("DATABASE_URL", "SUPABASE_URL") if not env.get(name)]
+    missing = [name for name in REQUIRED if not env.get(name)]
     if missing:
         raise SettingsError(f"Missing settings: {', '.join(missing)}. See .env.example.")
     settings = Settings(env["DATABASE_URL"], env["SUPABASE_URL"], env.get("ACCOUNTABLE_TEST_KEY") or None)

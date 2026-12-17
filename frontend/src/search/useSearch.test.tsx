@@ -35,6 +35,19 @@ describe('useSearch', () => {
     await waitFor(() => expect(result.current.data).toEqual(results))
   })
 
+  test("never shows the last search's results under new text", async () => {
+    const acme = { ...results, organizations: [{ id: 1, name: 'Acme', secondary: '' }] }
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
+      String(input).endsWith('q=acme') ? new Response(JSON.stringify(acme)) : new Promise<Response>(() => {}),
+    )
+    const { result, rerender } = renderHook(({ text }) => useSearch(text), { wrapper, initialProps: { text: 'acme' } })
+    await act(() => vi.advanceTimersByTimeAsync(200))
+    await waitFor(() => expect(result.current.data).toEqual(acme))
+    rerender({ text: 'bob' })
+    await act(() => vi.advanceTimersByTimeAsync(200))
+    expect(result.current.data).toBeUndefined()
+  })
+
   test('an empty or blank box asks nothing', async () => {
     const fetch = mockApi({})
     const { rerender } = renderHook(({ text }) => useSearch(text), { wrapper, initialProps: { text: '' } })

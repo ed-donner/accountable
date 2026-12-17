@@ -345,3 +345,4 @@ The existing end-to-end tests all pass, signed in, and none logs a console error
 - **Tokens.** 30 seconds of clock leeway. A failed fetch of the public keys answers 503 (`UnavailableError`), not 401.
 - **Who.** `changed_by` is `null` unless a different user id changed the record last (`rules.changed_by_other`).
 - **Customers.** Winning a deal leaves a contact who is already a customer unchanged.
+- **Nits (second round).** Search shows no results under new text while its own are loading (`keepPreviousData` removed). A missing `SUPABASE_PUBLISHABLE_KEY` stops the backend, naming it. `/docs`, `/redoc` and `/openapi.json` are off. The end-to-end run deletes its database with Node, so it runs on Windows. The Commands list in `running.md` names every script.

@@ -112,7 +112,7 @@ Start a fresh session (`/clear` in Claude Code), then:
 ````
 Create docs/changes/multi-user/intent.md with the text below. Then read it with docs/spec.md and ask me about anything unclear, at most three questions. Update the intent with my answers.
 
-# Intent: sign-in, search and a user menu
+# Intent: sign-in, search and a user menu 
 
 ## Problem
 

@@ -24,7 +24,8 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: 'rm -f data/e2e.db && uv run python -m backend.seed --yes && uv run uvicorn backend.main:app --port 8001',
+      command:
+        "node -e \"require('fs').rmSync('data/e2e.db', { force: true })\" && uv run python -m backend.seed --yes && uv run uvicorn backend.main:app --port 8001",
       url: 'http://localhost:8001/api/health',
       env,
       reuseExistingServer: false,

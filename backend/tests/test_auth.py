@@ -107,7 +107,7 @@ def test_make_verifier_uses_the_test_key_when_given():
 
 
 def test_create_app_without_an_engine_needs_settings(monkeypatch):
-    for name in ("DATABASE_URL", "SUPABASE_URL"):
+    for name in ("DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"):
         monkeypatch.delenv(name, raising=False)
     with pytest.raises(SettingsError), TestClient(create_app()):
         pass

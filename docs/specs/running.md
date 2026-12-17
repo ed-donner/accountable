@@ -21,6 +21,8 @@ In `.env`, which is git-ignored and edited by hand: `DATABASE_URL` (the Postgres
 ## Commands
 
 - `npm run dev` starts the backend (port 8000) and the frontend (port 5173) together, against Supabase.
+- `npm run build` builds the frontend. `npm start` runs the built app on `$PORT`, the way Render does, with its settings from the environment. `npm run start:local` runs it on port 8000 with the settings from the settings file.
+- `npm run dev:ui-check` starts the app on ports 8002 and 5175 with its own SQLite database and a signed-in session in `data/ui-check-session.json`, for the `ui-check` agent. Ctrl+C stops it and deletes the file.
 - `npm test` runs the backend unit tests (pytest), the frontend unit tests (Vitest) and the end-to-end tests (Playwright Test with the installed Chrome). The end-to-end tests start their own servers on ports 8001 and 5174 with their own SQLite database, `data/e2e.db`, and sign in without Supabase (see `testing.md`).
 - `npm run seed` resets the data to the sample data, in the database `DATABASE_URL` names.
 - `npm run check` runs every check and fails if any fails: Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules) for the frontend, ruff format and ruff check for the backend, a cyclomatic complexity of at most 15 per function (ESLint's `complexity`, ruff's C901), tsc and ty, gitleaks across every branch's history and the working tree (the git-ignored `.env` is allowed), then every test, with at least 80% line coverage from the backend and frontend unit tests.

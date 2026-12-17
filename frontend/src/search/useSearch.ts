@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { api } from '../api/client'
 import type { SearchResults } from './types'
@@ -18,6 +18,5 @@ export function useSearch(text: string) {
     queryKey: ['search', settled],
     queryFn: () => api<SearchResults>(`/search?q=${encodeURIComponent(settled)}`),
     enabled: typed !== '' && settled !== '',
-    placeholderData: keepPreviousData,
   })
 }

@@ -20,7 +20,7 @@ Part of `docs/spec.md`.
 
 ## API
 
-JSON under `/api`. Every route needs a valid token, except `GET /api/health`.
+JSON under `/api`. Every route needs a valid token, except `GET /api/health`. The API publishes no `/docs` page or schema.
 
 | Method and path | Does |
 | --- | --- |

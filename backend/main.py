@@ -54,6 +54,9 @@ def create_app(
     app = FastAPI(
         title="Accountable",
         lifespan=lifespan,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
         exception_handlers={**handlers, RequestValidationError: _validation_handler},
     )
 

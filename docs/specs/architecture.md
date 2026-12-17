@@ -42,7 +42,7 @@ JSON under `/api`. Every route needs a valid token, except `GET /api/health`. Th
 | `GET /api/search?q=` | Up to 5 organizations, 5 contacts and 5 deals whose name contains `q`, ignoring case |
 | `GET /api/dashboard` | Every figure, chart series and list on the dashboard |
 
-Errors return a JSON `detail` with a message the frontend can show as it is: 400 for invalid input or a broken rule, 401 for a missing or bad token, 404 for a record that doesn't exist, 409 for a refused delete, 503 when Supabase's public keys can't be fetched (the person stays signed in).
+Errors return a JSON `detail` with a message in English: 400 for invalid input or a broken rule, 401 for a missing or bad token, 404 for a record that doesn't exist, 409 for a refused delete, 503 when Supabase's public keys can't be fetched (the person stays signed in). Each error also carries a `code` and the `values` its message mentions, such as a name or a count, so the frontend can write the message in the chosen language. It shows `detail` as it is only for a code it doesn't know.
 
 ## Frontend
 
@@ -62,5 +62,7 @@ React with TypeScript and Vite, in `frontend/`. Vite's dev server sends `/api` t
 | Fonts | Fontsource |
 
 Colors are CSS custom properties in one file, with a second set of values for dark mode; Recharts reads them too. The choice of Light, Dark or System is kept in `localStorage`, and the mode is set on the page before React starts, so there is no flash. The sign-in session is kept in the browser by Supabase's sign-in client. Dark mode needs no extra library.
+
+Every piece of text the frontend shows is in a catalog, one per language, with English as the reference. The chosen language is kept in `localStorage`, and it and the page's `lang` attribute are set before React starts, so there is no flash of English. Numbers, dates and money are written with the browser's `Intl`, for the language's own variety. Words such as "2 hours ago" and "Yesterday" are in the catalogs, with a form for one and for many. The backend sends no translated text.
 
 The pipeline updates its own data at once when a card is dropped (an optimistic update), then saves. A drop first cancels any refresh of the board still under way, so the refresh can't put the card back.

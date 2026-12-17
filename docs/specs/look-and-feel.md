@@ -9,7 +9,7 @@ The brand skill comes first, ahead of any general design guidance. These are its
 - Instrument Sans for headings, labels and body text.
 - JetBrains Mono for money, counts, percentages and dates in tables, cards and figures.
 - Instrument Serif only for small accents, such as empty-state messages.
-- Fonts are bundled with the app (the Fontsource packages), so it works without an internet connection.
+- Fonts are bundled with the app (the Fontsource packages), so it works without an internet connection. They include the accented characters of Spanish, French, German and Dutch.
 
 ## Color
 
@@ -53,7 +53,7 @@ The look follows mockup C, "Command center" (`docs/mockups/c-command.html` and i
 
 ## Layout
 
-- The icon rail is 76 px wide and Midnight. The Accountable logo (a Sea Green rounded square with an "A") is at the top, then an icon with a small Sea Mist label for each section. The current section's icon sits on a Sea Green tile.
+- The icon rail is 76 px wide in English and Midnight. In another language it is as wide as its longest section name needs, up to 100 px, so the labels stay whole (see `languages.md`). The Accountable logo (a Sea Green rounded square with an "A") is at the top, then an icon with a small Sea Mist label for each section. The current section's icon sits on a Sea Green tile.
 - The top bar is 64 px high, on the page background, with no outline and no line under it. The search box is a white field in light mode and a black one in dark mode, rounded 12 px with no outline. Its results panel and the user menu are rounded panels like the cards, in the same colors. In dark mode they keep a faint light ring and a shadow, unlike cards, so that they stand out from the black cards beneath them. The user button is a Sea Green circle with Midnight initials in both modes.
 - Midnight bands use Sea Mist for labels and white for figures. They're used only for the dashboard's summary and the pipeline's stage strip.
 - The content area is a 12-column grid with 18 px gaps. The dashboard has:
@@ -64,7 +64,7 @@ The look follows mockup C, "Command center" (`docs/mockups/c-command.html` and i
 
 ## Tone
 
-Short labels in plain business English. Sentence case. No exclamation marks. Money always shows its currency: "$48,500" in full, "$55K" or "$1.74M" where space is short. Dates as "Mar 4, 2026", with times as "Mar 4, 2:30 PM".
+Short labels in plain business English. Sentence case. No exclamation marks. Money always shows its currency: "$48,500" in full, "$55K" or "$1.74M" where space is short. Dates as "Mar 4, 2026", with times as "Mar 4, 2:30 PM". This is the English; the other languages keep the tone and write numbers, dates and money their own way (see `languages.md`).
 
 ## Light and dark mode
 

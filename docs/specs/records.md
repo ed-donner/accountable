@@ -2,7 +2,7 @@
 
 Part of `docs/spec.md`.
 
-All money is in US dollars, stored as whole dollars. Dates follow the time zone of the person's browser, which it sends with each request because the server's clock is UTC, and "today" means the date there. Stages, statuses and activity types are stored and sent as lowercase keys (`proposal`, `lead`, `call`), and the frontend shows them as labels. Each organization, contact, deal and activity also records who added it and who last changed it (see `accounts.md`).
+All money is in US dollars, stored as whole dollars. Dates follow the time zone of the person's browser, which it sends with each request because the server's clock is UTC, and "today" means the date there. Stages, statuses and activity types are stored and sent as lowercase keys (`proposal`, `lead`, `call`), and the frontend shows them as labels, in the chosen language. Money, dates and numbers are shown the way that language writes them (see `languages.md`). Each organization, contact, deal and activity also records who added it and who last changed it (see `accounts.md`).
 
 ## Deleting
 

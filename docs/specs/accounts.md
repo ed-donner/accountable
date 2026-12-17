@@ -14,7 +14,7 @@ A small team shares one Accountable. Everyone signs in, works on the same organi
 
 - Every page shows the sign-in screen, and nothing else of the app. The address is kept, so after signing in the person lands on the page they asked for.
 - Every API route refuses the request, except `GET /api/health`, which only reports that the API is up.
-- The sign-in screen is a white card, rounded 16 px with no outline, centered on the page background. It holds the Accountable logo (a Sea Green rounded square with an "A"), the heading "Sign in to Accountable", Email and Password fields and a "Sign in" button in Sea Green with Midnight text. It follows the chosen theme, light, dark or system.
+- The sign-in screen is a white card, rounded 16 px with no outline, centered on the page background. It holds the Accountable logo (a Sea Green rounded square with an "A"), the heading "Sign in to Accountable", Email and Password fields and a "Sign in" button in Sea Green with Midnight text. It follows the chosen theme, light, dark or system, and the chosen language (see `languages.md`).
 - A wrong email or password shows "Wrong email or password" under the form, in Raspberry. If Supabase can't be reached it shows "Can't reach the sign-in service. Check your connection." The button is disabled while it signs in.
 
 ## Signed in
@@ -36,5 +36,6 @@ A small team shares one Accountable. Everyone signs in, works on the same organi
 - At the right end of the top bar, on every page, a round button in Sea Green with the person's initials in Midnight opens the menu. Its accessible name is "Account menu".
 - The menu is a rounded panel like other menus. At the top it shows the person's name and, under it in secondary text, their email address.
 - Under "Theme" are three choices with a Lucide icon each: Light (sun), Dark (moon) and System (monitor). The current one is marked. Choosing one applies at once and keeps the menu open.
+- Under "Language" are the five languages, each written in its own language, with the current one marked. Choosing one applies at once and keeps the menu open (see `languages.md`).
 - "Sign out" ends the session and shows the sign-in screen. It leaves the theme alone.
 - It works with the keyboard: Enter or Space opens it, the arrow keys move, Escape closes it and focus goes back to the button.

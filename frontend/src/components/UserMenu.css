@@ -1,0 +1,49 @@
+.user-button {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sea-green);
+  color: var(--midnight);
+  font: 600 14px var(--font-sans);
+  cursor: pointer;
+}
+.user-button:hover {
+  filter: brightness(0.96);
+}
+.user-menu {
+  background: var(--menu-bg);
+  border-radius: var(--radius-card);
+  padding: 6px;
+  min-width: 240px;
+  box-shadow: var(--shadow-lift);
+  z-index: 50;
+}
+.user-menu-who {
+  padding: 8px 10px;
+}
+.user-menu-name {
+  font-weight: 600;
+  font-size: 14px;
+}
+.user-menu-email {
+  font-size: 12.5px;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.user-menu-line {
+  height: 1px;
+  background: var(--faint);
+  margin: 6px 0;
+}
+.user-menu-label {
+  font: 600 11px var(--font-mono);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 6px 10px 4px;
+}
+.user-menu-check {
+  margin-left: auto;
+  display: inline-flex;
+}

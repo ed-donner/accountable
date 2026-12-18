@@ -1,0 +1,64 @@
+.detail-grid {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: var(--gap);
+  align-items: start;
+}
+.detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+.facts {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 10px 14px;
+  font-size: 14px;
+  margin-top: 14px;
+}
+.facts dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.facts .num {
+  text-align: left;
+}
+.notes {
+  white-space: pre-wrap;
+  font-size: 14px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--faint);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.small-table td.cell-name {
+  font-weight: 600;
+}
+.panel-empty {
+  color: var(--muted);
+  font-size: 13.5px;
+  padding: 8px 0;
+}
+.title-chip {
+  margin-left: 12px;
+  align-self: center;
+}
+
+.added-by-line {
+  color: var(--muted);
+  font-size: 13px;
+  margin: -12px 0 18px;
+}

@@ -1,0 +1,40 @@
+{
+  "name": "accountable",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "prepare": "lefthook install",
+    "dev": "concurrently -n api,web -c cyan,green \"uv run --env-file .env uvicorn backend.main:app --reload --port 8000\" \"npm run dev -w frontend\"",
+    "seed": "uv run --env-file .env python -m backend.seed",
+    "dev:ui-check": "node scripts/ui-check-session.mjs",
+    "build": "npm run build -w frontend",
+    "start": "uv run --no-dev uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}",
+    "start:local": "uv run --env-file .env --no-dev uvicorn backend.main:app --port 8000",
+    "check": "npm run check:quick && npm run test:e2e",
+    "check:quick": "npm run lint && npm run typecheck && npm run secrets && npm run test:backend && npm run test:frontend",
+    "format": "prettier --write frontend && uv run ruff format backend",
+    "lint": "prettier --check frontend && eslint frontend && uv run ruff format --check backend && uv run ruff check backend",
+    "typecheck": "npm run typecheck -w frontend && uv run ty check backend",
+    "secrets": "gitleaks git --log-opts=--all --redact --no-banner . && gitleaks dir --redact --no-banner .",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test:backend": "uv run pytest -q --cov=backend --cov-report=term-missing:skip-covered --cov-fail-under=80",
+    "test:frontend": "npm run test -w frontend",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
+    "concurrently": "^10.1.0",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "lefthook": "^2.3.2",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

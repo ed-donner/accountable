@@ -1,0 +1,62 @@
+/* 76px in English. A language whose longest section name needs more sets --rail-width, up to 100px. */
+:root[lang='es'],
+:root[lang='de'] {
+  --rail-width: 92px;
+}
+:root[lang='fr'] {
+  --rail-width: 84px;
+}
+.rail {
+  width: var(--rail-width, 76px);
+  flex-shrink: 0;
+  background: var(--midnight);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 0;
+  gap: 8px;
+}
+.rail-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--sea-green);
+  color: var(--midnight);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 18px;
+  margin-bottom: 22px;
+}
+.rail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--sea-mist);
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+.rail-item:hover {
+  text-decoration: none;
+}
+.rail-tile {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+}
+.rail-item:hover .rail-tile {
+  background: var(--on-band-hover);
+}
+.rail-item.active .rail-tile {
+  background: var(--sea-green);
+  color: var(--midnight);
+}
+.rail-item small {
+  font-size: 10.5px;
+}

@@ -37,7 +37,7 @@ Accountable est fourni avec un petit jeu de données d'exemple réalistes, en fr
 
 L'interface est entièrement en français : libellés, étapes, messages et données d'exemple. Les montants sont en euros et les nombres et les dates au format français (1 234,56 €, 22/12/2026).
 
-L'apparence suit la charte graphique d'Accountable, qui prime sur toute recommandation de design générale. Cette charte sera fournie et ajoutée au dépôt avant la phase de design. Le MVP est en mode clair, conçu pour un écran d'ordinateur portable ou de bureau.
+L'apparence suit la charte graphique d'Accountable, qui prime sur toute recommandation de design générale. Cette charte est la compétence `brand`, dans `.claude/skills/brand/SKILL.md`. Le MVP est en mode clair, conçu pour un écran d'ordinateur portable ou de bureau.
 
 ## Utilisateurs et systèmes concernés
 
@@ -65,8 +65,6 @@ L'apparence suit la charte graphique d'Accountable, qui prime sur toute recomman
 8. Avant qu'il soit déclaré terminé, quelqu'un l'a utilisé de bout en bout dans un vrai navigateur, comme le ferait un commercial : chaque section et chaque action ci-dessus, chaque écran vérifié à l'œil, sans aucune erreur dans la console du navigateur. Réussir les tests est nécessaire, mais ne suffit pas.
 
 ## Questions ouvertes
-
-- La charte graphique d'Accountable reste à fournir ; elle doit être dans le dépôt avant la phase de design.
 
 - La connexion, le partage des mêmes données entre plusieurs personnes, et un historique de qui a fait quoi relèvent d'une intention ultérieure.
 - Rendre Accountable accessible à des personnes au-delà de l'ordinateur sur lequel il tourne relève aussi d'une étape ultérieure.

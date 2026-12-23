@@ -1,0 +1,59 @@
+.timeline > li {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  margin: 0 -10px;
+  border-radius: var(--radius-control);
+}
+.timeline > li:hover {
+  background: var(--page);
+}
+.timeline-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--sunken);
+}
+.timeline-body {
+  flex: 1;
+  min-width: 0;
+}
+.timeline-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.timeline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.timeline-meta a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.timeline-follow-up {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.timeline-actions {
+  display: flex;
+  flex: none;
+}
+.follow-up-done {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  align-self: end;
+  min-height: 41px;
+  font-weight: 500;
+}

@@ -1,8 +1,41 @@
-Phase de conception en cours. Aucun code n'est encore écrit.
+# État d'avancement
 
-- Intention (`docs/intent.md`) traduite en français et précisée : interface en français, montants en euros, probabilités par étape (10/20/40/60/100/0 %), date de conclusion fixée au jour du passage à Gagnée/Perdue, suppression qui détache les enregistrements liés, petit jeu de données d'exemple, validation des saisies, écrans en moins d'une seconde.
-- Spécification du MVP (`docs/spec.md`) rédigée : exigences et conception, selon la charte de la compétence `brand`. Ses onze décisions sont validées.
-- Trois maquettes du tableau de bord et du pipeline dans `docs/mockups/` (`maquette-1-reperes`, `maquette-2-journee`, `maquette-3-flux`), avec leurs captures d'écran. Elles s'ouvrent directement dans un navigateur.
-- Maquette 1, « Repères », choisie. Le choix est noté dans `docs/spec.md` (2.1).
-- Plan de construction (`docs/plan.md`) rédigé : neuf phases, risques et preuves. Ses trois points en suspens sont tranchés et reportés dans `docs/spec.md`, qui décrit aussi le contenu des réponses de l'API (2.5).
-- Ensuite : construire la phase 1 du plan. Elle n'est pas commencée.
+Le MVP décrit par `docs/spec.md` est construit : les neuf phases de `docs/plan.md` sont terminées.
+
+## Lancer Accountable
+
+**Prérequis :** [Node.js](https://nodejs.org) 24 ou plus, et [uv](https://docs.astral.sh/uv/getting-started/installation/), qui installe Python 3.12 lui-même. Google Chrome est nécessaire pour les tests seulement.
+
+| Commande | Effet |
+|---|---|
+| `npm run dev` | Installe ce qui manque, démarre l'application et affiche l'adresse à ouvrir : http://127.0.0.1:5173 |
+| `npm test` | Lance tous les tests |
+| `npm run seed` | Demande de taper « oui », puis remet les données d'exemple. `npm run seed -- --yes` évite la question |
+| `npm run api-types` | Régénère les types du frontend, après un changement de l'API |
+
+Internet n'est nécessaire qu'à la première commande, puis quand les dépendances changent. L'application utilise les ports 5173 et 8000. Pour en changer : `ACCOUNTABLE_WEB_PORT` et `ACCOUNTABLE_API_PORT`.
+
+## Données
+
+Elles tiennent dans un seul fichier, `data/accountable.db`, hors de git. Il est créé avec les données d'exemple au premier démarrage. Il n'y a pas de sauvegarde automatique : copiez ce fichier, application arrêtée. Les tests utilisent des bases temporaires et n'y touchent jamais.
+
+## Ce qui est fait
+
+- **Backend** (`backend/`) : organisations, contacts, affaires, déplacements du pipeline, activités et relances, tableau de bord, données d'exemple, sécurité locale.
+- **Frontend** (`frontend/`) : les cinq sections et les pages de chaque enregistrement, selon la maquette 1 et la charte.
+- **Tests** : pytest, Vitest, puis Playwright dans Chrome, avec contrôle de l'accessibilité, de la rapidité, des débordements, des erreurs de console et des requêtes vers internet.
+
+## Vérifications manuelles
+
+Faites le 23/12/2026 sous Linux (WSL2), Node.js 26 et Chrome 159 :
+
+- démarrage depuis une copie neuve du dépôt, avec `npm run dev` seul ;
+- redémarrage, puis parcours d'un commercial dans Chrome, dans un environnement coupé d'internet, sans erreur de console ;
+- captures de chaque écran, comparées à la maquette 1 et à la charte, à 1440, 1280 et 1024 px.
+
+**Non essayé :** Mac et Windows. Les scripts évitent toute syntaxe propre à un système, mais les trois commandes restent à y essayer.
+
+## À savoir
+
+- Les champs de date sont ceux du navigateur : ils suivent la langue de Chrome. Dans un Chrome en anglais, la saisie s'affiche en mois/jour/année. Partout ailleurs, les dates sont au format français.
+- Pas de migration de la base : prévoir Alembic avant la première version qui change le schéma.

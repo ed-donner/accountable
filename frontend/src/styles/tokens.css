@@ -1,0 +1,29 @@
+/* La charte : seule définition des couleurs, polices et arrondis (.claude/skills/brand, spec 2.1). */
+:root {
+  --green: #06d6a0;
+  --green-hover: #05c493;
+  --green-dark: #04785a;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --cerulean-dark: #0e7490;
+  --alert: #c9264f;
+  --alert-hover: #ad1d42;
+  --ink: #073b4c;
+  --ink-soft: #446673;
+  --page: #f0f4f5;
+  --panel: #fff;
+  --sunken: #e3ebed;
+  --sunken-hover: #d3dee1;
+  --control: #6f8a94;
+  --lost: #9aa9af;
+
+  --sans: 'Instrument Sans Variable', sans-serif;
+  --serif: 'Instrument Serif', serif;
+  --mono: 'JetBrains Mono Variable', monospace;
+
+  --radius-panel: 18px;
+  --radius-card: 11px;
+  --radius-control: 10px;
+  --radius-small: 6px;
+}

@@ -1,0 +1,140 @@
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.dashboard h2 {
+  margin-bottom: 18px;
+}
+.dashboard > * {
+  grid-column: span 4;
+}
+.dashboard > .revenue {
+  grid-column: span 8;
+}
+.dashboard > .key-figures {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.key-figures .panel {
+  padding: 18px 20px;
+}
+.key-figures dt {
+  color: var(--ink-soft);
+}
+.key-figures dd {
+  margin-top: 4px;
+  font-size: clamp(20px, 2.1vw, 27px);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+}
+.chart-tooltip {
+  display: grid;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+}
+
+.funnel {
+  display: flex;
+  flex-direction: column;
+}
+.funnel ol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.funnel li {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.funnel-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.funnel-bar {
+  flex: 1;
+  min-height: 34px;
+  min-width: 3px;
+  border-radius: 8px;
+  background: var(--stage-color);
+}
+.funnel-share {
+  margin-left: 4px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.feed li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 8px 0;
+}
+.feed-icon {
+  margin-top: 2px;
+  color: var(--ink-soft);
+}
+.feed-body {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.feed-body p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.feed-link {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.feed-date {
+  flex: none;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.feed-date.late {
+  display: grid;
+  justify-items: end;
+  color: var(--alert);
+  font-weight: 600;
+}
+.late-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+}
+.feed .button {
+  margin-top: 10px;
+}
+
+/* Sur un écran étroit, l'entonnoir prend toute la largeur et les deux listes se partagent la suivante. */
+@media (max-width: 1199px) {
+  .key-figures .panel {
+    padding-inline: 16px;
+  }
+  .key-figures dd {
+    font-size: 19px;
+  }
+  .dashboard > .funnel {
+    grid-column: 1 / -1;
+  }
+  .dashboard > .feed {
+    grid-column: span 6;
+  }
+}

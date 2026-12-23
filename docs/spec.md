@@ -4,7 +4,7 @@ Ce document décrit ce que fait le MVP (partie 1) et comment il est conçu (part
 
 ## Préoccupations
 
-Aucune préoccupation ne reste à trancher. Les décisions ci-dessous ont été validées le 22/12/2026.
+Aucune préoccupation ne reste à trancher. Les décisions 1 à 8 ont été validées le 22/12/2026, les décisions 9 à 11 le 23/12/2026.
 
 ### Décisions
 
@@ -13,12 +13,15 @@ Aucune préoccupation ne reste à trancher. Les décisions ci-dessous ont été 
 3. **Graphiques et données d'exemple.** Les graphiques couvrent six mois et il y a 14 affaires d'exemple, dont 5 gagnées. Avec 12 affaires sur douze mois, les courbes seraient presque vides. (1.2, 2.8)
 4. **Entonnoir.** L'application mémorise l'étape d'où une affaire a été perdue. L'entonnoir compte les affaires ouvertes et celles conclues pendant les six mois affichés. (1.2, 2.4)
 5. **Chronologie d'un contact.** Une activité est rattachée à un contact ou à une affaire, jamais aux deux. La page d'un contact montre ses activités et celles des affaires dont il est le contact principal, avec le nom de l'affaire. (1.4)
-6. **Affaire rouverte.** Elle garde la date à laquelle elle avait été conclue, et un message propose « Modifier la date ». L'ancienne date prévue n'est pas mémorisée. (1.5)
+6. **Affaire rouverte.** Elle garde la date à laquelle elle avait été conclue, et un message propose « Modifier la date ». L'ancienne date prévue n'est pas mémorisée. Si la date gardée est passée, l'affaire s'affiche aussitôt « En retard ». (1.5)
 7. **Réinitialisation.** `npm run seed` demande de taper « oui » avant d'effacer les données. L'option `--yes` évite la question pour les scripts. (2.7)
 8. **Adaptations de la charte.** (2.1)
    - *Contraste :* des nuances plus foncées servent aux petits textes et aux boutons, car le blanc sur Cerulean (3,96:1) et sur Raspberry (3,62:1) n'atteint pas 4,5:1.
    - *Couleurs des étapes :* elles suivent l'ordre de la charte, donc le vert désigne Nouvelle. Le nom de l'étape est toujours affiché, et Raspberry est réservé aux alertes.
    - *Polices :* elles sont livrées avec l'application, pour fonctionner sans internet.
+9. **Erreurs de console.** Chrome signale lui-même dans la console chaque réponse 422 ou 404. Ces messages sont admis quand une saisie est refusée ou qu'un enregistrement n'existe pas. Toute autre erreur est un défaut. (1.8, 2.9)
+10. **Valeur d'une affaire.** Le formulaire envoie le texte tapé. Le backend le vérifie et le convertit en centimes. (2.5)
+11. **Valeur maximale.** La valeur d'une affaire ne peut pas dépasser 999 999 999,99 €. (1.1)
 
 ### Règles précisées
 
@@ -59,6 +62,7 @@ L'intention ne tranche pas ces points. Voici les règles retenues.
 | E-mail | Vide ou au bon format | « Saisissez un e-mail valide, par exemple nom@entreprise.fr. » |
 | Site web | Vide ou adresse `http` ou `https` ; `https://` est ajouté s'il manque | « Saisissez une adresse web valide. » |
 | Valeur | Positive ou nulle, deux décimales au plus, virgule ou point acceptés | « La valeur doit être positive ou nulle. » |
+| Valeur trop grande | 999 999 999,99 € au plus | « La valeur ne peut pas dépasser 999 999 999,99 €. » |
 | Probabilité | Nombre entier de 0 à 100 | « La probabilité doit être comprise entre 0 et 100. » |
 | Date de conclusion | Obligatoire et pas dans le futur pour une affaire Gagnée ou Perdue | « Indiquez une date de conclusion, au plus tard aujourd'hui. » |
 | Description d'activité | Obligatoire | « Saisissez une description. » |
@@ -134,7 +138,7 @@ C'est la page d'accueil. La période des graphiques couvre le mois en cours et l
 2. Un passage à Gagnée ou Perdue fixe la date de conclusion à aujourd'hui. Elle reste modifiable.
 3. Une entrée « Passée de Proposition à Négociation » s'ajoute à la chronologie.
 4. Depuis le formulaire, l'affaire se place en haut de sa nouvelle colonne.
-5. Une affaire rouverte garde sa date de conclusion, et un message propose de la modifier.
+5. Une affaire rouverte garde sa date de conclusion, et un message propose de la modifier. Si cette date est passée, l'affaire est en retard.
 
 Une affaire créée directement à une étape prend la probabilité de cette étape et, si elle est conclue, la date du jour. Sa création n'ajoute aucune entrée à la chronologie.
 
@@ -165,7 +169,7 @@ Une affaire créée directement à une étape prend la probabilité de cette ét
 - Après l'installation, tout fonctionne sans internet, polices et icônes comprises.
 - L'interface est conçue pour une largeur de 1280 px et plus, et reste utilisable à 1024 px. Le pipeline peut défiler horizontalement.
 - Tout est utilisable au clavier, avec un focus visible. Une information n'est jamais donnée par la couleur seule. Le texte courant a un contraste d'au moins 4,5:1.
-- Aucune erreur n'apparaît dans la console du navigateur.
+- Aucune erreur n'apparaît dans la console du navigateur, sauf les messages de Chrome pour une saisie refusée (422) ou un enregistrement introuvable (404).
 
 **Hors du MVP :** la liste de `docs/intent.md` s'applique telle quelle.
 
@@ -242,6 +246,8 @@ Navigateur  →  Vite, port 5173 (React)  →  /api  →  FastAPI, port 8000  �
 | Icônes | Lucide |
 | Backend | FastAPI, Pydantic, SQLAlchemy Core |
 | Lancement des deux serveurs | concurrently |
+| Types de l'API | openapi-typescript |
+| Contrôle des contrastes et de l'accessibilité | axe, dans Playwright |
 
 La recherche et le tri se font dans le navigateur : les volumes sont faibles, et les accents y sont mieux gérés que dans SQLite.
 
@@ -272,7 +278,7 @@ Tous les champs texte facultatifs sont vides par défaut.
 | `id`, `name` | |
 | `organization_id`, `contact_id` | Facultatifs |
 | `stage` | `new`, `qualified`, `proposal`, `negotiation`, `won`, `lost` |
-| `value_cents` | Entier positif ou nul, en centimes, pour éviter les erreurs d'arrondi |
+| `value_cents` | Entier de 0 à 99 999 999 999, en centimes, pour éviter les erreurs d'arrondi |
 | `probability` | Entier de 0 à 100 |
 | `close_date` | Facultative tant que l'affaire est ouverte |
 | `position` | Place dans la colonne, à partir de 0 |
@@ -315,7 +321,30 @@ Toutes les adresses commencent par `/api`.
 - `PATCH` ne modifie que les champs envoyés. Si l'étape change sans probabilité envoyée, la probabilité habituelle s'applique ; de même pour la date du jour lors d'une conclusion.
 - `position` est la place finale de la carte, une fois celle-ci retirée de son ancienne place. Une valeur trop grande la met en dernier.
 - Les listes et les pages fournissent les nombres nécessaires aux messages de suppression.
+- La valeur d'une affaire est envoyée dans `value`, sous forme de texte tel que saisi (« 1 234,56 »). Les réponses contiennent `value_cents`, un entier en centimes.
 - Codes : 201 à la création, 204 à la suppression, 404 si l'enregistrement n'existe pas, 422 si la saisie est invalide.
+
+**Contenu des réponses**
+
+| Réponse | Contenu, en plus des champs de l'enregistrement (2.4) |
+|---|---|
+| Organisation, dans la liste | `contact_count`, `deal_count`, `open_value_cents` |
+| Organisation, page | Le contenu de la liste, plus `contacts` et `deals` |
+| Contact, dans la liste | `organization`, `deal_count`, `activity_count` (ses propres activités, celles que sa suppression efface) |
+| Contact, page | Le contenu de la liste, plus `deals` et `activities` (les siennes et celles de ces affaires) |
+| Affaire, dans la liste | `organization`, `contact`, `activity_count`, `is_overdue` |
+| Affaire, page | Le contenu de la liste, plus `activities` |
+| Activité | `contact`, `deal`, `is_overdue` |
+| Tableau de bord | `key_figures` : `won_value_cents`, `won_count`, `open_value_cents`, `expected_value_cents` |
+| | `months` : six éléments, du plus ancien au plus récent, avec `month` (« 2026-12 »), `won_value_cents`, `won_count` |
+| | `funnel` : cinq éléments, de Nouvelle à Gagnée, avec `stage` et `value_cents` |
+| | `follow_ups` : toutes les relances non faites, déjà triées ; `recent_activities` : dix activités au plus |
+
+- Une liste est un tableau JSON simple. `organization`, `contact` et `deal` contiennent `id` et `name`, ou valent `null`.
+- Les chronologies sont déjà triées, de la plus récente à la plus ancienne. Les affaires sont triées par étape, puis par `position`.
+- Une création, une modification ou un déplacement renvoie l'enregistrement à jour, avec le contenu de sa page. Pour une activité, c'est l'activité elle-même.
+- Le chiffre d'affaires attendu est arrondi au centime une seule fois, sur le total, la moitié vers le haut. Le backend et le frontend appliquent la même règle.
+- Les types du frontend sont générés à partir du schéma OpenAPI du backend.
 
 Le backend est la seule source des règles de validation. Ses erreurs sont en français et le formulaire les place près des champs :
 
@@ -370,6 +399,6 @@ Les tests utilisent leurs propres ports et leur propre base. Ils ne touchent jam
 | 5. Chronologie et relances | pytest et Playwright |
 | 6. Chiffres du tableau de bord | pytest avec des données dont les résultats sont connus ; Playwright après une vente et une relance |
 | 7. Apparence et rapidité | Captures comparées à la maquette et à la charte ; temps d'affichage mesuré sur chaque écran |
-| 8. Parcours complet | Essai manuel dans un vrai navigateur ; les tests Playwright échouent aussi sur toute erreur de console |
+| 8. Parcours complet | Essai manuel dans un vrai navigateur ; les tests Playwright échouent aussi sur toute erreur de console, sauf les 422 et 404 qu'ils provoquent exprès |
 
 Le fonctionnement hors ligne est vérifié en coupant internet après l'installation. Les commandes sont à essayer sous Mac, Linux et Windows ; tout système non essayé sera signalé dans `docs/STATUS.md`.

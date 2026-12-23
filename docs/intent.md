@@ -62,7 +62,7 @@ L'apparence suit la charte graphique d'Accountable, qui prime sur toute recomman
 5. Une activité ou une relance consignée sur un contact ou une affaire apparaît dans sa chronologie, la plus récente en premier, tout comme une entrée pour chaque changement d'étape. Les relances apparaissent sur le tableau de bord comme à venir ou en retard jusqu'à ce qu'elles soient marquées comme faites.
 6. Les chiffres du tableau de bord correspondent aux données, et ils reflètent une affaire marquée comme gagnée ou une nouvelle relance.
 7. Chaque écran est soigné, moderne et professionnel, en français, avec les montants en euros, et respecte la charte. Chaque écran s'affiche en moins d'une seconde avec les données d'exemple. Le tableau de bord est visuellement superbe, avec un graphique en courbes, un graphique en barres et une représentation visuelle du pipeline.
-8. Avant qu'il soit déclaré terminé, quelqu'un l'a utilisé de bout en bout dans un vrai navigateur, comme le ferait un commercial : chaque section et chaque action ci-dessus, chaque écran vérifié à l'œil, sans aucune erreur dans la console du navigateur. Réussir les tests est nécessaire, mais ne suffit pas.
+8. Avant qu'il soit déclaré terminé, quelqu'un l'a utilisé de bout en bout dans un vrai navigateur, comme le ferait un commercial : chaque section et chaque action ci-dessus, chaque écran vérifié à l'œil, sans aucune erreur dans la console du navigateur, hormis les messages que Chrome y écrit lui-même quand une saisie est refusée ou qu'un enregistrement est introuvable. Réussir les tests est nécessaire, mais ne suffit pas.
 
 ## Questions ouvertes
 

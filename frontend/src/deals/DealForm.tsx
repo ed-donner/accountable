@@ -77,14 +77,13 @@ export function DealForm({ deal, defaults, onClose, onSaved }: DealFormProps) {
   const save = useSaveDeal()
   const organizations = useOrganizations()
   const contacts = useContacts()
-  const initial = initialValues(deal, defaults)
-  const record = useRecordForm<Values>(initial, async (values) => {
+  const record = useRecordForm<Values>(initialValues(deal, defaults), async (values, initial) => {
     const saved = await save.mutateAsync({ id: deal?.id, input: toInput(values, deal && initial) })
     toast(deal ? 'Affaire modifiée.' : 'Affaire ajoutée.')
     onClose()
     onSaved(saved, deal)
   })
-  const { form } = record
+  const { form, initial } = record
   const stage = form.watch('stage')
 
   const changeStage = (value: string) => {

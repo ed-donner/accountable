@@ -27,14 +27,14 @@ export function ActivityForm({
   onClose: () => void
 }) {
   const save = useSaveActivity()
-  const initial = {
+  const defaultValues = {
     type: (activity?.type ?? 'note') as ActivityInput['type'],
     occurred_at: activity?.occurred_at.slice(0, 16) ?? currentMinute(),
     description: activity?.description ?? '',
     follow_up_date: activity?.follow_up_date ?? '',
     done: activity?.done ?? false,
   }
-  const record = useRecordForm(initial, async (values) => {
+  const record = useRecordForm(defaultValues, async (values, initial) => {
     const { follow_up_date, ...others } = activity ? changedFields(values, initial) : values
     const input: Partial<ActivityInput> = activity ? others : { ...others, ...parent }
     if (follow_up_date !== undefined) input.follow_up_date = follow_up_date || null

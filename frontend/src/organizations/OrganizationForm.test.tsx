@@ -47,3 +47,33 @@ test('une modification n’envoie que les champs changés', async () => {
   await save()
   expect(writes).toEqual([{ request: 'PATCH /organizations/4', body: { industry: 'Transport' } }])
 })
+
+test('un rechargement pendant la saisie ne fait pas renvoyer les anciennes valeurs', async () => {
+  const writes = fakeServer({ 'PATCH /organizations/4': [200, organization(4, 'Novalys')] })
+  const form = (industry: string) => (
+    <OrganizationForm organization={organization(4, 'Novalys', { industry })} onClose={vi.fn()} />
+  )
+  const { rerender } = show(form('Transport'))
+  await userEvent.type(screen.getByLabelText('Notes'), 'À rappeler')
+  rerender(form('Logistique')) // modifié dans un autre onglet
+  await save()
+  expect(writes).toEqual([{ request: 'PATCH /organizations/4', body: { notes: 'À rappeler' } }])
+})
+
+test('la fenêtre reste ouverte pendant l’enregistrement, pour signaler un échec', async () => {
+  let fail = (_error: Error) => {}
+  vi.stubGlobal('fetch', () => new Promise((_resolve, reject) => (fail = reject)))
+  const onClose = vi.fn()
+  show(<OrganizationForm onClose={onClose} />)
+  await userEvent.type(screen.getByLabelText('Nom'), 'Novalys')
+  await save()
+  await userEvent.keyboard('{Escape}')
+  expect(screen.getByRole('button', { name: 'Annuler' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Fermer' })).toBeDisabled()
+  expect(onClose).not.toHaveBeenCalled()
+
+  fail(new TypeError('coupure'))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Accountable ne répond pas.')
+  await userEvent.keyboard('{Escape}')
+  expect(onClose).toHaveBeenCalledOnce()
+})

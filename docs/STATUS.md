@@ -38,6 +38,7 @@ Faites le 23/12/2026 sous Linux (WSL2), Node.js 26 et Chrome 159 :
 
 ## À savoir
 
+- Une fenêtre ne se ferme pas pendant un enregistrement ou une suppression, pour qu'un échec y soit toujours signalé. Une modification n'envoie que les champs changés depuis l'ouverture du formulaire, même si la page derrière s'est rechargée.
 - `npm run dev` et les tests de bout en bout servent l'interface compilée. En mode développement, le tableau de bord mettait 1 à 2 s à s'afficher, au-dessus de la limite d'une seconde. Après un changement du frontend, relancez `npm run dev`, ou utilisez `npm run dev:live`.
 - Les champs de date sont ceux du navigateur : ils suivent la langue de Chrome. Dans un Chrome en anglais, la saisie s'affiche en mois/jour/année. Partout ailleurs, les dates sont au format français.
 - Pas de migration de la base : prévoir Alembic avant la première version qui change le schéma.

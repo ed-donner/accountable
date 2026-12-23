@@ -6,13 +6,13 @@ import { TextAreaField, TextField } from '../components/fields'
 
 export function OrganizationForm({ organization, onClose }: { organization?: Organization; onClose: () => void }) {
   const save = useSaveOrganization()
-  const initial = {
+  const defaultValues = {
     name: organization?.name ?? '',
     website: organization?.website ?? '',
     industry: organization?.industry ?? '',
     notes: organization?.notes ?? '',
   }
-  const record = useRecordForm(initial, async (values) => {
+  const record = useRecordForm(defaultValues, async (values, initial) => {
     await save.mutateAsync({ id: organization?.id, input: organization ? changedFields(values, initial) : values })
     toast(organization ? 'Organisation modifiée.' : 'Organisation ajoutée.')
     onClose()

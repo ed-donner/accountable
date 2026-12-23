@@ -8,12 +8,16 @@ import { useReturnFocus } from '../lib/hooks'
 /**
  * Un formulaire validé par le backend. Ses erreurs sont placées près des champs du même nom,
  * et la saisie est conservée.
+ *
+ * `save` reçoit aussi les valeurs de départ, figées à l'ouverture : l'enregistrement affiché derrière
+ * la fenêtre peut être rechargé entre-temps, par exemple après une modification dans un autre onglet.
  */
 export function useRecordForm<Values extends FieldValues>(
-  defaultValues: DefaultValues<Values>,
-  save: (values: Values) => Promise<void>,
+  defaultValues: Values,
+  save: (values: Values, initial: Values) => Promise<void>,
 ) {
-  const form = useForm<Values>({ defaultValues })
+  const [initial] = useState(defaultValues)
+  const form = useForm<Values>({ defaultValues: initial as DefaultValues<Values> })
   const [formError, setFormError] = useState<string>()
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -29,7 +33,7 @@ export function useRecordForm<Values extends FieldValues>(
     }
     await form.handleSubmit(async (values) => {
       try {
-        await save(values)
+        await save(values, initial)
       } catch (error) {
         const errors = error instanceof ApiError ? Object.entries(error.errors) : []
         const [near, elsewhere] = [
@@ -44,7 +48,7 @@ export function useRecordForm<Values extends FieldValues>(
       }
     })()
   }
-  return { form, submit, formError }
+  return { form, initial, submit, formError }
 }
 
 /** Seuls les champs modifiés, pour ne pas écraser les autres. */
@@ -65,7 +69,8 @@ export function FormDialog<Values extends FieldValues>({ title, record, onClose,
   const { isSubmitting } = record.form.formState
   const returnFocus = useReturnFocus()
   return (
-    <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
+    // Pendant l'enregistrement, la fenêtre reste ouverte : un échec doit pouvoir y être signalé.
+    <Dialog.Root open onOpenChange={(open) => !open && !isSubmitting && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay">
           <Dialog.Content
@@ -77,7 +82,7 @@ export function FormDialog<Values extends FieldValues>({ title, record, onClose,
           >
             <header>
               <Dialog.Title>{title}</Dialog.Title>
-              <Dialog.Close className="icon-button" aria-label="Fermer">
+              <Dialog.Close className="icon-button" aria-label="Fermer" disabled={isSubmitting}>
                 <X size={18} aria-hidden />
               </Dialog.Close>
             </header>
@@ -89,7 +94,9 @@ export function FormDialog<Values extends FieldValues>({ title, record, onClose,
                 </p>
               )}
               <footer>
-                <Dialog.Close className="button">Annuler</Dialog.Close>
+                <Dialog.Close className="button" disabled={isSubmitting}>
+                  Annuler
+                </Dialog.Close>
                 <button className="button primary" type="submit" disabled={isSubmitting}>
                   Enregistrer
                 </button>

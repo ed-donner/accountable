@@ -19,7 +19,7 @@ export function ContactForm({
 }) {
   const save = useSaveContact()
   const organizations = useOrganizations()
-  const initial = {
+  const defaultValues = {
     name: contact?.name ?? '',
     job_title: contact?.job_title ?? '',
     email: contact?.email ?? '',
@@ -27,7 +27,7 @@ export function ContactForm({
     organization_id: toText(contact ? contact.organization?.id : defaultOrganizationId),
     status: (contact?.status ?? 'lead') as ContactStatus,
   }
-  const record = useRecordForm(initial, async (values) => {
+  const record = useRecordForm(defaultValues, async (values, initial) => {
     const { organization_id, ...others } = contact ? changedFields(values, initial) : values
     const input: Partial<ContactInput> = others
     if (organization_id !== undefined) input.organization_id = toId(organization_id)

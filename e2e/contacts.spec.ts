@@ -83,3 +83,19 @@ test('supprimer un contact conserve ses affaires', async ({ page }) => {
   await expect(detail(page, 'Contact principal')).toHaveText('–')
   await expect(page.getByText('Accord oral de Solène Aubry')).toBeVisible()
 })
+
+test('modifier un contact garde ce qui a changé dans un autre onglet', async ({ page, request, baseURL }) => {
+  await page.goto('/contacts/1')
+  await page.getByRole('button', { name: 'Modifier', exact: true }).click()
+  await dialog(page).getByLabel('Intitulé de poste').fill('Présidente')
+
+  await request.patch(`${baseURL}/api/contacts/1`, { data: { phone: '01 99 00 99 99' } })
+  // Revenir dans l'onglet recharge la page derrière la fenêtre.
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))
+  await expect(page.locator('.details')).toContainText('01 99 00 99 99')
+
+  await save(page)
+  await page.reload()
+  await expect(detail(page, 'Intitulé de poste')).toHaveText('Présidente')
+  await expect(detail(page, 'Téléphone')).toHaveText('01 99 00 99 99')
+})

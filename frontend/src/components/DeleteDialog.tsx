@@ -28,6 +28,7 @@ export function DeleteDialog({ title, consequence, successMessage, id, mutation,
     onDeleted?.()
   }
   const close = () => {
+    if (mutation.isPending) return // un échec doit pouvoir être signalé dans la fenêtre
     mutation.reset()
     onClose()
   }
@@ -44,7 +45,9 @@ export function DeleteDialog({ title, consequence, successMessage, id, mutation,
               </p>
             )}
             <footer>
-              <AlertDialog.Cancel className="button">Annuler</AlertDialog.Cancel>
+              <AlertDialog.Cancel className="button" disabled={mutation.isPending}>
+                Annuler
+              </AlertDialog.Cancel>
               <button
                 className="button danger"
                 type="button"

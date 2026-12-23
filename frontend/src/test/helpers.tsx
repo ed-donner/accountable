@@ -37,11 +37,15 @@ export function fakeServer(replies: Record<string, Reply>) {
 }
 
 export function show(ui: ReactNode, path = '/') {
-  return render(
-    <QueryClientProvider client={createQueryClient()}>
-      <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>
-    </QueryClientProvider>,
-  )
+  const client = createQueryClient()
+  // Un `wrapper`, pour que `rerender` garde le même contexte.
+  return render(ui, {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>
+      </QueryClientProvider>
+    ),
+  })
 }
 
 export async function choose(label: string, option: string) {

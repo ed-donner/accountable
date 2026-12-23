@@ -208,7 +208,13 @@ Ces variantes foncées dépassent 4,5:1 sur blanc et sur le fond de page.
 
 **Ton.** Français professionnel et simple, libellés courts, vouvoiement, sans jargon ni point d'exclamation. Les montants portent toujours le symbole €.
 
-La disposition précise sera choisie parmi trois maquettes dans `docs/mockups/`. Le choix et ses raisons seront notés ici.
+**Disposition.** La maquette 1, « Repères » (`docs/mockups/maquette-1-reperes.html`), a été choisie le 23/12/2026 parmi trois. Elle sert de référence pour la mise en page :
+
+- *Navigation :* barre latérale à gauche avec les cinq sections, la section active en Sea Green.
+- *Tableau de bord :* les quatre chiffres clés en haut, puis la courbe et les barres, puis l'entonnoir en barres horizontales, les relances et l'activité récente côte à côte.
+- *Pipeline :* six colonnes neutres de même largeur, avec une pastille de couleur par étape, les totaux en tête de colonne et le bouton « Ajouter » en bas.
+
+Ses atouts : une disposition familière, les chiffres visibles dès l'arrivée, et des colonnes neutres qui font ressortir les affaires en retard. Les maquettes 2, « Journée », et 3, « Flux », ne sont pas retenues. En cas d'écart entre la maquette et cette spécification, la spécification l'emporte.
 
 ### 2.2 Architecture
 

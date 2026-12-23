@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable, maquette 1 : Repères</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="commun/charte.css">
+<script src="commun/icones.js"></script>
+<script src="commun/donnees.js"></script>
+<script src="commun/maquette.js"></script>
+<style>
+body { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: 100vh; }
+.barre { padding: 28px 12px 28px 20px; position: sticky; top: 0; height: 100vh; }
+.marque { font-size: 20px; font-weight: 700; letter-spacing: -.03em; padding: 0 12px 26px; }
+nav a { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 10px; margin-bottom: 3px; font-weight: 500; color: var(--encre-douce); }
+nav a:hover { background: #E3EBED; } nav a[aria-current] { background: var(--vert); color: var(--encre); font-weight: 600; }
+main { padding: 28px 28px 32px 16px; min-width: 0; }
+.entete { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px; }
+.entete .accroche { margin-top: 3px; }
+.grille-tb { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.cle { grid-column: span 3; padding: 18px 20px; } .cle b { display: block; font-size: 27px; font-weight: 600; line-height: 1.3; letter-spacing: -.06em; margin-top: 4px; }
+.g8 { grid-column: span 8; } .g4 { grid-column: span 4; }
+.panneau h2 { margin-bottom: 18px; }
+.entonnoir { display: flex; flex-direction: column; }
+.entonnoir ul { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+.entonnoir li { flex: 1; display: flex; flex-direction: column; }
+.entonnoir .l { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: 500; }
+.entonnoir .b { flex: 1; min-height: 30px; border-radius: 8px; }
+.rel li, .act li { display: flex; gap: 11px; padding: 8px 0; align-items: flex-start; }
+.rel .corps, .act .corps { flex: 1; min-width: 0; line-height: 1.35; } .rel small, .act small { font-size: 12.5px; color: var(--encre-douce); display: block; margin-top: 2px; }
+.rel .num, .act .num { font-size: 12px; } .rel .texte-retard { display: grid; justify-items: end; font-size: 12.5px; } .rel .texte-retard span { display: flex; align-items: center; gap: 4px; }
+.act .icone { margin-top: 2px; color: var(--encre-douce); }
+.resume { display: flex; gap: 32px; align-items: flex-end; } .resume b { display: block; font-size: 21px; font-weight: 600; } .resume span { font-size: 13px; }
+.tableau { display: grid; grid-template-columns: repeat(6, minmax(172px, 1fr)); gap: 10px; overflow-x: auto; align-items: stretch; min-height: calc(100vh - 130px); padding-bottom: 4px; }
+.col { background: #E3EBED; border-radius: 16px; padding: 14px 8px 8px; display: flex; flex-direction: column; }
+.col header { padding: 0 6px 12px; } .col h2 { display: flex; align-items: center; gap: 7px; font-size: 14.5px; } .col h2 .num { margin-left: auto; font-weight: 500; }
+.col .v { font-size: 17px; font-weight: 600; margin-top: 9px; display: block; } .col .a { font-size: 12.5px; }
+.cartes { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.carte { background: #fff; border-radius: 11px; padding: 12px; } .carte:hover { background: #FAFCFC; }
+.carte a { font-weight: 600; line-height: 1.3; display: block; } .carte .org { font-size: 12.5px; margin: 2px 0 10px; }
+.carte .p { display: flex; justify-content: space-between; font-size: 13px; } .carte .p b { font-weight: 600; } .carte .d { font-size: 12px; margin-top: 3px; display: block; } .carte .retard { margin-top: 8px; }
+.ajout { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px; margin-top: 8px; border-radius: 10px; font-weight: 500; font-size: 13px; } .ajout:hover { background: #D3DEE1; }
+</style>
+</head>
+<body>
+<aside class="barre"><div class="marque">Accountable</div><nav aria-label="Sections"></nav></aside>
+<main></main>
+<script>
+vues.tableau = () => { const c = chiffres(), r = relances.filter(x => x.date < AUJOURDHUI).length;
+  const cle = (t, v) => `<div class="panneau cle"><span class="doux">${t}</span><b class="num">${v}</b></div>`;
+  return `<div class="entete"><div><h1>Tableau de bord</h1><p class="accroche">Où en sont vos ventes au 23 décembre</p></div><button class="bouton" data-inerte>${icone('plus')}Nouvelle affaire</button></div>
+  <div class="grille-tb">
+  ${cle('Gagné ce mois-ci', eur(c.ceMois.valeur))}${cle('Affaires gagnées ce mois-ci', c.ceMois.nb)}${cle('Pipeline ouvert', eur(c.ouvertes.valeur))}${cle("Chiffre d'affaires attendu", eur(c.ouvertes.attendu))}
+  <section class="panneau g8"><h2>Chiffre d'affaires gagné par mois</h2>${graphique('courbe', 250, "Chiffre d'affaires gagné par mois")}</section>
+  <section class="panneau g4"><h2>Affaires gagnées par mois</h2>${graphique('barres', 250, 'Affaires gagnées par mois')}</section>
+  <section class="panneau g4 entonnoir"><h2>Valeur ayant atteint chaque étape</h2><ul>${c.entonnoir.map(e => `<li><div class="l"><span>${e.nom}</span>${num(eur(e.valeur))}</div><div class="b e-${e.id}" style="width:${e.part}%" data-tip="${e.nom} : ${e.part} % de la valeur de départ" tabindex="0"></div></li>`).join('')}</ul></section>
+  <section class="panneau g4 rel"><h2>Relances${r ? `, dont ${r} en retard` : ''}</h2><ul>${relances.map(x => `<li>${caseRelance(x)}<div class="corps">${x.texte}<small><a href="#" class="lien" data-inerte>${x.lien}</a></small></div>${x.date < AUJOURDHUI ? `<div class="texte-retard">${num(jour(x.date))}<span>${icone('alerte', 13)}En retard</span></div>` : num(jour(x.date))}</li>`).join('')}</ul></section>
+  <section class="panneau g4 act"><h2>Activité récente</h2><ul>${activites.map(x => `<li>${icone(x.type)}<div class="corps">${x.texte}<small><a href="#" class="lien" data-inerte>${x.lien}</a></small></div><span class="num doux" title="${x.heure}">${jour(x.date)}</span></li>`).join('')}</ul></section>
+  </div>`; };
+vues.pipeline = () => { const o = chiffres().ouvertes;
+  return `<div class="entete"><h1>Pipeline</h1><div class="resume"><div><span class="doux">Affaires ouvertes</span><b class="num">${eur(o.valeur)}</b></div><div><span class="doux">Chiffre d'affaires attendu</span><b class="num">${eur(o.attendu)}</b></div></div></div>
+  <div class="tableau">${ETAPES.map(e => { const l = parEtape(e.id), t = totaux(l); return `<section class="col" data-colonne="${e.id}"><header><h2>${pastille(e.id)}${e.nom}${num(t.nb)}</h2><span class="num v">${eur(t.valeur)}</span><span class="a doux">Attendu ${num(eur(t.attendu))}</span></header>
+  <div class="cartes">${l.map(a => `<article class="carte" draggable="true" data-affaire="${a.id}"><a href="#" class="lien" data-inerte draggable="false">${a.nom}</a><div class="org doux">${a.org}</div><div class="p"><b class="num">${eur(a.valeur)}</b>${num(a.proba + ' %')}</div><span class="d doux">${estOuverte(a) ? 'Prévue' : 'Conclue'} ${num(jour(a.date))}</span>${enRetard(a) ? badgeRetard() : ''}</article>`).join('')}</div>
+  <button class="ajout" data-inerte aria-label="Ajouter une affaire à l'étape ${e.nom}">${icone('plus', 15)}Ajouter</button></section>`; }).join('')}</div>`; };
+</script>
+</body>
+</html>

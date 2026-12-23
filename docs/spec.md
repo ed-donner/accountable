@@ -370,7 +370,8 @@ Après chaque modification, les données concernées sont rechargées, tableau d
 
 | Commande | Effet |
 |---|---|
-| `npm run dev` | Installe ce qui manque, démarre l'application et affiche l'adresse à ouvrir |
+| `npm run dev` | Installe ce qui manque, compile l'interface, démarre l'application et affiche l'adresse à ouvrir |
+| `npm run dev:live` | Pour développer : la page suit chaque changement du code |
 | `npm test` | Lance tous les tests |
 | `npm run seed` | Demande de taper « oui », puis remet les données d'exemple. `--yes` évite la question |
 

@@ -11,7 +11,8 @@ For now it runs locally. Later, Supabase will provide sign-in and the database, 
 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 
-- `npm run dev` starts the backend and the frontend together
+- `npm run dev` builds the frontend, then starts it and the backend together
+- `npm run dev:live` does the same with Vite's dev server, which reloads the page on each code change
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the database to the sample data
 

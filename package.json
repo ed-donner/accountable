@@ -10,6 +10,7 @@
   ],
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "dev:live": "node scripts/dev.mjs --live",
     "test": "node scripts/test.mjs",
     "seed": "node scripts/seed.mjs",
     "api-types": "node scripts/api-types.mjs"

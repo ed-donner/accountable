@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: 'e2e',
+  globalSetup: './e2e/build.ts',
   // Chaque processus de test a ses propres serveurs, ports et base (e2e/fixtures.ts).
   workers: 4,
   fullyParallel: true,

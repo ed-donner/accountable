@@ -15,7 +15,7 @@ const SCREENS: [path: string, content: (page: Page) => Locator][] = [
   ['/pipeline', (page) => page.getByRole('article', { name: 'Gestion des stocks' })],
 ]
 
-// Le premier affichage prépare les modules de Vite, comme `npm run dev` le fait au démarrage.
+// Le premier affichage remplit le cache de Chrome : on mesure ensuite l'usage courant.
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

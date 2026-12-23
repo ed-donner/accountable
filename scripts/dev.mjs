@@ -1,9 +1,13 @@
 // Installe ce qui manque, vérifie les ports, puis lance le backend et le frontend.
+// Le frontend est compilé puis servi. Avec --live, Vite recharge la page à chaque changement du code.
+import { spawnSync } from 'node:child_process'
 import { createServer } from 'node:net'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { ROOT, SetupError, run, setup } from './setup.mjs'
 
+const LIVE = process.argv.includes('--live')
+const FRONTEND = path.join(ROOT, 'frontend')
 const API_PORT = Number(process.env.ACCOUNTABLE_API_PORT ?? 8000)
 const WEB_PORT = Number(process.env.ACCOUNTABLE_WEB_PORT ?? 5173)
 
@@ -23,6 +27,13 @@ async function checkPort(port) {
   })
 }
 
+function buildFrontend() {
+  console.log("Préparation de l'interface…")
+  const vite = path.join(ROOT, 'node_modules/vite/bin/vite.js')
+  const { status } = spawnSync(process.execPath, [vite, 'build', '--logLevel', 'warn'], { cwd: FRONTEND, stdio: 'inherit' })
+  if (status !== 0) throw new SetupError("La préparation de l'interface a échoué. Le détail est ci-dessus.")
+}
+
 async function announceWhenReady(state) {
   const url = `http://127.0.0.1:${WEB_PORT}`
   const answers = (address) => fetch(address).then((r) => r.ok, () => false)
@@ -40,6 +51,7 @@ await run(async () => {
   setup()
   await checkPort(WEB_PORT)
   await checkPort(API_PORT)
+  if (!LIVE) buildFrontend()
 
   const { concurrently } = await import('concurrently')
   const env = {
@@ -52,8 +64,8 @@ await run(async () => {
       { name: 'serveur', command: 'uv run --no-sync python -m app.main', cwd: path.join(ROOT, 'backend'), env },
       {
         name: 'interface',
-        command: 'node ../node_modules/vite/bin/vite.js --logLevel warn',
-        cwd: path.join(ROOT, 'frontend'),
+        command: `node ../node_modules/vite/bin/vite.js ${LIVE ? '' : 'preview '}--logLevel warn`,
+        cwd: FRONTEND,
         env,
       },
     ],

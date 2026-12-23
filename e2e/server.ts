@@ -8,6 +8,8 @@ import { promisify } from 'node:util'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const BACKEND = path.join(ROOT, 'backend')
+/** L'interface compilée pour les tests par `build.ts`, à part de celle de `npm run dev`. */
+export const DIST = path.join(ROOT, 'node_modules', '.accountable-e2e-dist')
 const USER_DATABASE = path.join(ROOT, 'data', 'accountable.db')
 // Python est lancé directement, sans uv, pour pouvoir l'arrêter de la même façon sur tous les systèmes.
 const PYTHON = path.join(ROOT, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
@@ -34,6 +36,7 @@ export class TestServer {
       ACCOUNTABLE_DB: database,
       ACCOUNTABLE_API_PORT: String(8300 + index),
       ACCOUNTABLE_WEB_PORT: String(5300 + index),
+      ACCOUNTABLE_DIST: DIST,
       ACCOUNTABLE_VITE_CACHE: path.join(ROOT, 'node_modules', `.vite-e2e-${index}`),
     }
   }
@@ -41,7 +44,7 @@ export class TestServer {
   async start() {
     this.frontend = spawn(
       process.execPath,
-      [path.join(ROOT, 'node_modules/vite/bin/vite.js'), '--logLevel', 'silent'],
+      [path.join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--logLevel', 'silent'],
       { cwd: path.join(ROOT, 'frontend'), env: this.env, stdio: 'inherit' },
     )
     await Promise.all([this.startBackend(), waitFor(this.url)])

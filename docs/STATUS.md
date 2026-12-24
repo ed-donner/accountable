@@ -29,6 +29,7 @@ Elles tiennent dans un seul fichier, `data/accountable.db`, hors de git. Il est 
 - **Frontend** (`frontend/`) : les cinq sections et les pages de chaque enregistrement, selon la maquette 1 et la charte.
 - **Tests** : pytest, Vitest, puis Playwright dans Chrome, avec contrôle de l'accessibilité, de la rapidité, des débordements, des erreurs de console et des requêtes vers internet.
 - **Contrôles** (`npm run check`) : Prettier, ESLint, ruff, ty, `tsc`, gitleaks, complexité de 15 au plus, et 80 % de couverture au moins par les tests unitaires de chaque côté.
+- **Amélioration du harness** (`docs/IMPROVE.md`) : procédure à suivre à l'étape Deploy, avant la fusion.
 
 ## Hooks
 

@@ -17,6 +17,8 @@ Chaque changement a un dossier, `docs/changes/<nom de la branche>/`, avec son `i
 
 Mettez à jour `docs/STATUS.md` quand vous terminez un travail
 
+À l'étape Deploy, après les corrections de la revue et avant la fusion, suivez `docs/IMPROVE.md`
+
 ## Contrôles et tests
 
 Lancez `npm run check` depuis la racine du dépôt avant de terminer un travail. Cette commande lance tout et se termine par une erreur si l'un des contrôles échoue :

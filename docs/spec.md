@@ -1,42 +1,40 @@
-# Spécification : le MVP d'Accountable
+# Spécification d'Accountable
 
-Ce document décrit ce que fait le MVP (partie 1) et comment il est conçu (partie 2). Il s'appuie sur `docs/intent.md`, `docs/TECH_STACK.md` et la charte graphique (compétence `brand`, dans `.claude/skills/brand/SKILL.md`).
+Ce document décrit Accountable tel qu'il existe aujourd'hui : le problème auquel il répond, ce qu'il fait (partie 1) et comment il est conçu (partie 2). C'est la référence du produit. Tout changement du produit le met à jour, et le code ne fait rien qui n'y soit décrit.
 
-## Préoccupations
+La pile technique est détaillée dans `docs/TECH_STACK.md`, et la charte graphique dans la compétence `brand` (`.claude/skills/brand/SKILL.md`). Des commentaires du code renvoient aux numéros de section de ce document : ne les changez pas.
 
-Aucune préoccupation ne reste à trancher. Les décisions 1 à 8 ont été validées le 22/12/2026, les décisions 9 à 11 le 23/12/2026.
+## Problème
 
-### Décisions
+Une petite entreprise suit ses clients et ses ventes dans des tableurs, des boîtes mail et la tête des gens. Personne ne peut voir d'un coup d'œil avec quelles entreprises nous travaillons, qui sont nos contacts, ce qu'il y a dans le pipeline commercial, ce qui s'est passé en dernier avec un client ou ce qu'il faut faire ensuite.
 
-1. **Charte.** La compétence `brand` du dépôt est la charte définitive. (2.1)
-2. **Démarrage.** Node.js et uv sont des prérequis documentés. `npm run dev` installe le reste au premier lancement, seul moment où internet est nécessaire. (2.7)
-3. **Graphiques et données d'exemple.** Les graphiques couvrent six mois et il y a 14 affaires d'exemple, dont 5 gagnées. Avec 12 affaires sur douze mois, les courbes seraient presque vides. (1.2, 2.8)
-4. **Entonnoir.** L'application mémorise l'étape d'où une affaire a été perdue. L'entonnoir compte les affaires ouvertes et celles conclues pendant les six mois affichés. (1.2, 2.4)
-5. **Chronologie d'un contact.** Une activité est rattachée à un contact ou à une affaire, jamais aux deux. La page d'un contact montre ses activités et celles des affaires dont il est le contact principal, avec le nom de l'affaire. (1.4)
-6. **Affaire rouverte.** Elle garde la date à laquelle elle avait été conclue, et un message propose « Modifier la date ». L'ancienne date prévue n'est pas mémorisée. Si la date gardée est passée, l'affaire s'affiche aussitôt « En retard ». (1.5)
-7. **Réinitialisation.** `npm run seed` demande de taper « oui » avant d'effacer les données. L'option `--yes` évite la question pour les scripts. (2.7)
-8. **Adaptations de la charte.** (2.1)
-   - *Contraste :* des nuances plus foncées servent aux petits textes et aux boutons, car le blanc sur Cerulean (3,96:1) et sur Raspberry (3,62:1) n'atteint pas 4,5:1.
-   - *Couleurs des étapes :* elles suivent l'ordre de la charte, donc le vert désigne Nouvelle. Le nom de l'étape est toujours affiché, et Raspberry est réservé aux alertes.
-   - *Polices :* elles sont livrées avec l'application, pour fonctionner sans internet.
-9. **Erreurs de console.** Chrome signale lui-même dans la console chaque réponse 422 ou 404. Ces messages sont admis quand une saisie est refusée ou qu'un enregistrement n'existe pas. Toute autre erreur est un défaut. (1.8, 2.9)
-10. **Valeur d'une affaire.** Le formulaire envoie le texte tapé. Le backend le vérifie et le convertit en centimes. (2.5)
-11. **Valeur maximale.** La valeur d'une affaire ne peut pas dépasser 999 999 999,99 €. (1.1)
+## Produit
 
-### Règles précisées
+Accountable est un CRM commercial complet pour une seule personne, un commercial qui l'utilise tous les jours sur son propre ordinateur. Il doit paraître soigné, moderne et professionnel, et être un plaisir à utiliser. Il est appelé à devenir un système de gestion d'entreprise complet, ERP compris, et à accueillir le reste de l'équipe commerciale.
 
-L'intention ne tranche pas ces points. Voici les règles retenues.
+Il gère quatre types d'enregistrement :
 
-- Seul le nom est obligatoire. La valeur d'une affaire est de 0 € par défaut. Une affaire ouverte sans date n'est jamais en retard.
-- Une affaire Gagnée ou Perdue garde une probabilité de 100 % ou 0 %, non modifiable. Sa date de conclusion est obligatoire et ne peut pas être dans le futur, sinon elle manquerait dans les graphiques.
-- Les changements d'étape automatiques ne peuvent être ni modifiés ni supprimés, sauf avec leur affaire.
-- Une relance prévue aujourd'hui est à venir. Elle est en retard à partir du lendemain. La même règle vaut pour la date de conclusion d'une affaire.
-- Le contact principal d'une affaire peut appartenir à une autre organisation que celle de l'affaire.
+- **Organisation :** une entreprise avec laquelle nous travaillons. Elle a plusieurs contacts et plusieurs affaires.
+- **Contact :** une personne avec qui nous traitons. Un prospect est un contact ayant le statut Prospect ; il n'y a pas de liste de prospects séparée.
+- **Affaire :** une vente potentielle, avec son étape, sa valeur et sa probabilité de conclusion.
+- **Activité :** une note, un appel ou un e-mail lié à un contact ou à une affaire, avec une relance facultative.
 
-### Risques connus
+### Hors du produit
 
-- **Pas de sauvegarde.** Les données tiennent dans un seul fichier sur un seul ordinateur. L'emplacement du fichier sera documenté.
-- **Pas de migration de la base.** Le MVP crée ses tables, mais ne sait pas les faire évoluer. Il faudra un outil comme Alembic avant la première version qui change le schéma.
+- Connexion, comptes utilisateurs, partage des données entre plusieurs personnes, historique de qui a fait quoi.
+- Accès depuis un autre ordinateur que celui où il tourne.
+- Mode sombre, mise en page pour téléphones.
+- Fonctionnalités d'IA.
+- Intégrations e-mail, agenda ou téléphone.
+- Devises autres que l'euro, interface dans une autre langue que le français.
+- Rapports au-delà du tableau de bord.
+- Étiquettes, champs personnalisés, modification des étapes du pipeline.
+- Import ou export de données.
+
+### Limites connues
+
+- **Pas de sauvegarde.** Les données tiennent dans un seul fichier, `data/accountable.db`, sur un seul ordinateur.
+- **Pas de migration de la base.** L'application crée ses tables, mais ne sait pas les faire évoluer. Il faudra un outil comme Alembic avant la première version qui change le schéma.
 - **Pas de connexion.** Toute personne ayant accès à la session de l'ordinateur voit les données. L'application n'écoute que sur cet ordinateur.
 
 ---
@@ -45,28 +43,35 @@ L'intention ne tranche pas ces points. Voici les règles retenues.
 
 ### 1.1 Règles communes
 
-**Navigation.** Cinq sections : Tableau de bord, Organisations, Contacts, Affaires, Pipeline. La section active est visible. Chaque page a sa propre adresse, et le bouton Retour du navigateur fonctionne.
+**Navigation.** Cinq sections : Tableau de bord, Organisations, Contacts, Affaires, Pipeline. La section active est visible. Chaque page a sa propre adresse, et le bouton Retour du navigateur fonctionne. Le titre de l'onglet nomme la page. Une adresse inconnue affiche « Cette page n'existe pas. » avec un lien vers le tableau de bord.
 
 **Tableaux** (Organisations, Contacts, Affaires).
 
-- Un champ de recherche filtre pendant la frappe, sans tenir compte des majuscules ni des accents.
+- Un champ de recherche filtre pendant la frappe, sans tenir compte des majuscules ni des accents. Chaque mot tapé doit se trouver dans l'un des champs cherchés.
 - Un clic sur un en-tête trie par ordre croissant, puis décroissant. Une flèche indique le tri. Les valeurs vides sont toujours en dernier. Les étapes et les statuts suivent leur ordre métier, pas l'ordre alphabétique.
 - Un bouton ajoute un enregistrement. Chaque ligne propose Modifier et Supprimer. Un clic sur le nom ouvre la page de l'enregistrement.
 - Le nombre de résultats est affiché. Tous les enregistrements sont sur une seule page, sans pagination.
 
 **Formulaires.** L'ajout et la modification s'ouvrent dans une fenêtre. En cas d'erreur, la fenêtre reste ouverte, la saisie est conservée et chaque message apparaît à côté de son champ.
 
+- Un clic à côté de la fenêtre ne la ferme pas. Elle ne se ferme pas non plus pendant un enregistrement ou une suppression, pour qu'un échec y soit toujours signalé.
+- Une modification n'envoie que les champs changés depuis l'ouverture du formulaire, pour ne pas écraser les autres.
+- Un message temporaire confirme chaque ajout, modification ou suppression.
+- Seuls sont obligatoires le nom d'un enregistrement, la description et la date d'une activité, et la date de conclusion d'une affaire conclue.
+
 | Saisie | Règle | Message |
 |---|---|---|
-| Nom | Obligatoire, 200 caractères au plus, espaces de début et de fin retirés | « Saisissez un nom. » |
+| Nom | Obligatoire, espaces de début et de fin retirés | « Saisissez un nom. » |
+| Nom trop long | 200 caractères au plus | « Le nom ne peut pas dépasser 200 caractères. » |
 | E-mail | Vide ou au bon format | « Saisissez un e-mail valide, par exemple nom@entreprise.fr. » |
 | Site web | Vide ou adresse `http` ou `https` ; `https://` est ajouté s'il manque | « Saisissez une adresse web valide. » |
-| Valeur | Positive ou nulle, deux décimales au plus, virgule ou point acceptés | « La valeur doit être positive ou nulle. » |
+| Valeur | Positive ou nulle, 0 € si le champ est vide, deux décimales au plus, virgule ou point acceptés | « La valeur doit être positive ou nulle. » |
 | Valeur trop grande | 999 999 999,99 € au plus | « La valeur ne peut pas dépasser 999 999 999,99 €. » |
 | Probabilité | Nombre entier de 0 à 100 | « La probabilité doit être comprise entre 0 et 100. » |
 | Date de conclusion | Obligatoire et pas dans le futur pour une affaire Gagnée ou Perdue | « Indiquez une date de conclusion, au plus tard aujourd'hui. » |
 | Description d'activité | Obligatoire | « Saisissez une description. » |
 | Date d'une activité | Obligatoire, maintenant par défaut | « Indiquez la date et l'heure. » |
+| Autre date | Vide ou complète | « Indiquez une date valide. » |
 
 **Suppression.** Une fenêtre nomme l'enregistrement et annonce les conséquences, avec les nombres réels :
 
@@ -77,21 +82,23 @@ L'intention ne tranche pas ces points. Voici les règles retenues.
 | Affaire | « Ses 5 activités seront supprimées. » Le nombre comprend les changements d'étape. |
 | Activité | « Cette activité sera supprimée. » |
 
-**Formats.** Montants : 1 234,56 €. Dates : 22/12/2026. Heures : 14:30. Les graphiques et les totaux peuvent omettre les centimes.
+Sans enregistrement lié, la fenêtre indique « Aucun autre enregistrement n'est concerné. »
+
+**Formats.** Montants : 1 234,56 €. Dates : 22/12/2026. Heures : 14:30. Les graphiques et les totaux sont arrondis à l'euro. Les champs de date sont ceux du navigateur et suivent sa langue.
 
 **États.** Chaque écran prévoit le chargement, l'absence de données (avec un bouton d'ajout si utile), une recherche sans résultat, un enregistrement introuvable et un serveur injoignable. Une modification qui échoue est signalée et n'est jamais affichée comme enregistrée.
 
 ### 1.2 Tableau de bord
 
-C'est la page d'accueil. La période des graphiques couvre le mois en cours et les cinq précédents.
+C'est la page d'accueil. Un bouton « Nouvelle affaire » ouvre le formulaire. La période des graphiques couvre le mois en cours et les cinq précédents.
 
 | Élément | Contenu |
 |---|---|
 | Quatre chiffres clés | Chiffre d'affaires gagné ce mois-ci ; affaires gagnées ce mois-ci ; valeur du pipeline ouvert ; chiffre d'affaires attendu |
 | Graphique en courbes | Chiffre d'affaires gagné par mois |
 | Graphique en barres | Nombre d'affaires gagnées par mois |
-| Entonnoir | Valeur ayant atteint chaque étape, de Nouvelle à Gagnée |
-| Relances | Toutes les relances non faites, en retard d'abord, puis par date. Une case les marque comme faites. Au-delà de huit, un bouton « Tout afficher » |
+| Entonnoir | Valeur ayant atteint chaque étape, de Nouvelle à Gagnée, et sa part de la première |
+| Relances | Toutes les relances non faites, par date, donc en retard d'abord, avec le nombre en retard. Une case les marque comme faites. Au-delà de huit, un bouton « Tout afficher » |
 | Activité récente | Les dix dernières activités passées, changements d'étape compris, avec un lien vers le contact ou l'affaire |
 
 **Calculs**
@@ -105,21 +112,21 @@ C'est la page d'accueil. La période des graphiques couvre le mois en cours et l
 
 - **Champs :** nom, site web, secteur d'activité, notes.
 - **Tableau :** nom, secteur, site web, nombre de contacts, valeur des affaires ouvertes. Recherche sur le nom, le secteur et le site web. Tri initial par nom.
-- **Page :** les champs, la liste des contacts et la liste des affaires, avec des liens.
+- **Page :** les champs, la liste des contacts et la liste des affaires, avec des liens. Un bouton ajoute un contact ou une affaire, l'organisation déjà choisie.
 
 ### 1.4 Contacts
 
 - **Champs :** nom, e-mail, téléphone, intitulé de poste, organisation, statut (Prospect par défaut, Qualifié ou Client).
 - **Tableau :** nom, organisation, poste, e-mail, téléphone, statut. Recherche sur le nom, l'organisation, le poste, l'e-mail et le téléphone. Tri initial par nom.
 - **Filtre :** Tous, Prospects, Qualifiés, Clients. Il se combine avec la recherche.
-- **Page :** les champs, l'organisation, les affaires dont il est le contact principal, et la chronologie. Celle-ci réunit ses activités et celles de ces affaires.
+- **Page :** les champs, l'organisation, les affaires dont il est le contact principal, et la chronologie. Celle-ci réunit ses activités et celles de ces affaires, avec le nom de l'affaire. Un bouton ajoute une affaire, le contact et son organisation déjà choisis.
 
 ### 1.5 Affaires
 
 - **Champs :** nom, organisation, contact principal, étape, valeur, probabilité, date de conclusion. La date s'appelle « Conclusion prévue » pour une affaire ouverte et « Conclue le » pour une affaire conclue.
 - **Tableau :** nom, organisation, étape, valeur, probabilité, date de conclusion. Recherche sur le nom, l'organisation, le contact et l'étape. Tri initial par date de conclusion.
 - **Page :** les champs, des liens vers l'organisation et le contact, et la chronologie.
-- **Choix du contact :** les contacts de l'organisation choisie sont proposés en premier. Si l'organisation est vide, choisir un contact remplit la sienne.
+- **Choix du contact :** les contacts de l'organisation choisie sont proposés en premier. Si l'organisation est vide, choisir un contact remplit la sienne. Le contact principal peut toutefois appartenir à une autre organisation que celle de l'affaire.
 
 **Étapes**
 
@@ -134,15 +141,15 @@ C'est la page d'accueil. La période des graphiques couvre le mois en cours et l
 
 **Changement d'étape**, depuis le formulaire ou le pipeline :
 
-1. La probabilité devient celle de la nouvelle étape. Dans le formulaire, elle peut ensuite être corrigée avant d'enregistrer, sauf pour une affaire conclue.
-2. Un passage à Gagnée ou Perdue fixe la date de conclusion à aujourd'hui. Elle reste modifiable.
+1. La probabilité devient celle de la nouvelle étape. Dans le formulaire, elle peut ensuite être corrigée avant d'enregistrer, sauf pour une affaire conclue. Une probabilité saisie à la main est conservée jusqu'au prochain changement d'étape.
+2. Un passage à Gagnée ou Perdue fixe la date de conclusion à aujourd'hui. Elle reste modifiable, mais elle est obligatoire et ne peut pas être dans le futur, sinon l'affaire manquerait dans les graphiques.
 3. Une entrée « Passée de Proposition à Négociation » s'ajoute à la chronologie.
 4. Depuis le formulaire, l'affaire se place en haut de sa nouvelle colonne.
-5. Une affaire rouverte garde sa date de conclusion, et un message propose de la modifier. Si cette date est passée, l'affaire est en retard.
+5. Une affaire rouverte garde sa date de conclusion, et un message propose « Modifier la date ». L'ancienne date prévue n'est pas mémorisée. Si la date gardée est passée, l'affaire s'affiche aussitôt « En retard ».
 
 Une affaire créée directement à une étape prend la probabilité de cette étape et, si elle est conclue, la date du jour. Sa création n'ajoute aucune entrée à la chronologie.
 
-**Retard.** Une affaire ouverte dont la date prévue est passée porte l'indication « En retard », avec une icône, dans le tableau, sur sa page et sur sa carte.
+**Retard.** Une affaire est en retard à partir du lendemain de sa date prévue. Une affaire ouverte sans date n'est jamais en retard. Une affaire en retard porte l'indication « En retard », avec une icône, dans le tableau, sur sa page et sur sa carte.
 
 ### 1.6 Pipeline
 
@@ -152,26 +159,28 @@ Une affaire créée directement à une étape prend la probabilité de cette ét
 - Une carte se dépose n'importe où dans une colonne, même vide, et y reste après un rafraîchissement. La déplacer dans sa propre colonne ne change que sa place.
 - Les totaux changent dès le dépôt. Si l'enregistrement échoue, la carte et les totaux reviennent à leur état précédent, avec un message.
 - Un bouton dans chaque colonne ouvre le formulaire avec l'étape déjà choisie. La nouvelle affaire se place en haut de la colonne.
-- Le déplacement est aussi possible au clavier.
+- Le déplacement est aussi possible au clavier, par la poignée de la carte : Espace pour la prendre et la déposer, les flèches pour la déplacer, Échap pour annuler. Les lecteurs d'écran l'annoncent.
 
 ### 1.7 Activités et relances
 
 - **Champs :** type (Note, Appel ou E-mail), description, date et heure, date de relance facultative, faite ou non.
 - Elles s'ajoutent depuis la page d'un contact ou d'une affaire, et se modifient ou se suppriment dans la chronologie.
+- Une activité est rattachée à un contact ou à une affaire, jamais aux deux.
+- Chaque changement d'étape d'une affaire crée une entrée automatique. Elle ne peut être ni modifiée ni supprimée, sauf avec son affaire.
+- Une relance prévue aujourd'hui est à venir. Elle est en retard à partir du lendemain.
 - La chronologie va de la plus récente à la plus ancienne.
 - « Faite » n'existe que s'il y a une date de relance. Retirer la date retire aussi cette indication.
 - Marquer une relance comme faite la retire du tableau de bord. Elle reste dans la chronologie, où l'on peut annuler ce choix.
 
 ### 1.8 Exigences générales
 
+- L'interface est entièrement en français, en mode clair.
 - Chaque écran s'affiche en moins d'une seconde avec les données d'exemple, du clic au contenu visible.
 - Les données survivent au rafraîchissement et au redémarrage.
 - Après l'installation, tout fonctionne sans internet, polices et icônes comprises.
 - L'interface est conçue pour une largeur de 1280 px et plus, et reste utilisable à 1024 px. Le pipeline peut défiler horizontalement.
 - Tout est utilisable au clavier, avec un focus visible. Une information n'est jamais donnée par la couleur seule. Le texte courant a un contraste d'au moins 4,5:1.
 - Aucune erreur n'apparaît dans la console du navigateur, sauf les messages de Chrome pour une saisie refusée (422) ou un enregistrement introuvable (404).
-
-**Hors du MVP :** la liste de `docs/intent.md` s'applique telle quelle.
 
 ---
 
@@ -202,9 +211,9 @@ La charte prime sur toute autre recommandation de design. Les couleurs, polices 
 | Fond de page | `#F0F4F5` | |
 | Panneaux et cartes | Blanc | |
 
-Ces variantes foncées dépassent 4,5:1 sur blanc et sur le fond de page.
+Les variantes foncées servent aux petits textes et aux boutons, car le blanc sur Cerulean (3,96:1) et sur Raspberry (3,62:1) n'atteint pas 4,5:1. Ces variantes foncées dépassent 4,5:1 sur blanc et sur le fond de page.
 
-**Étapes :** Nouvelle en Sea Green, Qualifiée en Marigold, Proposition en Coral, Négociation en Cerulean, Gagnée en Midnight avec une coche, Perdue en gris neutre. Le nom de l'étape est toujours écrit.
+**Étapes :** Nouvelle en Sea Green, Qualifiée en Marigold, Proposition en Coral, Négociation en Cerulean, Gagnée en Midnight avec une coche, Perdue en gris neutre. Le nom de l'étape est toujours écrit, et Raspberry est réservé aux alertes.
 
 **Graphiques.** Les valeurs sont écrites sur les graphiques ou à côté, car plusieurs couleurs de la charte sont pâles sur blanc. La courbe utilise le Sea Green foncé.
 
@@ -212,13 +221,11 @@ Ces variantes foncées dépassent 4,5:1 sur blanc et sur le fond de page.
 
 **Ton.** Français professionnel et simple, libellés courts, vouvoiement, sans jargon ni point d'exclamation. Les montants portent toujours le symbole €.
 
-**Disposition.** La maquette 1, « Repères » (`docs/mockups/maquette-1-reperes.html`), a été choisie le 23/12/2026 parmi trois. Elle sert de référence pour la mise en page :
+**Disposition.** Elle suit la maquette 1, « Repères » (`docs/mockups/maquette-1-reperes.html`). En cas d'écart, cette spécification l'emporte.
 
 - *Navigation :* barre latérale à gauche avec les cinq sections, la section active en Sea Green.
 - *Tableau de bord :* les quatre chiffres clés en haut, puis la courbe et les barres, puis l'entonnoir en barres horizontales, les relances et l'activité récente côte à côte.
-- *Pipeline :* six colonnes neutres de même largeur, avec une pastille de couleur par étape, les totaux en tête de colonne et le bouton « Ajouter » en bas.
-
-Ses atouts : une disposition familière, les chiffres visibles dès l'arrivée, et des colonnes neutres qui font ressortir les affaires en retard. Les maquettes 2, « Journée », et 3, « Flux », ne sont pas retenues. En cas d'écart entre la maquette et cette spécification, la spécification l'emporte.
+- *Pipeline :* six colonnes neutres de même largeur, avec une pastille de couleur par étape, les totaux en tête de colonne et le bouton « Ajouter » en bas. Les colonnes neutres font ressortir les affaires en retard.
 
 ### 2.2 Architecture
 
@@ -226,6 +233,7 @@ Ses atouts : une disposition familière, les chiffres visibles dès l'arrivée, 
 Navigateur  →  Vite, port 5173 (React)  →  /api  →  FastAPI, port 8000  →  SQLite
 ```
 
+- Vite sert l'interface compilée, ou le code en cours avec `npm run dev:live`.
 - Vite transmet les appels `/api` au backend : le navigateur ne connaît qu'une adresse.
 - Le backend détient les règles métier : probabilités, dates de conclusion, historique, retards et calculs du tableau de bord.
 - Le frontend affiche, trie et cherche. Il calcule aussi les totaux du pipeline, pour qu'ils changent dès le dépôt d'une carte.
@@ -256,7 +264,7 @@ La recherche et le tri se font dans le navigateur : les volumes sont faibles, et
 ```
 package.json            commandes npm
 pyproject.toml, uv.lock
-scripts/                installation au premier lancement
+scripts/                installation, lancement, tests, données d'exemple, types de l'API
 backend/                API, règles métier, base, données d'exemple, tests
 frontend/               application React, tests
 e2e/                    tests Playwright
@@ -298,9 +306,10 @@ Tous les champs texte facultatifs sont vides par défaut.
 
 **Règles**
 
+- Le numéro d'un enregistrement supprimé n'est jamais réattribué : une ancienne adresse ne montre pas un autre enregistrement.
 - La base vérifie les liens, les valeurs permises et les bornes, en plus de l'API.
 - Supprimer une organisation ou un contact vide les liens correspondants. Supprimer un contact ou une affaire supprime ses activités.
-- Une opération qui touche plusieurs lignes est enregistrée entièrement ou pas du tout. C'est le cas d'un déplacement, avec sa probabilité, sa date, son historique et les places des cartes.
+- Une opération qui touche plusieurs lignes est enregistrée entièrement ou pas du tout. C'est le cas d'un déplacement, avec sa probabilité, sa date, son historique et les places des cartes. Les écritures se font l'une après l'autre.
 - `lost_from_stage` vaut Nouvelle pour une affaire créée directement à Perdue, et Négociation pour une affaire passée de Gagnée à Perdue. Il est vidé si l'affaire quitte Perdue.
 - « Aujourd'hui » est la date de l'ordinateur, fournie par une seule fonction du backend que les tests peuvent remplacer.
 - Seule exception à la règle « pas de SQL brut » : le réglage SQLite `PRAGMA foreign_keys=ON`, nécessaire pour que les liens soient vérifiés.
@@ -317,12 +326,14 @@ Toutes les adresses commencent par `/api`.
 | `POST` `/activities` | Consigner une activité |
 | `PATCH`, `DELETE` `/activities/{id}` | Modifier, marquer comme faite, supprimer |
 | `GET` `/dashboard` | Tous les chiffres et listes du tableau de bord |
+| `GET` `/health` | Dire que le backend répond, pour le lancement |
 
 - `PATCH` ne modifie que les champs envoyés. Si l'étape change sans probabilité envoyée, la probabilité habituelle s'applique ; de même pour la date du jour lors d'une conclusion.
 - `position` est la place finale de la carte, une fois celle-ci retirée de son ancienne place. Une valeur trop grande la met en dernier.
 - Les listes et les pages fournissent les nombres nécessaires aux messages de suppression.
 - La valeur d'une affaire est envoyée dans `value`, sous forme de texte tel que saisi (« 1 234,56 »). Les réponses contiennent `value_cents`, un entier en centimes.
-- Codes : 201 à la création, 204 à la suppression, 404 si l'enregistrement n'existe pas, 422 si la saisie est invalide.
+- Codes : 201 à la création, 204 à la suppression, 404 si l'enregistrement n'existe pas, 422 si la saisie est invalide, 403 pour une écriture venant d'un autre site, 415 si elle n'est pas en JSON.
+- Un champ inconnu est refusé, de même qu'un lien vers un enregistrement qui n'existe plus.
 
 **Contenu des réponses**
 
@@ -346,7 +357,7 @@ Toutes les adresses commencent par `/api`.
 - Le chiffre d'affaires attendu est arrondi au centime une seule fois, sur le total, la moitié vers le haut. Le backend et le frontend appliquent la même règle.
 - Les types du frontend sont générés à partir du schéma OpenAPI du backend.
 
-Le backend est la seule source des règles de validation. Ses erreurs sont en français et le formulaire les place près des champs :
+Le backend est la seule source des règles de validation. Ses erreurs sont en français et le formulaire les place près des champs. Une erreur sans champ porte la clé `request` :
 
 ```json
 { "errors": { "email": "Saisissez un e-mail valide, par exemple nom@entreprise.fr." } }
@@ -373,9 +384,12 @@ Après chaque modification, les données concernées sont rechargées, tableau d
 | `npm run dev` | Installe ce qui manque, compile l'interface, démarre l'application et affiche l'adresse à ouvrir |
 | `npm run dev:live` | Pour développer : la page suit chaque changement du code |
 | `npm test` | Lance tous les tests |
-| `npm run seed` | Demande de taper « oui », puis remet les données d'exemple. `--yes` évite la question |
+| `npm run api-types` | Régénère les types du frontend, après un changement de l'API |
+| `npm run seed` | Demande de taper « oui », puis remet les données d'exemple. `npm run seed -- --yes` évite la question |
 
 - **Prérequis :** Node.js 24 ou plus, et uv, qui installe Python 3.12. S'il manque uv ou si un port est occupé, un message en français dit quoi faire.
+- **Internet** n'est nécessaire qu'à la première installation, puis quand les dépendances changent.
+- **Réglages :** les variables `ACCOUNTABLE_WEB_PORT` (5173), `ACCOUNTABLE_API_PORT` (8000) et `ACCOUNTABLE_DB` (`data/accountable.db`) changent les ports et l'emplacement de la base.
 - Les données d'exemple ne sont ajoutées qu'à la création de la base. Une base que l'utilisateur a vidée reste vide.
 - La réinitialisation fonctionne même si l'application tourne. Il suffit alors de rafraîchir la page.
 
@@ -391,15 +405,15 @@ Après chaque modification, les données concernées sont rechargées, tableau d
 
 Les tests utilisent leurs propres ports et leur propre base. Ils ne touchent jamais à `data/accountable.db`.
 
-| Critère de l'intention | Preuve |
+| Exigence | Preuve |
 |---|---|
-| 1. Démarrage | Essai depuis une copie neuve du dépôt ; test de l'arrivée sur le tableau de bord |
-| 2. Tableaux, saisie, suppression, persistance | pytest pour les règles ; Playwright pour les parcours, avec rafraîchissement et redémarrage du backend |
-| 3. Filtre et liens | Vitest et Playwright |
-| 4. Pipeline | pytest pour l'étape, la date et la place ; Playwright pour le glisser-déposer et les totaux |
-| 5. Chronologie et relances | pytest et Playwright |
-| 6. Chiffres du tableau de bord | pytest avec des données dont les résultats sont connus ; Playwright après une vente et une relance |
-| 7. Apparence et rapidité | Captures comparées à la maquette et à la charte ; temps d'affichage mesuré sur chaque écran |
-| 8. Parcours complet | Essai manuel dans un vrai navigateur ; les tests Playwright échouent aussi sur toute erreur de console, sauf les 422 et 404 qu'ils provoquent exprès |
+| Démarrage | Essai depuis une copie neuve du dépôt ; test de l'arrivée sur le tableau de bord |
+| Tableaux, saisie, suppression, persistance | pytest pour les règles ; Playwright pour les parcours, avec rafraîchissement et redémarrage du backend |
+| Filtre et liens | Vitest et Playwright |
+| Pipeline | pytest pour l'étape, la date et la place ; Playwright pour le glisser-déposer et les totaux |
+| Chronologie et relances | pytest et Playwright |
+| Chiffres du tableau de bord | pytest avec des données dont les résultats sont connus ; Playwright après une vente et une relance |
+| Apparence et rapidité | Captures comparées à la maquette et à la charte ; temps d'affichage mesuré sur chaque écran |
+| Parcours complet | Essai manuel dans un vrai navigateur ; les tests Playwright échouent aussi sur toute erreur de console, sauf les 422 et 404 qu'ils provoquent exprès |
 
-Le fonctionnement hors ligne est vérifié en coupant internet après l'installation. Les commandes sont à essayer sous Mac, Linux et Windows ; tout système non essayé sera signalé dans `docs/STATUS.md`.
+Le fonctionnement hors ligne est vérifié en coupant internet après l'installation. Les commandes doivent fonctionner sous Mac, Linux et Windows ; `docs/STATUS.md` dit quels systèmes ont été essayés.

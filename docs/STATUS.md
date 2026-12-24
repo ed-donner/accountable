@@ -1,6 +1,6 @@
 # État d'avancement
 
-Le MVP décrit par `docs/spec.md` est construit : les neuf phases de `docs/plan.md` sont terminées.
+Le produit décrit par `docs/spec.md` est construit. Le MVP est terminé ; son intention et son plan sont archivés dans `docs/changes/mvp/`.
 
 ## Lancer Accountable
 

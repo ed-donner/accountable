@@ -30,6 +30,14 @@ Elles tiennent dans un seul fichier, `data/accountable.db`, hors de git. Il est 
 - **Tests** : pytest, Vitest, puis Playwright dans Chrome, avec contrôle de l'accessibilité, de la rapidité, des débordements, des erreurs de console et des requêtes vers internet.
 - **Contrôles** (`npm run check`) : Prettier, ESLint, ruff, ty, `tsc`, gitleaks, complexité de 15 au plus, et 80 % de couverture au moins par les tests unitaires de chaque côté.
 
+## Hooks
+
+- **Avant chaque commit** (`lefthook.yml`) : formate les fichiers indexés, puis lance le lint, les types et gitleaks, sans les tests. `npm ci` l'installe, donc `npm run dev` aussi quand les dépendances ont changé. Pour le remettre en place : `npx lefthook install`.
+- **À la fin de chaque tour de Claude Code** (`.claude/hooks/check-on-stop.mjs`) : lance `npm run check:quick` et renvoie les échecs à l'agent, une seule fois par tour. S'il en reste ensuite, un message le signale.
+- **Avant chaque modification par Claude Code** (`.claude/hooks/protect-env.mjs`) : refuse de toucher à `.env`. Pour les commandes shell, le filtre lit le texte de la commande : il arrête les écritures directes, pas un script qui écrirait dans `.env`.
+
+Les deux derniers sont déclarés dans `.claude/settings.json` : les autres agents de code ne les lancent pas.
+
 ## Vérifications manuelles
 
 Faites le 23/12/2026 sous Linux (WSL2), Node.js 26 et Chrome 159 :

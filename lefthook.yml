@@ -1,0 +1,39 @@
+# Hook pre-commit : formate les fichiers indexés, puis lance les contrôles rapides.
+# Les tests n'y sont pas : ils tournent avec « npm run check ».
+pre-commit:
+  piped: true
+  jobs:
+    # L'un après l'autre : chacun écrit dans l'index de git.
+    - name: Prettier
+      root: frontend/
+      run: node ../node_modules/prettier/bin/prettier.cjs --write --ignore-unknown --log-level warn {staged_files}
+      stage_fixed: true
+    - name: ruff format
+      root: backend/
+      glob: "*.py"
+      run: uv run --no-sync ruff format {staged_files}
+      stage_fixed: true
+
+    - name: contrôles
+      group:
+        parallel: true
+        jobs:
+          - name: ESLint
+            root: frontend/
+            glob: "*.{js,ts,tsx}"
+            run: node ../node_modules/eslint/bin/eslint.js --max-warnings 0 --no-warn-ignored {staged_files}
+          - name: ruff check
+            root: backend/
+            glob: "*.py"
+            run: uv run --no-sync ruff check {staged_files}
+          # Les types portent sur tout le code : un fichier modifié peut en casser un autre.
+          - name: ty
+            run: uv run --no-sync ty check
+          - name: TypeScript, interface
+            run: node node_modules/typescript/bin/tsc --noEmit -p frontend
+          - name: TypeScript, bout en bout
+            run: node node_modules/typescript/bin/tsc --noEmit -p e2e
+          - name: Types de l'API
+            run: node scripts/api-types.mjs --check
+          - name: gitleaks
+            run: gitleaks git --staged --redact --no-banner --verbose .

@@ -7,7 +7,8 @@ export default defineConfig({
   workers: 4,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  reporter: 'list',
+  // En CI, un rapport HTML en plus, téléversé en cas d'échec (.github/workflows/ci.yml).
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   timeout: 30_000,
   use: {
     channel: 'chrome',

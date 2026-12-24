@@ -30,14 +30,34 @@ export function useToday() {
 }
 
 const dayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+const dayWithoutYear = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
+const longDayFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'full' })
 const timeFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' })
+const shortTimeFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+})
 
 export function formatDate(date: string) {
   return dayFormat.format(new Date(date + 'T00:00:00'))
 }
 
+export function formatLongDate(date: string) {
+  return longDayFormat.format(new Date(date + 'T00:00:00'))
+}
+
+export function formatShortDate(date: string, today: string) {
+  const format = date.slice(0, 4) === today.slice(0, 4) ? dayWithoutYear : dayFormat
+  return format.format(new Date(date + 'T00:00:00'))
+}
+
 export function formatTime(value: string) {
   return timeFormat.format(new Date(value))
+}
+
+export function formatShortTime(value: string, today: string) {
+  const date = new Date(value)
+  const format = String(date.getFullYear()) === today.slice(0, 4) ? shortTimeFormat : timeFormat
+  return format.format(date)
 }
 
 export function isoLocalTime(value = new Date()) {

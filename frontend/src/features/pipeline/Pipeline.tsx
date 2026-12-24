@@ -5,9 +5,10 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode }
 import { Link } from 'react-router-dom'
 import { useResource } from '../../api'
 import { LoadState, PageHeader } from '../../components/layout'
+import { MoneyAmount } from '../../components/MoneyAmount'
 import { AddRecord } from '../../components/RecordTable'
 import { useToday } from '../../dates'
-import { isClosed, money, stages, type Deal, type Stage } from '../deals/api'
+import { money, openStages, stages, type Deal, type Stage } from '../deals/api'
 import { DealDate } from '../deals/screens'
 import { columnDeals, useBoardMoves, type Board, type Move } from './api'
 
@@ -83,6 +84,7 @@ function BoardView({ saved, onSaved, reload, loading }: {
   const active = pointer === undefined ? undefined : board.deals.find((deal) => deal.id === pointer)
   const proposal = keyboard ?? highlight
   const locked = pending || loading
+  const openCount = openStages.reduce((count, stage) => count + board.totals.stages[stage].count, 0)
 
   useLayoutEffect(() => {
     if (nextFocus.current !== undefined) {
@@ -155,10 +157,11 @@ function BoardView({ saved, onSaved, reload, loading }: {
 
   return <>
     <PageHeader title="Pipeline"
-      action={<AddRecord kind="deals" onSaved={reload} disabled={locked || Boolean(keyboard) || pointer !== undefined} />} />
+      subtitle={<p className="board-count muted">{openCount} open {openCount === 1 ? 'deal' : 'deals'} · {board.deals.length} total</p>}
+      action={<AddRecord kind="deals" onSaved={reload} disabled={locked || Boolean(keyboard) || pointer !== undefined} showIcon />} />
     <div className="board-summary" aria-label="Pipeline totals">
-      <div><span>Open pipeline</span><strong className="number">{money(board.totals.open_value_cents)}</strong></div>
-      <div><span>Expected revenue</span><strong className="number">{money(board.totals.expected_cents)}</strong></div>
+      <div><span>Open pipeline</span><MoneyAmount cents={board.totals.open_value_cents} /></div>
+      <div><span>Expected revenue</span><MoneyAmount cents={board.totals.expected_cents} /></div>
       <span className="board-status" role="status">{pending ? 'Saving move…' : loading ? 'Refreshing…' : ''}</span>
     </div>
     {failure && <div className="move-error" role="alert">
@@ -191,12 +194,13 @@ function BoardView({ saved, onSaved, reload, loading }: {
                   <span className="stage-count number" aria-label={`${totals.count} deals`}>{totals.count}</span>
                 </div>
                 <strong className="stage-total number">{money(totals.value_cents)}</strong>
-                {!isClosed(stage) && <p className="stage-expected"><span className="number">{money(totals.expected_cents ?? 0)}</span> expected</p>}
+                <p className="stage-expected">{totals.expected_cents === null
+                  ? 'Closed deals' : <><span className="number">{money(totals.expected_cents)}</span> expected</>}</p>
                 <DropTarget target={{ stage, edge: 'first' }} className="target-end" />
               </div>
               <div className="deal-stack" role="list" aria-label={`${stage} deals`}>{stack(stage)}</div>
               <AddRecord kind="deals" defaultStage={stage} onSaved={reload} disabled={locked || Boolean(keyboard) || pointer !== undefined}
-                className="column-add" />
+                className="column-add" showIcon />
             </section>
           })}
         </div>

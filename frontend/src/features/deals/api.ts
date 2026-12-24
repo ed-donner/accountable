@@ -32,9 +32,13 @@ function dollarParts(cents: Cents) {
   return { whole: amount / 100n, fraction: String(amount % 100n).padStart(2, '0') }
 }
 
-export function money(cents: Cents) {
+export function dollarAmount(cents: Cents) {
   const { whole, fraction } = dollarParts(cents)
-  return `$${wholeDollars.format(whole)}.${fraction} USD`
+  return `$${wholeDollars.format(whole)}.${fraction}`
+}
+
+export function money(cents: Cents) {
+  return `${dollarAmount(cents)} USD`
 }
 
 export function dollarInput(cents: number) {

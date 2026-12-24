@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { request, useResource } from '../api'
@@ -20,13 +21,15 @@ export function nameColumn<T extends CRMRecord>(kind: RecordKind): TableColumn<T
   }
 }
 
-export function AddRecord({ kind, organizationId, contactId, defaultStage, onSaved, label, disabled, className = 'primary' }: {
+export function AddRecord({ kind, organizationId, contactId, defaultStage, onSaved, label, disabled, className = 'primary', showIcon = false }: {
   kind: RecordKind; organizationId?: number; contactId?: number; defaultStage?: Stage
-  onSaved: () => void; label?: string; disabled?: boolean; className?: string
+  onSaved: () => void; label?: string; disabled?: boolean; className?: string; showIcon?: boolean
 }) {
   const [open, setOpen] = useState(false)
   return <>
-    <button className={className} disabled={disabled} onClick={() => setOpen(true)}>{label ?? 'Add ' + singular[kind]}</button>
+    <button className={className} disabled={disabled} onClick={() => setOpen(true)}>
+      {showIcon && <Plus className="add-icon" size={14} aria-hidden="true" />}{label ?? 'Add ' + singular[kind]}
+    </button>
     {open && <RecordForm kind={kind} organizationId={organizationId} contactId={contactId} defaultStage={defaultStage}
       onClose={() => setOpen(false)} onSaved={() => { setOpen(false); onSaved() }} />}
   </>

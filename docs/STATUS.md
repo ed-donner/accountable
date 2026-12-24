@@ -30,7 +30,7 @@ The first launch creates `accountable.db` at the repository root and adds sample
 npm test
 ```
 
-The command runs pytest, Vitest, and Playwright Test. Browser tests start their own services with installed Google Chrome, available loopback ports, and a fresh database for each scenario. The test databases are separate from `accountable.db`.
+The command runs the full pytest, Vitest, and Playwright suites. It runs all three suites even when one fails and returns a nonzero exit code if any suite fails. Browser tests start their own services with installed Google Chrome, available loopback ports, and a fresh database for each scenario. The test databases are separate from `accountable.db`.
 
 ## Reset to the sample data
 
@@ -43,3 +43,7 @@ This replaces all organizations, contacts, deals, histories, activities, and fol
 ## Verification
 
 On Windows, the frontend build and all 54 automated tests passed. The headed Chrome walkthrough used a loopback-only connection and a separate database. It covered all five sections, a keyboard move to Won, logging an activity, and completing its follow-up. The browser console showed no errors. The reset command restored the sample records in the walkthrough database.
+
+Three separate `npm test` runs each introduced one temporary failure in pytest, Vitest, or Playwright. Each run completed all three suites and exited with code 1.
+
+Playwright compared the live Dashboard and Pipeline with Follow-up Desk in desktop Chrome at 1440 × 900 and 1090 × 850. The Dashboard panels now align across columns, with compact follow-up dates and a clearer chart. The Pipeline shows open and total deal counts above compact stage cards. The walkthrough checks panel alignment and confirms that the laptop board scrolls to Lost without horizontal page overflow.

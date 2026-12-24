@@ -74,9 +74,10 @@ button:disabled { cursor: default; opacity: .58; }
 .brand-mark i:nth-child(1) { height: 7px; }
 .brand-mark i:nth-child(2) { height: 11px; }
 .brand-mark i:nth-child(3) { height: 16px; }
-main { width: 100%; max-width: 1780px; padding: 31px clamp(20px, 2.4vw, 36px) 36px; }
+main { width: 100%; max-width: 1780px; padding: 32px 31px 38px; }
+@media (max-width: 970px) { main { padding-inline: 18px; } }
 .page-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
-.page-header h1 { font-size: 43px; line-height: 1.04; letter-spacing: -.065em; overflow-wrap: anywhere; }
+.page-header h1 { font-size: 43px; line-height: 1; letter-spacing: -.065em; overflow-wrap: anywhere; }
 .page-subtitle { margin-top: 5px; }
 .back-link { display: inline-block; margin-bottom: 8px; color: var(--muted); font-size: 13px; }
 .panel { min-width: 0; padding: 18px 20px; border-radius: var(--radius); background: white; box-shadow: var(--shadow); }
@@ -89,6 +90,9 @@ main { width: 100%; max-width: 1780px; padding: 31px clamp(20px, 2.4vw, 36px) 36
 button { min-height: 32px; padding: 5px 10px; border: 0; border-radius: 7px; background: var(--background); font-weight: 650; }
 button:hover:enabled { background: #e4eef0; }
 button.primary { background: var(--green); min-height: 37px; padding: 7px 14px; white-space: nowrap; }
+.page-header button.primary:has(.add-icon) { min-height: 40px; padding-inline: 15px; font-size: 14px; font-weight: 700; border-radius: 9px; }
+.add-icon { margin-right: 5px; vertical-align: -2px; }
+.money-amount small { font-size: 11px; font-weight: 600; letter-spacing: 0; }
 button.primary:hover:enabled { background: #28e1b0; }
 button.danger { background: #ffe0e8; }
 button.danger:hover:enabled { background: #ffcbd8; }

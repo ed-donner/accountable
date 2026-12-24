@@ -9,3 +9,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/STATUS.md`: what's done so far
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+## Testing
+
+Run `npm test` from the repository root before handing off changes. It runs all backend tests with pytest, frontend unit tests with Vitest, and end-to-end tests with Playwright in desktop Google Chrome. It runs all three suites even when one fails and exits with a nonzero status if any suite fails.

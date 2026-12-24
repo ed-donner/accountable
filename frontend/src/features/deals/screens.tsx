@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { Details, PageHeader } from '../../components/layout'
 import { RecordDetail } from '../../components/RecordDetail'
 import { nameColumn, RecordTable } from '../../components/RecordTable'
-import { formatDate, useToday } from '../../dates'
+import { formatDate, formatShortDate, useToday } from '../../dates'
 import { Timeline } from '../activities/Timeline'
 import { closeDate, isClosed, isOverdueDeal, money, probability, stages, type Deal } from './api'
 
@@ -10,8 +10,10 @@ export function DealDate({ deal, today, compact = false }: { deal: Deal; today: 
   const date = closeDate(deal)
   if (compact && !date) return null
   return <span className="deal-date">
-    <span className="muted">{isClosed(deal.stage) ? 'Actual' : 'Expected'}</span>
-    {date ? <time dateTime={date}>{formatDate(date)}</time> : <span>—</span>}
+    <span className="muted">{isClosed(deal.stage) ? (compact ? 'Closed' : 'Actual') : 'Expected'}</span>
+    {date ? <time dateTime={date} title={compact ? formatDate(date) : undefined}>
+      {compact ? formatShortDate(date, today) : formatDate(date)}
+    </time> : <span>—</span>}
     {isOverdueDeal(deal, today) && <span className="chip overdue-tag">Overdue</span>}
   </span>
 }

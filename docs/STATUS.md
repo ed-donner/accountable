@@ -38,6 +38,12 @@ Elles tiennent dans un seul fichier, `data/accountable.db`, hors de git. Il est 
 
 Les deux derniers sont déclarés dans `.claude/settings.json` : les autres agents de code ne les lancent pas.
 
+## CI
+
+`.github/workflows/ci.yml` s'exécute sur GitHub à chaque push, sur toutes les branches. Le job `check` cherche d'abord des secrets dans tout l'historique avec gitleaks, puis lance `npm run check` avec le Chrome du runner. Si un test Playwright échoue, le rapport est à télécharger sur la page de l'exécution, sous le nom `playwright-report` : un dossier pour les parcours, un pour la qualité.
+
+La version de gitleaks et son empreinte SHA-256 sont fixées dans ce fichier : changez-les ensemble.
+
 ## Vérifications manuelles
 
 Faites le 23/12/2026 sous Linux (WSL2), Node.js 26 et Chrome 159 :

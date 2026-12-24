@@ -26,6 +26,6 @@ Les tests couvriront :
 2. Les tests unitaires du backend, avec pytest
 3. Les tests de bout en bout de toute l'application dans un navigateur, dans `e2e/`, avec Playwright Test (`@playwright/test`) et le Google Chrome installé. Ils démarrent eux-mêmes l'application : `npm test` n'a donc besoin de rien d'autre en cours d'exécution.
 
-Les contrôles de code utilisent Prettier et ESLint pour le frontend, ruff et ty pour le backend, et gitleaks pour les secrets. lefthook les lance avant chaque commit, sans les tests.
+Les contrôles de code utilisent Prettier et ESLint pour le frontend, ruff et ty pour le backend, et gitleaks pour les secrets. lefthook les lance avant chaque commit, sans les tests. GitHub Actions lance `npm run check` à chaque push.
 
 Les tests utilisent leur propre base de données : les lancer ne modifie donc jamais vos données.

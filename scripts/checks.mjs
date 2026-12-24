@@ -34,11 +34,11 @@ const STATIC = [
 ]
 
 /** Lance un contrôle et montre sa sortie d'un bloc, pour ne pas mélanger ceux qui tournent ensemble. */
-function check(name, command, args, { cwd = ROOT, live = false } = {}) {
+function check(name, command, args, { cwd = ROOT, live = false, env = {} } = {}) {
   return new Promise((resolve) => {
     const child = spawn(command, args, {
       cwd,
-      env: { ...process.env, PYTHONUTF8: '1' },
+      env: { ...process.env, PYTHONUTF8: '1', ...env },
       stdio: live ? 'inherit' : ['ignore', 'pipe', 'pipe'],
     })
     const output = []
@@ -61,11 +61,13 @@ export const runTypesAndUnitTests = async () => [...(await checkTogether(TYPES))
 
 /** Les mesures de rapidité se font seules, pour ne pas être faussées par les autres tests. */
 export async function runEndToEndTests() {
-  const playwright = [bin('@playwright/test/cli.js'), 'test']
-  return [
-    await check('Playwright, parcours', node, [...playwright, '--project=parcours'], { live: true }),
-    await check('Playwright, qualité', node, [...playwright, '--project=qualite'], { live: true }),
-  ]
+  const playwright = (name, project) =>
+    check(name, node, [bin('@playwright/test/cli.js'), 'test', `--project=${project}`], {
+      live: true,
+      // Un dossier chacun : sinon, le second rapport HTML, écrit en CI, effacerait le premier.
+      env: { PLAYWRIGHT_HTML_OUTPUT_DIR: path.join(ROOT, 'playwright-report', project) },
+    })
+  return [await playwright('Playwright, parcours', 'parcours'), await playwright('Playwright, qualité', 'qualite')]
 }
 
 /** Affiche le bilan et termine en erreur si un contrôle a échoué. */

@@ -1,1 +1,3 @@
-MVP intent reviewed and updated. It now records the internal sales workflow, single-user scope, record and pipeline rules, offline setup, and acceptance criteria. Implementation has yet to start.
+MVP intent reviewed and updated. The [MVP specification](spec.md) documents the five screens, brand, data rules, local architecture, and acceptance checks. Implementation has yet to start.
+
+Follow-up Desk (mockup 2) was selected as the visual reference for the Dashboard and Pipeline. The [HTML preview](mockups/follow-up-desk.html) opens offline and has a matching [Playwright screenshot](mockups/follow-up-desk.png) captured in desktop Chrome.

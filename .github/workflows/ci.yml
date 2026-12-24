@@ -1,4 +1,4 @@
-# ce workflow est exécuté sur chaque push, pour vérifier que le dépôt ne contient pas de secrets et que les tests passent !
+# ce workflow est exécuté sur chaque push, pour vérifier que le dépôt ne contient pas de secrets et que les tests passent
 name: CI
 
 on:

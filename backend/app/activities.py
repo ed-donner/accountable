@@ -6,7 +6,7 @@ from sqlalchemy import Connection, select
 from . import responses
 from .db import Db
 from .errors import FieldError, NotFound
-from .queries import check_link, delete_record, fetch_activities, only, select_activities, update_record
+from .queries import check_link, delete_record, fetch_activities, insert_record, only, select_activities, update_record
 from .schema import activities, contacts, deals
 from .validation import ActivityCreate, ActivityUpdate, RecordId
 
@@ -35,7 +35,7 @@ def create(body: ActivityCreate, db: Db):
     with db.write() as conn:
         check_link(conn, values, "contact_id", contacts)
         check_link(conn, values, "deal_id", deals)
-        return get_activity(conn, conn.execute(activities.insert().values(values)).inserted_primary_key[0])
+        return get_activity(conn, insert_record(conn, activities, values))
 
 
 @router.patch("/{activity_id}", response_model=responses.Activity)

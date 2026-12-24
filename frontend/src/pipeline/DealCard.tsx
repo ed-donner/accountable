@@ -2,7 +2,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { GripVertical } from 'lucide-react'
 import type { KeyboardEventHandler, PointerEventHandler, ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import type { Deal, Stage } from '../api/client'
 import { OverdueBadge } from '../components/badges'
 import { formatDate, formatEuros, formatPercent } from '../lib/format'
@@ -13,9 +13,10 @@ import { isOpen } from '../lib/stages'
  * `column` est la colonne où elle s'affiche, différente de son étape pendant un déplacement.
  */
 export function SortableDealCard({ deal, column }: { deal: Deal; column: Stage }) {
-  const navigate = useNavigate()
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
-    useSortable({ id: deal.id, data: { stage: column } })
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id: deal.id,
+    data: { stage: column },
+  })
   return (
     <article
       ref={setNodeRef}
@@ -23,10 +24,6 @@ export function SortableDealCard({ deal, column }: { deal: Deal; column: Stage }
       style={{ transform: CSS.Translate.toString(transform), transition }}
       aria-label={deal.name}
       onPointerDown={listeners?.onPointerDown as PointerEventHandler | undefined}
-      onClick={(event) => {
-        // Le lien et la poignée gardent leur propre comportement.
-        if (!(event.target as Element).closest('a, button')) void navigate(`/affaires/${deal.id}`)
-      }}
     >
       <CardContent deal={deal}>
         <button

@@ -5,7 +5,7 @@ from sqlalchemy import Connection
 
 from . import responses
 from .db import Db
-from .queries import delete_record, list_contacts, list_deals, list_organizations, only, update_record
+from .queries import delete_record, insert_record, list_contacts, list_deals, list_organizations, only, update_record
 from .schema import contacts, deals, organizations
 from .validation import OrganizationCreate, OrganizationUpdate, RecordId
 
@@ -29,7 +29,7 @@ def list_all(db: Db):
 @router.post("", response_model=responses.OrganizationPage, status_code=201)
 def create(body: OrganizationCreate, db: Db):
     with db.write() as conn:
-        new_id = conn.execute(organizations.insert().values(body.model_dump())).inserted_primary_key[0]
+        new_id = insert_record(conn, organizations, body.model_dump())
         return get_page(conn, new_id)
 
 

@@ -23,7 +23,10 @@ def test_content(dashboard):
     data = dashboard()
     assert set(data) == {"key_figures", "months", "funnel", "follow_ups", "recent_activities"}
     assert data["key_figures"] == {
-        "won_value_cents": 0, "won_count": 0, "open_value_cents": 0, "expected_value_cents": 0,
+        "won_value_cents": 0,
+        "won_count": 0,
+        "open_value_cents": 0,
+        "expected_value_cents": 0,
     }
     assert data["months"] == [
         {"month": f"2026-{month:02}", "won_value_cents": 0, "won_count": 0} for month in range(7, 13)
@@ -36,11 +39,12 @@ def test_content(dashboard):
 
 def test_won_by_month(dashboard, insert, d):
     for value, day in [
-        (100, d(1)), (20, d(23)),      # décembre, premier et dernier jour possibles
-        (3000, d(31, 10)),             # dernier jour d'octobre
-        (40000, d(1, 7)),              # premier jour de la période
-        (500000, d(30, 6)),            # la veille : hors période
-        (6000000, d(15, 12, 2025)),    # même mois, un an avant
+        (100, d(1)),
+        (20, d(23)),  # décembre, premier et dernier jour possibles
+        (3000, d(31, 10)),  # dernier jour d'octobre
+        (40000, d(1, 7)),  # premier jour de la période
+        (500000, d(30, 6)),  # la veille : hors période
+        (6000000, d(15, 12, 2025)),  # même mois, un an avant
     ]:
         insert.deal(stage="won", value_cents=value, close_date=day)
     insert.deal(stage="lost", value_cents=7, close_date=d(10))
@@ -48,8 +52,12 @@ def test_won_by_month(dashboard, insert, d):
 
     data = dashboard()
     assert [(m["month"], m["won_value_cents"], m["won_count"]) for m in data["months"]] == [
-        ("2026-07", 40000, 1), ("2026-08", 0, 0), ("2026-09", 0, 0),
-        ("2026-10", 3000, 1), ("2026-11", 0, 0), ("2026-12", 120, 2),
+        ("2026-07", 40000, 1),
+        ("2026-08", 0, 0),
+        ("2026-09", 0, 0),
+        ("2026-10", 3000, 1),
+        ("2026-11", 0, 0),
+        ("2026-12", 120, 2),
     ]
     assert (data["key_figures"]["won_value_cents"], data["key_figures"]["won_count"]) == (120, 2)
 
@@ -98,7 +106,11 @@ def test_funnel(dashboard, insert, d):
     insert.deal(stage="won", value_cents=100_000, close_date=d(30, 6))  # hors période
     insert.deal(stage="lost", value_cents=1_000_000, lost_from_stage="new", close_date=d(30, 6))  # hors période
     assert funnel(dashboard()) == {
-        "new": 11_111, "qualified": 11_110, "proposal": 10_110, "negotiation": 10_100, "won": 100,
+        "new": 11_111,
+        "qualified": 11_110,
+        "proposal": 10_110,
+        "negotiation": 10_100,
+        "won": 100,
     }
 
 
@@ -112,7 +124,10 @@ def test_follow_ups(dashboard, insert, d):
     insert.activity("Sans relance", contact_id=camille)
     follow_ups = dashboard()["follow_ups"]
     assert [(f["description"], f["is_overdue"]) for f in follow_ups] == [
-        ("Très en retard", True), ("En retard", True), ("Aujourd'hui", False), ("À venir", False),
+        ("Très en retard", True),
+        ("En retard", True),
+        ("Aujourd'hui", False),
+        ("À venir", False),
     ]
     assert follow_ups[2]["deal"] == {"id": deal, "name": "Entrepôt"}
     assert follow_ups[0]["contact"] == {"id": camille, "name": "Camille Roy"}
@@ -132,7 +147,8 @@ def test_recent_activities(dashboard, client, insert):
     insert.activity("Prévue demain", contact_id=camille, occurred_at=datetime(2026, 12, 24, 9))
     client.patch(f"/api/deals/{insert.deal()}", json={"stage": "qualified"})
     assert [a["description"] for a in dashboard()["recent_activities"]] == [
-        "Passée de Nouvelle à Qualifiée", *(str(day) for day in range(12, 3, -1)),
+        "Passée de Nouvelle à Qualifiée",
+        *(str(day) for day in range(12, 3, -1)),
     ]
 
 
@@ -141,7 +157,10 @@ def test_figures_follow_a_sale(client, dashboard, insert):
     client.post(f"/api/deals/{deal}/move", json={"stage": "won", "position": 0})
     data = dashboard()
     assert data["key_figures"] == {
-        "won_value_cents": 5_000, "won_count": 1, "open_value_cents": 0, "expected_value_cents": 0,
+        "won_value_cents": 5_000,
+        "won_count": 1,
+        "open_value_cents": 0,
+        "expected_value_cents": 0,
     }
     assert funnel(data)["won"] == 5_000
 
@@ -156,8 +175,10 @@ def test_sample_data_matches_the_mockup(dashboard, db):
             conn.execute(table.insert(), rows[table.name])
     data = dashboard()
     assert data["key_figures"] == {
-        "won_value_cents": 4_660_000, "won_count": 2,
-        "open_value_cents": 15_410_000, "expected_value_cents": 5_655_000,
+        "won_value_cents": 4_660_000,
+        "won_count": 2,
+        "open_value_cents": 15_410_000,
+        "expected_value_cents": 5_655_000,
     }
     assert list(funnel(data).values()) == [27_760_000, 25_470_000, 21_050_000, 14_010_000, 9_410_000]
     assert len(data["follow_ups"]) == 7

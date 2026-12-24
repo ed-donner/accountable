@@ -12,6 +12,9 @@
     "dev": "node scripts/dev.mjs",
     "dev:live": "node scripts/dev.mjs --live",
     "test": "node scripts/test.mjs",
+    "check": "node scripts/check.mjs",
+    "check:quick": "node scripts/check.mjs --quick",
+    "format": "node scripts/format.mjs",
     "seed": "node scripts/seed.mjs",
     "api-types": "node scripts/api-types.mjs"
   },

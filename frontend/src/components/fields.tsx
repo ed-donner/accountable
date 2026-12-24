@@ -119,16 +119,19 @@ export function SelectField<Values extends FieldValues>({
   onChange?: (value: string) => void
 }) {
   const id = useId()
-  const { field, fieldState } = useController({ control: form.control as Control<Values>, name })
+  const {
+    field: { ref, value: selected, onChange: select },
+    fieldState,
+  } = useController({ control: form.control as Control<Values>, name })
   const error = fieldState.error?.message
   const all: OptionGroup[] = noneLabel ? [{ options: [{ value: '', label: noneLabel }] }, ...groups] : groups
   return (
     <Field {...{ id, label, wide, error }}>
       <Select.Root
-        value={field.value || NONE}
-        onValueChange={(value) => (onChange ?? field.onChange)(value === NONE ? '' : value)}
+        value={selected || NONE}
+        onValueChange={(value) => (onChange ?? select)(value === NONE ? '' : value)}
       >
-        <Select.Trigger {...invalidProps(id, error)} id={id} ref={field.ref} className="control select-trigger">
+        <Select.Trigger {...invalidProps(id, error)} id={id} ref={ref} className="control select-trigger">
           <Select.Value />
           <Select.Icon asChild>
             <ChevronDown size={16} aria-hidden />

@@ -26,10 +26,19 @@ def test_create_and_read(client, insert, deal):
     novalys, camille = insert.organization(), insert.contact()
     created = deal(organization_id=novalys, contact_id=camille, value="1 234,56", close_date="2027-02-01").data
     assert created == {
-        "id": created["id"], "name": "Entrepôt", "stage": "new", "value_cents": 123456, "probability": 10,
-        "close_date": "2027-02-01", "position": 0, "lost_from_stage": None,
-        "organization": {"id": novalys, "name": "Novalys"}, "contact": {"id": camille, "name": "Camille Roy"},
-        "activity_count": 0, "is_overdue": False, "activities": [],
+        "id": created["id"],
+        "name": "Entrepôt",
+        "stage": "new",
+        "value_cents": 123456,
+        "probability": 10,
+        "close_date": "2027-02-01",
+        "position": 0,
+        "lost_from_stage": None,
+        "organization": {"id": novalys, "name": "Novalys"},
+        "contact": {"id": camille, "name": "Camille Roy"},
+        "activity_count": 0,
+        "is_overdue": False,
+        "activities": [],
     }
     assert client.get(f"/api/deals/{created['id']}").json() == created
     [listed] = client.get("/api/deals").json()
@@ -79,9 +88,7 @@ def test_closed_deal_refuses_future_or_missing_date(client, deal, close_date):
     url = deal(stage="won").url
     response = client.patch(url, json={"close_date": close_date})
     assert response.status_code == 422
-    assert response.json() == {
-        "errors": {"close_date": "Indiquez une date de conclusion, au plus tard aujourd'hui."}
-    }
+    assert response.json() == {"errors": {"close_date": "Indiquez une date de conclusion, au plus tard aujourd'hui."}}
 
 
 def test_reopening_keeps_the_date(deal, set_now):

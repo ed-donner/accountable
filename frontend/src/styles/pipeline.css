@@ -77,6 +77,16 @@
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
+/* Le lien couvre toute la carte : un clic n'importe où ouvre l'affaire. */
+.deal-card-title .link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  cursor: inherit;
+}
+.deal-card-title .link {
+  cursor: inherit;
+}
 /* La poignée ne sert qu'au clavier et au survol : elle n'occupe pas de place autrement. */
 .deal-handle {
   display: grid;

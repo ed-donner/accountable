@@ -111,9 +111,7 @@ def fetch_activities(conn: Connection, query: Select) -> list[dict]:
     ]
 
 
-def timeline(
-    conn: Connection, *, contact_id: int | None = None, deal_ids: Iterable[int] = ()
-) -> list[dict]:
+def timeline(conn: Connection, *, contact_id: int | None = None, deal_ids: Iterable[int] = ()) -> list[dict]:
     """Les activités d'un contact et de plusieurs affaires, réunies de la plus récente à la plus ancienne."""
     of_contact = activities.c.contact_id == contact_id if contact_id is not None else false()
     query = select_activities().where(or_(of_contact, activities.c.deal_id.in_(list(deal_ids))))
@@ -136,6 +134,11 @@ def check_link(conn: Connection, values: dict, field: str, table: Table) -> None
             "deal_id": "Cette affaire n'existe plus.",
         }
         raise FieldError(field, messages[field])
+
+
+def insert_record(conn: Connection, table: Table, values: dict) -> int:
+    """Ajoute un enregistrement et renvoie son identifiant."""
+    return conn.execute(table.insert().values(values).returning(table.c.id)).scalar_one()
 
 
 def update_record(conn: Connection, table: Table, record_id: int, values: dict) -> None:

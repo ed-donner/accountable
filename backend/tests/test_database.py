@@ -153,7 +153,8 @@ def test_reset_creates_a_missing_database(command, settings):
     database = Database(settings.database)
     with database.read() as conn:
         assert conn.scalar(select(func.count()).select_from(schema.activities)) == 30
-        assert conn.scalar(select(func.max(schema.activities.c.occurred_at))) <= NOW
+        latest = conn.scalar(select(func.max(schema.activities.c.occurred_at)))
+        assert latest is not None and latest <= NOW
     database.close()
 
 

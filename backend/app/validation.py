@@ -1,7 +1,7 @@
 """Règles de saisie (spec 1.1) et leurs messages. Seule source de ces règles dans l'application."""
 
 import re
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
@@ -46,7 +46,7 @@ FIELD_MESSAGES = {
 
 
 def _error(message: str) -> PydanticCustomError:
-    return PydanticCustomError(CUSTOM_ERROR, message)
+    return PydanticCustomError(CUSTOM_ERROR, "{message}", {"message": message})
 
 
 def _check_name(value: str) -> str:
@@ -186,7 +186,7 @@ class DealMove(_Input):
 class ActivityUpdate(_Input):
     type: ManualActivityType = "note"
     description: Description = ""
-    occurred_at: NaiveDatetime = None  # type: ignore[assignment]
+    occurred_at: NaiveDatetime = Field(default_factory=datetime.now)
     follow_up_date: date | None = None
     done: bool = False
 

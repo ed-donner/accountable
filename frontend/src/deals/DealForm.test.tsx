@@ -33,7 +33,10 @@ const open = (existing?: Deal, defaults?: DealDefaults) => {
 }
 const save = () => userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
 const probability = () => screen.getByLabelText('Probabilité')
-const options = () => within(screen.getByRole('listbox')).getAllByRole('option').map((o) => o.textContent)
+const options = () =>
+  within(screen.getByRole('listbox'))
+    .getAllByRole('option')
+    .map((o) => o.textContent)
 
 test('l’étape règle la probabilité, verrouillée si l’affaire est conclue', async () => {
   open()
@@ -84,8 +87,13 @@ test('la valeur est envoyée telle que saisie', async () => {
   expect(writes[0]).toEqual({
     request: 'POST /deals',
     body: {
-      name: 'Entrepôt', stage: 'proposal', value: '1 234,56', probability: '40', close_date: null,
-      organization_id: null, contact_id: null,
+      name: 'Entrepôt',
+      stage: 'proposal',
+      value: '1 234,56',
+      probability: '40',
+      close_date: null,
+      organization_id: null,
+      contact_id: null,
     },
   })
 })

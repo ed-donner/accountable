@@ -19,7 +19,11 @@ export const Loading = () => (
   </div>
 )
 
-export function NotFound({ children = "Cet enregistrement n'existe pas ou a été supprimé." }: { children?: ReactNode }) {
+export function NotFound({
+  children = "Cet enregistrement n'existe pas ou a été supprimé.",
+}: {
+  children?: ReactNode
+}) {
   usePageTitle('Introuvable')
   return (
     <div className="state">

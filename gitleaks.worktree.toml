@@ -1,0 +1,13 @@
+# Analyse des fichiers présents sur le disque, avant leur commit.
+# L'historique git est analysé sans ces exceptions : un .env ajouté à git reste donc signalé.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fichiers ignorés par git : secrets locaux, dépendances et fichiers générés"
+paths = [
+  '''(^|/)\.env$''',
+  '''(^|/)(\.git|node_modules|\.venv|dist|coverage|test-results|playwright-report|\.playwright-mcp)/''',
+  '''(^|/)(__pycache__|\.pytest_cache|\.ruff_cache)/''',
+  '''^(\./)?data/''',
+]

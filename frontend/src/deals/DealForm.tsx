@@ -32,6 +32,11 @@ interface Values {
   close_date: string
 }
 
+function initialCloseDate(stage: Stage, deal?: Deal): string {
+  if (deal) return deal.close_date ?? ''
+  return isOpen(stage) ? '' : today()
+}
+
 function initialValues(deal?: Deal, defaults: DealDefaults = {}): Values {
   const stage = deal?.stage ?? defaults.stage ?? 'new'
   return {
@@ -41,7 +46,7 @@ function initialValues(deal?: Deal, defaults: DealDefaults = {}): Values {
     stage,
     value: deal ? formatValueInput(deal.value_cents) : '',
     probability: String(deal?.probability ?? stageInfo(stage).probability),
-    close_date: deal ? (deal.close_date ?? '') : isOpen(stage) ? '' : today(),
+    close_date: initialCloseDate(stage, deal),
   }
 }
 

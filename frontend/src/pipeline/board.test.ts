@@ -41,13 +41,22 @@ test.each<[number, Stage, number, object]>([
 
 test("changer d'étape applique les mêmes règles que le backend", () => {
   expect(find(move(2, 'negotiation', 0), 2)).toMatchObject({
-    stage: 'negotiation', probability: 60, close_date: '2026-12-01', is_overdue: true,
+    stage: 'negotiation',
+    probability: 60,
+    close_date: '2026-12-01',
+    is_overdue: true,
   })
   expect(find(move(2, 'won', 0), 2)).toMatchObject({
-    stage: 'won', probability: 100, close_date: DAY, is_overdue: false,
+    stage: 'won',
+    probability: 100,
+    close_date: DAY,
+    is_overdue: false,
   })
   expect(find(move(5, 'proposal', 0), 5)).toMatchObject({
-    stage: 'proposal', probability: 40, close_date: '2026-11-05', is_overdue: true,
+    stage: 'proposal',
+    probability: 40,
+    close_date: '2026-11-05',
+    is_overdue: true,
   })
 })
 

@@ -4,8 +4,13 @@ FIELDS = {"name": "Novalys", "website": "https://novalys.example", "industry": "
 def test_create_and_read(client):
     created = client.post("/api/organizations", json=FIELDS).json()
     expected = {
-        **FIELDS, "id": created["id"], "contact_count": 0, "deal_count": 0, "open_value_cents": 0,
-        "contacts": [], "deals": [],
+        **FIELDS,
+        "id": created["id"],
+        "contact_count": 0,
+        "deal_count": 0,
+        "open_value_cents": 0,
+        "contacts": [],
+        "deals": [],
     }
     assert created == expected
     assert client.get(f"/api/organizations/{created['id']}").json() == expected

@@ -4,13 +4,16 @@ Le produit décrit par `docs/spec.md` est construit. Le MVP est terminé ; son i
 
 ## Lancer Accountable
 
-**Prérequis :** [Node.js](https://nodejs.org) 24 ou plus, et [uv](https://docs.astral.sh/uv/getting-started/installation/), qui installe Python 3.12 lui-même. Google Chrome est nécessaire pour les tests seulement.
+**Prérequis :** [Node.js](https://nodejs.org) 24 ou plus, et [uv](https://docs.astral.sh/uv/getting-started/installation/), qui installe Python 3.12 lui-même. Google Chrome est nécessaire pour les tests seulement, et [gitleaks](https://github.com/gitleaks/gitleaks#installing) pour `npm run check` seulement.
 
 | Commande | Effet |
 |---|---|
 | `npm run dev` | Installe ce qui manque, compile l'interface, démarre l'application et affiche l'adresse à ouvrir : http://127.0.0.1:5173 |
 | `npm run dev:live` | Pour développer : comme `npm run dev`, mais la page suit chaque changement du code. L'affichage est plus lent |
 | `npm test` | Lance tous les tests, unitaires et de bout en bout, et échoue si l'un d'eux échoue |
+| `npm run check` | Lance tous les contrôles : formatage, règles de code, types, secrets, puis `npm test` |
+| `npm run check:quick` | Comme `npm run check`, sans les tests de bout en bout |
+| `npm run format` | Corrige le formatage |
 | `npm run seed` | Demande de taper « oui », puis remet les données d'exemple. `npm run seed -- --yes` évite la question |
 | `npm run api-types` | Régénère les types du frontend, après un changement de l'API |
 
@@ -25,6 +28,7 @@ Elles tiennent dans un seul fichier, `data/accountable.db`, hors de git. Il est 
 - **Backend** (`backend/`) : organisations, contacts, affaires, déplacements du pipeline, activités et relances, tableau de bord, données d'exemple, sécurité locale.
 - **Frontend** (`frontend/`) : les cinq sections et les pages de chaque enregistrement, selon la maquette 1 et la charte.
 - **Tests** : pytest, Vitest, puis Playwright dans Chrome, avec contrôle de l'accessibilité, de la rapidité, des débordements, des erreurs de console et des requêtes vers internet.
+- **Contrôles** (`npm run check`) : Prettier, ESLint, ruff, ty, `tsc`, gitleaks, complexité de 15 au plus, et 80 % de couverture au moins par les tests unitaires de chaque côté.
 
 ## Vérifications manuelles
 
@@ -41,4 +45,5 @@ Faites le 23/12/2026 sous Linux (WSL2), Node.js 26 et Chrome 159 :
 - Une fenêtre ne se ferme pas pendant un enregistrement ou une suppression, pour qu'un échec y soit toujours signalé. Une modification n'envoie que les champs changés depuis l'ouverture du formulaire, même si la page derrière s'est rechargée.
 - `npm run dev` et les tests de bout en bout servent l'interface compilée. En mode développement, le tableau de bord mettait 1 à 2 s à s'afficher, au-dessus de la limite d'une seconde. Après un changement du frontend, relancez `npm run dev`, ou utilisez `npm run dev:live`.
 - Les champs de date sont ceux du navigateur : ils suivent la langue de Chrome. Dans un Chrome en anglais, la saisie s'affiche en mois/jour/année. Partout ailleurs, les dates sont au format français.
+- ESLint reste en version 9 : `eslint-plugin-jsx-a11y` ne prend pas encore en charge la version 10.
 - Pas de migration de la base : prévoir Alembic avant la première version qui change le schéma.

@@ -48,9 +48,7 @@ export const plural = (count: number, singular: string, many = `${singular}s`) =
 const pad = (value: number) => String(value).padStart(2, '0')
 
 /** Aujourd'hui, « 2026-12-23 », à l'heure de l'ordinateur. */
-export const today = (now = new Date()) =>
-  `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+export const today = (now = new Date()) => `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 
 /** Maintenant, « 2026-12-23T14:30 ». */
-export const currentMinute = (now = new Date()) =>
-  `${today(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`
+export const currentMinute = (now = new Date()) => `${today(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`

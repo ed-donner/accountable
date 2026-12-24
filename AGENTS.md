@@ -17,10 +17,18 @@ Chaque changement a un dossier, `docs/changes/<nom de la branche>/`, avec son `i
 
 Mettez à jour `docs/STATUS.md` quand vous terminez un travail
 
-## Tests
+## Contrôles et tests
 
-Lancez `npm test` depuis la racine du dépôt avant de terminer un travail. Cette commande lance tout : contrôle des types de l'API, TypeScript, pytest (`backend/tests/`), Vitest (`frontend/src/`) et les tests de bout en bout Playwright (`e2e/`). Elle se termine par une erreur si l'un d'eux échoue.
+Lancez `npm run check` depuis la racine du dépôt avant de terminer un travail. Cette commande lance tout et se termine par une erreur si l'un des contrôles échoue :
 
-Exception : ne lancez pas `npm test` si le travail ne modifie que de la documentation (fichiers `.md`).
+- frontend : Prettier, ESLint (TypeScript, Hooks React, accessibilité) et `tsc`
+- backend : `ruff format`, `ruff check` et `ty`
+- complexité cyclomatique de 15 au plus par fonction, des deux côtés
+- gitleaks, sur l'historique git et les fichiers présents
+- `npm test` : contrôle des types de l'API, TypeScript, pytest (`backend/tests/`), Vitest (`frontend/src/`) et les tests de bout en bout Playwright (`e2e/`), avec une couverture d'au moins 80 % pour les tests unitaires de chaque côté
 
-Elle démarre ses propres serveurs avec une base de données temporaire : rien d'autre n'a besoin de tourner, et `data/accountable.db` n'est jamais touché. Corrigez les échecs à leur cause : ne sautez pas de tests et n'assouplissez pas leurs limites.
+Pendant le travail, `npm run check:quick` fait de même sans les tests de bout en bout, et `npm run format` corrige le formatage.
+
+Exception : ne lancez pas `npm run check` si le travail ne modifie que de la documentation (fichiers `.md`).
+
+Les tests démarrent leurs propres serveurs avec une base de données temporaire : rien d'autre n'a besoin de tourner, et `data/accountable.db` n'est jamais touché. Corrigez les échecs à leur cause : ne sautez pas de tests, n'assouplissez pas leurs limites et n'affaiblissez aucune règle. Si une règle ne convient pas au projet, demandez d'abord.

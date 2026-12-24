@@ -59,15 +59,13 @@ export function DataTable<T extends TableRecord>(props: Props<T>) {
   )
   const tableColumns = useMemo(
     () =>
-      columns.map(
-        (column): ColumnDef<typeof features, T> => ({
-          id: column.id,
-          accessorFn: (record) => sortable(column.value(record)),
-          sortUndefined: 'last',
-          sortDescFirst: false,
-          sortFn: (a, b, id) => compare(a.getValue<string | number>(id), b.getValue<string | number>(id)),
-        }),
-      ),
+      columns.map((column): ColumnDef<typeof features, T> => ({
+        id: column.id,
+        accessorFn: (record) => sortable(column.value(record)),
+        sortUndefined: 'last',
+        sortDescFirst: false,
+        sortFn: (a, b, id) => compare(a.getValue<string | number>(id), b.getValue<string | number>(id)),
+      })),
     [columns],
   )
   const table = useTable({

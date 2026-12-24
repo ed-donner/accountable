@@ -238,7 +238,7 @@ test('déposer hors du tableau ne change rien', async ({ page }) => {
 })
 
 test('un clic ouvre l’affaire', async ({ page }) => {
-  await card(page, 'Gestion des stocks').getByText('Brasserie du Vieux Port').click()
+  await card(page, 'Gestion des stocks').click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gestion des stocks')
 })
 

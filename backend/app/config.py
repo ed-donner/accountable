@@ -18,9 +18,7 @@ class Settings:
     def allowed_origins(self) -> frozenset[str]:
         """Les seules pages autorisées à écrire : l'interface d'Accountable."""
         return frozenset(
-            f"http://{host}:{port}"
-            for host in ("127.0.0.1", "localhost")
-            for port in (self.web_port, self.api_port)
+            f"http://{host}:{port}" for host in ("127.0.0.1", "localhost") for port in (self.web_port, self.api_port)
         )
 
 

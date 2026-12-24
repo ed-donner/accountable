@@ -9,7 +9,7 @@ from . import clock, responses
 from .db import Db
 from .deal_rules import DealState, next_state, place, stage_change_text
 from .errors import NotFound
-from .queries import check_link, delete_record, list_deals, only, timeline
+from .queries import check_link, delete_record, insert_record, list_deals, only, timeline
 from .schema import activities, contacts, deals, organizations
 from .stages import Stage
 from .validation import DealCreate, DealMove, DealUpdate, RecordId
@@ -33,9 +33,7 @@ def _number(conn: Connection, column: list[int]) -> None:
     """Donne aux affaires d'une colonne les places 0, 1, 2… dans cet ordre."""
     for position, deal_id in enumerate(column):
         conn.execute(
-            deals.update()
-            .where(deals.c.id == deal_id, deals.c.position != position)
-            .values(position=position)
+            deals.update().where(deals.c.id == deal_id, deals.c.position != position).values(position=position)
         )
 
 
@@ -92,7 +90,7 @@ def create(body: DealCreate, db: Db):
         _check_links(conn, sent)
         state = next_state(None, sent, clock.today())
         values = {"value_cents": 0, **_columns(sent), **asdict(state), "position": 0}
-        deal_id = conn.execute(deals.insert().values(values)).inserted_primary_key[0]
+        deal_id = insert_record(conn, deals, values)
         _number(conn, place(_column(conn, state.stage), deal_id, 0))
         return get_page(conn, deal_id)
 

@@ -1,4 +1,14 @@
-import { Area, CartesianGrid, ComposedChart, LabelList, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  Area,
+  CartesianGrid,
+  ComposedChart,
+  LabelList,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import { formatMonth, formatTotal } from '../lib/format'
 import { AXIS_TEXT, CHART_HEIGHT, ChartPanel, type Month, MonthTooltip, NUMBER_TEXT, VALUE_TEXT } from './ChartPanel'
 

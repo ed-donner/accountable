@@ -10,17 +10,37 @@ from .stages import Stage
 
 ORGANIZATIONS = [
     # nom, site, secteur, notes
-    ("Maison Solène", "https://www.maison-solene.example", "Commerce de détail",
-     "Quatre boutiques de décoration. Les décisions passent par Solène Aubry."),
-    ("Atelier Morvan", "https://www.atelier-morvan.example", "Bâtiment",
-     "Menuiserie sur mesure, douze salariés. Préfère les échanges par téléphone."),
-    ("Novalys Logistique", "https://www.novalys.example", "Transport et logistique",
-     "Trois entrepôts en Île-de-France et un à Lyon."),
+    (
+        "Maison Solène",
+        "https://www.maison-solene.example",
+        "Commerce de détail",
+        "Quatre boutiques de décoration. Les décisions passent par Solène Aubry.",
+    ),
+    (
+        "Atelier Morvan",
+        "https://www.atelier-morvan.example",
+        "Bâtiment",
+        "Menuiserie sur mesure, douze salariés. Préfère les échanges par téléphone.",
+    ),
+    (
+        "Novalys Logistique",
+        "https://www.novalys.example",
+        "Transport et logistique",
+        "Trois entrepôts en Île-de-France et un à Lyon.",
+    ),
     ("Cabinet Ferrand", "https://www.cabinet-ferrand.example", "Services juridiques", ""),
-    ("Brasserie du Vieux Port", "https://www.vieux-port.example", "Restauration",
-     "Forte activité de mai à septembre : éviter les rendez-vous en été."),
-    ("Clinique des Tilleuls", "https://www.clinique-tilleuls.example", "Santé",
-     "Les devis au-dessus de 20 000 € passent en comité de direction."),
+    (
+        "Brasserie du Vieux Port",
+        "https://www.vieux-port.example",
+        "Restauration",
+        "Forte activité de mai à septembre : éviter les rendez-vous en été.",
+    ),
+    (
+        "Clinique des Tilleuls",
+        "https://www.clinique-tilleuls.example",
+        "Santé",
+        "Les devis au-dessus de 20 000 € passent en comité de direction.",
+    ),
 ]
 
 CONTACTS = [
@@ -29,7 +49,14 @@ CONTACTS = [
     ("Hugo Lemaire", "hugo.lemaire@maison-solene.example", "06 39 98 14 02", "Responsable des ventes", 1, "customer"),
     ("Inès Carlier", "ines.carlier@maison-solene.example", "06 39 98 14 27", "Chargée de communication", 1, "lead"),
     ("Yann Morvan", "yann@atelier-morvan.example", "03 53 01 22 10", "Dirigeant", 2, "customer"),
-    ("Claire Besson", "claire.besson@atelier-morvan.example", "03 53 01 22 14", "Assistante de direction", 2, "qualified"),
+    (
+        "Claire Besson",
+        "claire.besson@atelier-morvan.example",
+        "03 53 01 22 14",
+        "Assistante de direction",
+        2,
+        "qualified",
+    ),
     ("Karim Benali", "k.benali@novalys.example", "01 99 00 31 05", "Directeur des opérations", 3, "qualified"),
     ("Élodie Marchand", "e.marchand@novalys.example", "06 39 98 31 18", "Responsable d'entrepôt", 3, "qualified"),
     ("Thomas Girard", "t.girard@novalys.example", "", "Acheteur", 3, "lead"),
@@ -38,7 +65,14 @@ CONTACTS = [
     ("Marius Fabre", "marius@vieux-port.example", "04 65 71 08 12", "Propriétaire", 5, "customer"),
     ("Nadia Chevalier", "nadia@vieux-port.example", "06 39 98 52 60", "Cheffe de salle", 5, "lead"),
     ("Paul Renaud", "p.renaud@clinique-tilleuls.example", "02 61 91 20 01", "Directeur médical", 6, "customer"),
-    ("Sophie Delmas", "s.delmas@clinique-tilleuls.example", "02 61 91 20 07", "Responsable informatique", 6, "qualified"),
+    (
+        "Sophie Delmas",
+        "s.delmas@clinique-tilleuls.example",
+        "02 61 91 20 07",
+        "Responsable informatique",
+        6,
+        "qualified",
+    ),
     ("Antoine Roussel", "antoine.roussel@courrier.example", "06 39 98 77 31", "Consultant indépendant", None, "lead"),
 ]
 
@@ -110,34 +144,52 @@ def build(now: datetime) -> dict[str, list[dict]]:
 
     deal_rows, history = [], []
     for deal_id, (name, org, contact, stage, euros, probability, close_date, previous) in enumerate(deals, 1):
-        deal_rows.append({
-            "id": deal_id,
-            "name": name,
-            "organization_id": org,
-            "contact_id": contact,
-            "stage": stage,
-            "value_cents": euros * 100,
-            "probability": probability,
-            "close_date": close_date,
-            "position": sum(row["stage"] == stage for row in deal_rows),
-            "lost_from_stage": previous if stage == Stage.LOST else None,
-        })
+        deal_rows.append(
+            {
+                "id": deal_id,
+                "name": name,
+                "organization_id": org,
+                "contact_id": contact,
+                "stage": stage,
+                "value_cents": euros * 100,
+                "probability": probability,
+                "close_date": close_date,
+                "position": sum(row["stage"] == stage for row in deal_rows),
+                "lost_from_stage": previous if stage == Stage.LOST else None,
+            }
+        )
         if previous:
             day, hour = stage_change_days.get(deal_id, (close_date, time(15, 45)))
-            history.append(_activity(
-                "stage_change", datetime.combine(day, hour), stage_change_text(previous, stage), deal_id=deal_id,
-            ))
+            history.append(
+                _activity(
+                    "stage_change",
+                    datetime.combine(day, hour),
+                    stage_change_text(previous, stage),
+                    deal_id=deal_id,
+                )
+            )
         if name == "Caisse et fidélité":
-            history.append(_activity(
-                "call", datetime.combine(close_date, time(9, 10)), "Accord oral de Solène Aubry", deal_id=deal_id,
-            ))
+            history.append(
+                _activity(
+                    "call",
+                    datetime.combine(close_date, time(9, 10)),
+                    "Accord oral de Solène Aubry",
+                    deal_id=deal_id,
+                )
+            )
 
     for parent, rows in (("deal_id", DEAL_ACTIVITIES), ("contact_id", CONTACT_ACTIVITIES)):
         for record_id, type_, days, hour, text, follow_up, done in rows:
-            history.append(_activity(
-                type_, datetime.combine(in_days(days), hour), text, **{parent: record_id},
-                follow_up_date=None if follow_up is None else in_days(follow_up), done=done,
-            ))
+            history.append(
+                _activity(
+                    type_,
+                    datetime.combine(in_days(days), hour),
+                    text,
+                    **{parent: record_id},
+                    follow_up_date=None if follow_up is None else in_days(follow_up),
+                    done=done,
+                )
+            )
 
     # Rien ne se passe dans le futur, même si la base est créée tôt le matin. Le tri d'abord :
     # les numéros gardent l'ordre des activités ramenées à la même heure.
@@ -152,7 +204,9 @@ def build(now: datetime) -> dict[str, list[dict]]:
             for i, row in enumerate(ORGANIZATIONS, 1)
         ],
         "contacts": [
-            dict(zip(("id", "name", "email", "phone", "job_title", "organization_id", "status"), (i, *row), strict=True))
+            dict(
+                zip(("id", "name", "email", "phone", "job_title", "organization_id", "status"), (i, *row), strict=True)
+            )
             for i, row in enumerate(CONTACTS, 1)
         ],
         "deals": deal_rows,

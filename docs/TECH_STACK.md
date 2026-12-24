@@ -14,6 +14,8 @@ Les commandes sont des scripts npm dans un `package.json` à la racine du dépô
 - `npm run dev` compile le frontend, puis le démarre en même temps que le backend
 - `npm run dev:live` fait de même avec le serveur de développement de Vite, qui recharge la page à chaque changement du code
 - `npm test` lance tous les tests et échoue si l'un d'eux échoue
+- `npm run check` lance tous les contrôles, dont `npm test` ; `npm run check:quick` fait de même sans les tests de bout en bout
+- `npm run format` corrige le formatage
 - `npm run seed` réinitialise la base de données aux données d'exemple
 
 `docs/STATUS.md` dit comment lancer l'application. `README.md` est le guide du cours lui-même : laissez-le tel quel.
@@ -23,5 +25,7 @@ Les tests couvriront :
 1. Les tests unitaires du frontend, avec Vitest
 2. Les tests unitaires du backend, avec pytest
 3. Les tests de bout en bout de toute l'application dans un navigateur, dans `e2e/`, avec Playwright Test (`@playwright/test`) et le Google Chrome installé. Ils démarrent eux-mêmes l'application : `npm test` n'a donc besoin de rien d'autre en cours d'exécution.
+
+Les contrôles de code utilisent Prettier et ESLint pour le frontend, ruff et ty pour le backend, et gitleaks pour les secrets.
 
 Les tests utilisent leur propre base de données : les lancer ne modifie donc jamais vos données.

@@ -38,7 +38,9 @@ def test_valid_email(email):
     assert ContactCreate(name="X", email=email).email == email.strip()
 
 
-@pytest.mark.parametrize("email", ["nom", "nom@", "@entreprise.fr", "nom@entreprise", "a b@c.fr", "a@b@c.fr", "a@b..fr"])
+@pytest.mark.parametrize(
+    "email", ["nom", "nom@", "@entreprise.fr", "nom@entreprise", "a b@c.fr", "a@b@c.fr", "a@b..fr"]
+)
 def test_invalid_email(client, email):
     assert errors(client, "contacts", {"name": "X", "email": email}) == {"email": EMAIL}
 
@@ -60,8 +62,17 @@ def test_valid_website(typed, saved):
 
 @pytest.mark.parametrize(
     "website",
-    ["novalys", "ftp://novalys.example", "javascript:alert(1)", "javascript://a.example/%0aalert(1)",
-     "mailto:nom@novalys.example", "https://", "deux mots.example", "https://a.example:port", "https://[a.example"],
+    [
+        "novalys",
+        "ftp://novalys.example",
+        "javascript:alert(1)",
+        "javascript://a.example/%0aalert(1)",
+        "mailto:nom@novalys.example",
+        "https://",
+        "deux mots.example",
+        "https://a.example:port",
+        "https://[a.example",
+    ],
 )
 def test_invalid_website(client, website):
     assert errors(client, "organizations", {"name": "X", "website": website}) == {"website": WEBSITE}
@@ -114,7 +125,12 @@ def test_closed_deal_needs_a_past_close_date(client, stage, close_date):
 
 @pytest.mark.parametrize("description", ["", "   ", None])
 def test_activity_description_is_required(client, insert, description):
-    body = {"type": "note", "contact_id": insert.contact(), "occurred_at": "2026-12-23T10:00", "description": description}
+    body = {
+        "type": "note",
+        "contact_id": insert.contact(),
+        "occurred_at": "2026-12-23T10:00",
+        "description": description,
+    }
     assert errors(client, "activities", body) == {"description": "Saisissez une description."}
 
 

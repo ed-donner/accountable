@@ -17,18 +17,34 @@ const records = [
   deal(1, 'won', { name: 'Zèbre', value_cents: 900, close_date: '2026-12-01', organization: { id: 1, name: '' } }),
   deal(2, 'new', { name: 'élan', value_cents: 10_000, organization: { id: 2, name: 'Novalys' } }),
   deal(3, 'proposal', { name: 'Écureuil', value_cents: 0, close_date: '2025-01-15' }),
-  deal(4, 'lost', { name: 'Abeille', value_cents: 2_000, close_date: '2027-03-01', organization: { id: 3, name: 'Atelier' } }),
+  deal(4, 'lost', {
+    name: 'Abeille',
+    value_cents: 2_000,
+    close_date: '2027-03-01',
+    organization: { id: 3, name: 'Atelier' },
+  }),
 ]
 const searchFields = (d: Deal) => [d.name, d.organization?.name]
 
 const setup = (rows = records, props = {}) =>
   show(
     <DataTable
-      label="Affaires" records={rows} columns={columns} initialSort="name" searchFields={searchFields}
-      empty={<p>Rien</p>} onEdit={vi.fn()} onDelete={vi.fn()} {...props}
+      label="Affaires"
+      records={rows}
+      columns={columns}
+      initialSort="name"
+      searchFields={searchFields}
+      empty={<p>Rien</p>}
+      onEdit={vi.fn()}
+      onDelete={vi.fn()}
+      {...props}
     />,
   )
-const names = () => screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0]!.textContent)
+const names = () =>
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[0]!.textContent)
 const sortBy = (header: string) => userEvent.click(screen.getByRole('button', { name: header }))
 
 test('tri initial, puis croissant et décroissant à chaque clic', async () => {

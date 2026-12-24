@@ -20,7 +20,7 @@ function Example({ onClose }: { onClose: () => void }) {
 }
 
 test('la fenêtre reste ouverte pendant la suppression, pour signaler un échec', async () => {
-  let fail = (_error: Error) => {}
+  let fail: (error: Error) => void = () => {}
   vi.stubGlobal('fetch', () => new Promise((_resolve, reject) => (fail = reject)))
   const onClose = vi.fn()
   show(<Example onClose={onClose} />)

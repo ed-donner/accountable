@@ -7,6 +7,7 @@ from app import clock, schema
 from app.config import USER_DATABASE, Settings, load_settings
 from app.db import Database
 from app.main import create_app
+from app.queries import insert_record
 from fastapi.testclient import TestClient
 
 if os.environ.get("ACCOUNTABLE_DB") and load_settings().database == USER_DATABASE:
@@ -43,9 +44,7 @@ def db(settings: Settings):
 
 @pytest.fixture
 def client(settings: Settings, db: Database):
-    with TestClient(
-        create_app(settings), base_url="http://127.0.0.1:8000", raise_server_exceptions=False
-    ) as client:
+    with TestClient(create_app(settings), base_url="http://127.0.0.1:8000", raise_server_exceptions=False) as client:
         yield client
 
 
@@ -57,7 +56,7 @@ class Insert:
 
     def _insert(self, table, values: dict) -> int:
         with self.db.write() as conn:
-            return conn.execute(table.insert().values(values)).inserted_primary_key[0]
+            return insert_record(conn, table, values)
 
     def organization(self, name="Novalys", **values) -> int:
         return self._insert(schema.organizations, {"name": name, **values})
@@ -72,9 +71,7 @@ class Insert:
             defaults["close_date"] = TODAY
         if stage == "lost":
             defaults["lost_from_stage"] = "new"
-        return self._insert(
-            schema.deals, {"name": name, "stage": stage, "position": position, **defaults, **values}
-        )
+        return self._insert(schema.deals, {"name": name, "stage": stage, "position": position, **defaults, **values})
 
     def activity(self, description="Appel", type="call", occurred_at=NOW, **values) -> int:
         return self._insert(

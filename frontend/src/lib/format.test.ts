@@ -1,7 +1,17 @@
 import { expect, test } from 'vitest'
 import {
-  currentMinute, formatDate, formatDay, formatEuros, formatLongMonth, formatMonth, formatPercent, formatTime,
-  formatTotal, formatValueInput, plural, today,
+  currentMinute,
+  formatDate,
+  formatDay,
+  formatEuros,
+  formatLongMonth,
+  formatMonth,
+  formatPercent,
+  formatTime,
+  formatTotal,
+  formatValueInput,
+  plural,
+  today,
 } from './format'
 
 /** Compare sans tenir compte du type d'espace. */

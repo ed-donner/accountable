@@ -42,6 +42,15 @@ export function checkUv(env = process.env) {
   }
 }
 
+export function checkGitleaks() {
+  if (spawnSync('gitleaks', ['version'], { stdio: 'ignore' }).status !== 0) {
+    throw new SetupError(
+      'Les contrôles ont besoin de gitleaks, qui est introuvable sur cet ordinateur.\n' +
+        'Installez-le depuis https://github.com/gitleaks/gitleaks#installing puis relancez la commande.',
+    )
+  }
+}
+
 /** Lance `install` seulement si les fichiers suivis ont changé depuis la dernière installation. */
 function installIfChanged({ label, files, folder, install }) {
   const hash = createHash('sha256')

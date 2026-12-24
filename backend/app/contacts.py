@@ -5,7 +5,7 @@ from sqlalchemy import Connection
 
 from . import responses
 from .db import Db
-from .queries import check_link, delete_record, list_contacts, list_deals, only, timeline, update_record
+from .queries import check_link, delete_record, insert_record, list_contacts, list_deals, only, timeline, update_record
 from .schema import contacts, deals, organizations
 from .validation import ContactCreate, ContactUpdate, RecordId
 
@@ -33,7 +33,7 @@ def create(body: ContactCreate, db: Db):
     values = body.model_dump()
     with db.write() as conn:
         check_link(conn, values, "organization_id", organizations)
-        return get_page(conn, conn.execute(contacts.insert().values(values)).inserted_primary_key[0])
+        return get_page(conn, insert_record(conn, contacts, values))
 
 
 @router.get("/{contact_id}", response_model=responses.ContactPage)

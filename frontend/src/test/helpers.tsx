@@ -8,17 +8,44 @@ import type { Contact, Deal, Organization } from '../api/client'
 import { createQueryClient } from '../api/queries'
 
 export const organization = (id: number, name: string, fields: Partial<Organization> = {}): Organization => ({
-  id, name, website: '', industry: '', notes: '', contact_count: 0, deal_count: 0, open_value_cents: 0, ...fields,
+  id,
+  name,
+  website: '',
+  industry: '',
+  notes: '',
+  contact_count: 0,
+  deal_count: 0,
+  open_value_cents: 0,
+  ...fields,
 })
 
 export const contact = (id: number, name: string, fields: Partial<Contact> = {}): Contact => ({
-  id, name, email: '', phone: '', job_title: '', status: 'lead', organization: null, deal_count: 0,
-  activity_count: 0, ...fields,
+  id,
+  name,
+  email: '',
+  phone: '',
+  job_title: '',
+  status: 'lead',
+  organization: null,
+  deal_count: 0,
+  activity_count: 0,
+  ...fields,
 })
 
 export const deal = (id: number, stage: Deal['stage'], fields: Partial<Deal> = {}): Deal => ({
-  id, name: `Affaire ${id}`, stage, value_cents: 0, probability: 10, close_date: null, position: 0,
-  lost_from_stage: null, organization: null, contact: null, activity_count: 0, is_overdue: false, ...fields,
+  id,
+  name: `Affaire ${id}`,
+  stage,
+  value_cents: 0,
+  probability: 10,
+  close_date: null,
+  position: 0,
+  lost_from_stage: null,
+  organization: null,
+  contact: null,
+  activity_count: 0,
+  is_overdue: false,
+  ...fields,
 })
 
 type Reply = [status: number, body?: unknown]

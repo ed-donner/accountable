@@ -33,10 +33,18 @@ def months_ago(now, day):
 
 def test_counts(data):
     assert {table: len(rows) for table, rows in data.items()} == {
-        "organizations": 6, "contacts": 15, "deals": 14, "activities": 30,
+        "organizations": 6,
+        "contacts": 15,
+        "deals": 14,
+        "activities": 30,
     }
     assert Counter(deal["stage"] for deal in data["deals"]) == {
-        Stage.NEW: 2, Stage.QUALIFIED: 2, Stage.PROPOSAL: 2, Stage.NEGOTIATION: 1, Stage.WON: 5, Stage.LOST: 2,
+        Stage.NEW: 2,
+        Stage.QUALIFIED: 2,
+        Stage.PROPOSAL: 2,
+        Stage.NEGOTIATION: 1,
+        Stage.WON: 5,
+        Stage.LOST: 2,
     }
 
 

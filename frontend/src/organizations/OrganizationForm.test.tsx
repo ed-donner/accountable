@@ -8,7 +8,10 @@ const save = () => userEvent.click(screen.getByRole('button', { name: 'Enregistr
 
 test('les erreurs du serveur sont près de leur champ et la saisie est conservée', async () => {
   fakeServer({
-    'POST /organizations': [422, { errors: { name: 'Saisissez un nom.', website: 'Saisissez une adresse web valide.' } }],
+    'POST /organizations': [
+      422,
+      { errors: { name: 'Saisissez un nom.', website: 'Saisissez une adresse web valide.' } },
+    ],
   })
   const onClose = vi.fn()
   show(<OrganizationForm onClose={onClose} />)
@@ -61,7 +64,7 @@ test('un rechargement pendant la saisie ne fait pas renvoyer les anciennes valeu
 })
 
 test('la fenêtre reste ouverte pendant l’enregistrement, pour signaler un échec', async () => {
-  let fail = (_error: Error) => {}
+  let fail: (error: Error) => void = () => {}
   vi.stubGlobal('fetch', () => new Promise((_resolve, reject) => (fail = reject)))
   const onClose = vi.fn()
   show(<OrganizationForm onClose={onClose} />)

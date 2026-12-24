@@ -12,7 +12,5 @@ export const toId = (text: string) => (text === '' ? null : Number(text))
  */
 export function recordOptions(records: RecordLink[] = [], current?: RecordLink | null): Option[] {
   const all = !current || records.some(({ id }) => id === current.id) ? records : [...records, current]
-  return all
-    .toSorted((a, b) => compare(a.name, b.name))
-    .map(({ id, name }) => ({ value: String(id), label: name }))
+  return all.toSorted((a, b) => compare(a.name, b.name)).map(({ id, name }) => ({ value: String(id), label: name }))
 }

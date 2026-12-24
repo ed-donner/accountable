@@ -1,7 +1,7 @@
 """Connexion à la base SQLite."""
 
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Annotated
@@ -22,12 +22,12 @@ class Database:
             connection.execute("PRAGMA foreign_keys=ON")
 
     @contextmanager
-    def read(self) -> Iterator[Connection]:
+    def read(self) -> Generator[Connection]:
         with self.engine.connect() as connection:
             yield connection
 
     @contextmanager
-    def write(self) -> Iterator[Connection]:
+    def write(self) -> Generator[Connection]:
         """Tout ce qui est écrit dans ce bloc est enregistré ensemble, ou pas du tout."""
         with self._write_lock, self.engine.begin() as connection:
             yield connection

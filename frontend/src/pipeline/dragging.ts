@@ -84,7 +84,7 @@ export const announcements = (
   describe: (id: UniqueIdentifier) => string,
 ): Announcements => ({
   onDragStart: ({ active }) => `${nameOf(active.id)} est prise.`,
-  onDragOver: ({ active, over }) => over ? `${nameOf(active.id)} : ${describe(over.id)}.` : undefined,
+  onDragOver: ({ active, over }) => (over ? `${nameOf(active.id)} : ${describe(over.id)}.` : undefined),
   onDragEnd: ({ active, over }) =>
     over ? `${nameOf(active.id)} est déposée, ${describe(over.id)}.` : `${nameOf(active.id)} n'a pas bougé.`,
   onDragCancel: ({ active }) => `Déplacement annulé. ${nameOf(active.id)} n'a pas bougé.`,

@@ -1,0 +1,4 @@
+dist/
+coverage/
+# Généré par « npm run api-types »
+src/api/schema.d.ts

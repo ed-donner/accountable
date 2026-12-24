@@ -5,13 +5,23 @@ import pytest
 
 def test_create_and_read(client, insert):
     novalys = insert.organization()
-    fields = {"name": "Camille Roy", "email": "c.roy@novalys.example", "phone": "01 02 03 04 05",
-              "job_title": "Directrice", "status": "customer"}
+    fields = {
+        "name": "Camille Roy",
+        "email": "c.roy@novalys.example",
+        "phone": "01 02 03 04 05",
+        "job_title": "Directrice",
+        "status": "customer",
+    }
     created = client.post("/api/contacts", json={**fields, "organization_id": novalys})
     assert created.status_code == 201
     expected = {
-        **fields, "id": created.json()["id"], "organization": {"id": novalys, "name": "Novalys"},
-        "deal_count": 0, "activity_count": 0, "deals": [], "activities": [],
+        **fields,
+        "id": created.json()["id"],
+        "organization": {"id": novalys, "name": "Novalys"},
+        "deal_count": 0,
+        "activity_count": 0,
+        "deals": [],
+        "activities": [],
     }
     assert created.json() == expected
     assert client.get(f"/api/contacts/{expected['id']}").json() == expected

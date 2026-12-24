@@ -1,0 +1,40 @@
+.board-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 26px; margin-bottom: 14px; padding: 12px 16px; border-radius: 12px; background: #e1f2f8; }
+.board-summary > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.board-summary span { font-size: 13px; color: var(--muted); }
+.board-summary strong { font-size: 16px; letter-spacing: -.05em; }
+.board-status { margin-left: auto; }
+.move-error { padding: 8px 13px; margin-bottom: 12px; background: #fff3f6; border-radius: 8px; }
+.board-scroll { overflow-x: auto; padding: 4px 3px 9px; scrollbar-color: #a7c3ca transparent; }
+.board { display: grid; grid-template-columns: repeat(6, minmax(146px, 1fr)); gap: 9px; min-width: 921px; }
+.column { display: flex; flex-direction: column; min-width: 0; padding: 7px; border-radius: 13px; background: #e8eef0; }
+.stage-header { position: relative; display: grid; align-content: start; gap: 4px; min-height: 82px; padding: 8px 7px; border-radius: 8px; background: var(--tint); }
+.stage-heading { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.stage-heading h2 { font-size: 14px; letter-spacing: -.025em; }
+.stage-heading h2::before { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--stage); content: ''; vertical-align: 2px; }
+.stage-count { min-width: 19px; padding: 2px 4px; border-radius: 6px; background: white; text-align: center; font-size: 10px; }
+.stage-total { font-size: 12px; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.stage-expected { color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }
+.deal-stack { display: flex; flex: 1; flex-direction: column; padding-top: 4px; min-height: 45px; }
+.stack-item { position: relative; padding: 4px 0; }
+.card-slot { position: relative; }
+.deal-card { position: relative; min-height: 105px; padding: 9px; border-radius: 9px; background: white; box-shadow: var(--shadow); }
+.deal-name { display: block; font-size: 13px; font-weight: 700; line-height: 1.2; text-decoration: none; overflow-wrap: anywhere; }
+.deal-name:hover { text-decoration: underline; }
+.deal-card p { margin-top: 3px; color: var(--muted); font-size: 11px; }
+.card-value { display: block; margin-top: 8px; font-size: 12px; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.deal-card .deal-date { margin-top: 4px; font-size: 10px; }
+.deal-card .chip { font-size: 10px; }
+.drag-handle { float: right; display: grid; place-items: center; margin: -4px -5px 0 2px; padding: 2px; min-height: 24px; background: transparent; color: var(--muted); cursor: grab; touch-action: none; }
+.drag-handle:active { cursor: grabbing; }
+.drag-handle[aria-disabled=true] { cursor: default; }
+.picked .deal-card { opacity: .48; }
+.overlay-card { width: 155px; box-shadow: 0 8px 20px #073b4c24; transform: rotate(2deg); pointer-events: none; }
+.column-add { text-align: left; background: transparent; min-height: 29px; font-size: 12px; }
+.column-add::before { content: '+ '; }
+.column-add:hover:enabled { background: white; }
+.stack-end { position: relative; min-height: 28px; flex: 1; }
+.target-half, .target-end { position: absolute; inset-inline: 0; pointer-events: none; }
+.target-top { top: -4px; bottom: 50%; }
+.target-bottom { top: 50%; bottom: -4px; }
+.target-end { inset-block: 0; }
+.insertion { position: absolute; z-index: 1; inset-inline: 0; top: 0; height: 3px; background: #007a60; border-radius: 3px; pointer-events: none; }

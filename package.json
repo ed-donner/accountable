@@ -1,0 +1,13 @@
+{
+  "name": "accountable",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "workspaces": ["frontend"],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "seed": "node scripts/seed.mjs",
+    "test": "node scripts/test.mjs"
+  },
+  "devDependencies": { "@playwright/test": "^1.56.1" }
+}

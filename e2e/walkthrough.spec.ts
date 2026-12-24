@@ -1,0 +1,60 @@
+import { test, expect } from './fixtures'
+import { activityRow, dateAt, followUpRow, keyboardMove, logActivity, navigate, openRecord } from './helpers'
+
+test('desktop walkthrough with loopback-only requests, keyboard focus, and contained board scrolling', async ({ page, context, services }, testInfo) => {
+  const external: string[] = []
+  const errors: string[] = []
+  await context.route('**/*', async (route) => {
+    if (new URL(route.request().url()).origin === services.url) {
+      return route.continue()
+    }
+    external.push(route.request().url())
+    return route.abort()
+  })
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  await page.setViewportSize({ width: 1090, height: 850 })
+  await page.goto('/')
+  const chartMonth = page.getByLabel('Won sales month')
+  await expect(chartMonth).toBeVisible()
+  await chartMonth.focus()
+  await page.keyboard.press('ArrowUp')
+  await expect(page.getByRole('region', { name: 'Monthly Won sales' }).getByRole('status')).toContainText('USD')
+  await page.screenshot({ path: testInfo.outputPath('dashboard.png'), fullPage: true })
+
+  await openRecord(page, 'Organizations', 'Northstar Supply')
+  await expect(page.getByRole('table', { name: 'contacts' }).getByRole('link', { name: 'Maya Chen' })).toBeVisible()
+  await expect(page.getByRole('table', { name: 'deals' }).getByRole('link', { name: 'Inventory rollout' })).toBeVisible()
+  await page.getByRole('table', { name: 'contacts' }).getByRole('link', { name: 'Maya Chen' }).click()
+  await expect(page.getByRole('heading', { name: 'Maya Chen', level: 1 })).toBeVisible()
+  await navigate(page, 'Contacts')
+  await expect(page.getByRole('link', { name: 'Maya Chen' })).toBeVisible()
+  await navigate(page, 'Deals')
+  await expect(page.getByRole('link', { name: 'Inventory rollout' })).toBeVisible()
+  await navigate(page, 'Pipeline')
+  const board = page.getByRole('region', { name: 'Pipeline board' })
+  await expect(board).toBeVisible()
+  expect(await board.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  await page.screenshot({ path: testInfo.outputPath('pipeline.png'), fullPage: true })
+
+  const handle = page.getByRole('button', { name: 'Move Inventory rollout' })
+  await page.getByRole('link', { name: 'Inventory rollout', exact: true }).focus()
+  await page.keyboard.press('Shift+Tab')
+  await expect(handle).toBeFocused()
+  expect(await handle.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe('solid')
+  await keyboardMove(page, 'Inventory rollout', ['ArrowRight', 'ArrowRight', 'End'])
+  await expect(page.getByRole('region', { name: 'Won', exact: true }).getByRole('link', { name: 'Inventory rollout' })).toBeVisible()
+  await expect(page.getByText('Saving move…')).toHaveCount(0)
+  await openRecord(page, 'Deals', 'Inventory rollout')
+  await expect(activityRow(page, 'Moved from Proposal to Won')).toBeVisible()
+  await logActivity(page, { type: 'Call', description: 'Confirm rollout handoff', due: dateAt(0) })
+  await navigate(page, 'Dashboard')
+  const task = followUpRow(page, 'Upcoming', 'Confirm rollout handoff')
+  await task.getByRole('button', { name: 'Mark done' }).click()
+  await expect(task).toHaveCount(0)
+  await openRecord(page, 'Deals', 'Inventory rollout')
+  await expect(activityRow(page, 'Confirm rollout handoff')).toContainText('Completed')
+  expect(external).toEqual([])
+  expect(errors).toEqual([])
+})

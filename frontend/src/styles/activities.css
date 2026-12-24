@@ -1,0 +1,16 @@
+.timeline { display: grid; list-style: none; padding: 0; margin: 0; }
+.timeline li { display: flex; gap: 11px; align-items: flex-start; padding: 11px 0; }
+.timeline li + li { border-top: 1px solid var(--line); }
+.timeline-content { flex: 1; min-width: 0; }
+.timeline-content p { margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.timeline-meta, .follow-up-line, .next-follow-up { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 11px; }
+.timeline-meta { font-size: 13px; }
+.timeline-meta time, .follow-up-line, .next-follow-up time { color: var(--muted); font-size: 12px; }
+.follow-up-line { margin-top: 6px; }
+.next-follow-up time { margin-left: auto; }
+.activity-icon { display: grid; flex: none; place-items: center; width: 27px; height: 27px; border-radius: 7px; background: #e7eff1; }
+.icon-stage { background: #def7ef; }
+.icon-call { background: #fff1d4; }
+.icon-email { background: #e1f2f8; }
+.overdue-tag { --tint: #fce9ee; }
+.overdue-tag::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--alert); vertical-align: 2px; }

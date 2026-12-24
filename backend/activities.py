@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.engine import Engine
 
 from .clock import timestamp
-from .db import activities, contacts, deals, get_engine, organizations, write_transaction
+from .db import activities, contacts, deals, get_engine, insert_record, organizations, write_transaction
 from .records import CalendarDate, problem
 
 router = APIRouter(prefix="/api")
@@ -98,8 +98,8 @@ def list_activities(owner: Owner, owner_id: int, engine: Database):
 def create_activity(owner: Owner, owner_id: int, body: ActivityInput, engine: Database):
     with write_transaction(engine) as connection:
         column = owner_column(connection, owner, owner_id)
-        result = connection.execute(activities.insert().values({column: owner_id, **manual_values(body)}))
-        return get_activity(connection, result.inserted_primary_key[0])
+        record_id = insert_record(connection, activities, {column: owner_id, **manual_values(body)})
+        return get_activity(connection, record_id)
 
 
 @router.put("/{owner}/{owner_id}/activities/{activity_id}", response_model=Activity)

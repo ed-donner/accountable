@@ -1,5 +1,5 @@
 import { DndContext, DragOverlay, PointerSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors,
-  type DragEndEvent, type DragOverEvent } from '@dnd-kit/core'
+  type CollisionDetection, type DragEndEvent, type DragOverEvent } from '@dnd-kit/core'
 import { GripVertical } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -13,6 +13,22 @@ import { DealDate } from '../deals/screens'
 import { columnDeals, useBoardMoves, type Board, type Move } from './api'
 
 type Target = { stage: Stage; edge: 'first' | 'last' } | { stage: Stage; edge: 'before' | 'after'; id: number }
+
+const targetInColumn: CollisionDetection = (args) => {
+  const { droppableContainers, droppableRects, pointerCoordinates } = args
+  if (!pointerCoordinates) return []
+  const columns = droppableContainers.filter((container) => container.data.current?.column)
+  const [column] = pointerWithin({ ...args, droppableContainers: columns })
+  if (!column) return []
+
+  // The column owns the entire drop area. Height alone selects the insertion point.
+  const targets = droppableContainers.flatMap((container) => {
+    const rect = droppableRects.get(container.id)
+    if (container.data.current?.target?.stage !== column.id || !rect) return []
+    return [{ id: container.id, distance: Math.max(rect.top - pointerCoordinates.y, pointerCoordinates.y - rect.bottom, 0) }]
+  })
+  return targets.sort((a, b) => a.distance - b.distance).slice(0, 1)
+}
 
 function moveForTarget(target: Target, deal: Deal, board: Board): Move {
   const column = columnDeals(board.deals, target.stage, deal.id)
@@ -31,6 +47,13 @@ function DropTarget({ target, className }: { target: Target; className: string }
     data: { target },
   })
   return <div ref={setNodeRef} className={className} aria-hidden="true" />
+}
+
+function StageColumn({ stage, index, children }: { stage: Stage; index: number; children: ReactNode }) {
+  const { setNodeRef } = useDroppable({ id: stage, data: { column: true } })
+  return <section ref={setNodeRef} className={`column stage-${index}`} aria-labelledby={`stage-heading-${index}`}>
+    {children}
+  </section>
 }
 
 function CardContent({ deal, today, overlay = false }: { deal: Deal; today: string; overlay?: boolean }) {
@@ -78,6 +101,7 @@ function BoardView({ saved, onSaved, reload, loading }: {
   const [pointer, setPointer] = useState<number>()
   const [highlight, setHighlight] = useState<Move>()
   const [keyboard, setKeyboard] = useState<Move>()
+  const scrollArea = useRef<HTMLDivElement>(null)
   const handles = useRef(new Map<number, HTMLButtonElement>())
   const nextFocus = useRef<number>(undefined)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
@@ -102,6 +126,14 @@ function BoardView({ saved, onSaved, reload, loading }: {
     const target = event.over?.data.current?.target as Target | undefined
     const deal = saved.deals.find((row) => row.id === event.active.id)
     return target && deal ? moveForTarget(target, deal, saved) : undefined
+  }
+
+  const detectDrop: CollisionDetection = (args) => {
+    const bounds = scrollArea.current?.getBoundingClientRect()
+    const pointer = args.pointerCoordinates
+    if (!bounds || !pointer || pointer.x < bounds.left || pointer.x >= bounds.right ||
+      pointer.y < bounds.top || pointer.y >= bounds.bottom) return []
+    return targetInColumn(args)
   }
 
   function keyboardMove(event: KeyboardEvent<HTMLButtonElement>, deal: Deal) {
@@ -173,7 +205,7 @@ function BoardView({ saved, onSaved, reload, loading }: {
     <div className="sr-only" role="status">
       {keyboard && `${keyboard.stage}, position ${keyboard.position + 1}`}
     </div>
-    <DndContext sensors={sensors} collisionDetection={pointerWithin}
+    <DndContext sensors={sensors} collisionDetection={detectDrop}
       onDragStart={({ active }) => setPointer(Number(active.id))}
       onDragOver={(event) => setHighlight(pointerMove(event))}
       onDragCancel={() => { setPointer(undefined); setHighlight(undefined) }}
@@ -183,11 +215,11 @@ function BoardView({ saved, onSaved, reload, loading }: {
         setHighlight(undefined)
         if (move) void save(move)
       }}>
-      <div className="board-scroll" role="region" aria-label="Pipeline board" tabIndex={0}>
+      <div ref={scrollArea} className="board-scroll" role="region" aria-label="Pipeline board" tabIndex={0}>
         <div className="board">
           {stages.map((stage, index) => {
             const totals = board.totals.stages[stage]
-            return <section key={stage} className={`column stage-${index}`} aria-labelledby={`stage-heading-${index}`}>
+            return <StageColumn key={stage} stage={stage} index={index}>
               <div className="stage-header">
                 <div className="stage-heading">
                   <h2 id={`stage-heading-${index}`}>{stage}</h2>
@@ -201,7 +233,7 @@ function BoardView({ saved, onSaved, reload, loading }: {
               <div className="deal-stack" role="list" aria-label={`${stage} deals`}>{stack(stage)}</div>
               <AddRecord kind="deals" defaultStage={stage} onSaved={reload} disabled={locked || Boolean(keyboard) || pointer !== undefined}
                 className="column-add" showIcon />
-            </section>
+            </StageColumn>
           })}
         </div>
       </div>

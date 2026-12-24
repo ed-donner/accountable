@@ -48,3 +48,52 @@ test('contact and deal activities, local due groups, and completion', async ({ p
   await expect(followUpRow(page, 'Upcoming', 'Deal browser note earlier')).toHaveCount(0)
   await expect(followUpRow(page, 'Upcoming', 'Deal browser note edited')).toBeVisible()
 })
+
+test.describe('activity times across daylight-saving transitions', () => {
+  test.use({ timezoneId: 'America/New_York' })
+
+  test('rejects the spring gap and saves a corrected local time', async ({ page }) => {
+    await page.goto('/contacts')
+    await openRecord(page, 'Contacts', 'Maya Chen')
+    const form = await openForm(page, page.getByRole('button', { name: 'Log activity' }), 'Log activity')
+    const description = 'Note during the spring transition'
+    const occurred = form.getByLabel('When it happened')
+    await form.getByLabel('Description').fill(description)
+
+    await occurred.fill('')
+    await form.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(form.getByText('Enter the date and time the activity happened.')).toBeVisible()
+
+    await occurred.fill('2025-03-09T02:30')
+    await form.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(form.getByText('Choose a time that exists in your local timezone.')).toBeVisible()
+    await expect(occurred).toHaveValue('2025-03-09T02:30')
+    await expect(activityRow(page, description)).toHaveCount(0)
+
+    await occurred.fill('2025-03-09T03:30:15')
+    await save(form)
+    await expect(activityRow(page, description).locator('time')).toHaveAttribute('datetime', '2025-03-09T07:30:15Z')
+
+    const editor = await openForm(page, page.getByRole('button', { name: `Edit activity: ${description}` }), 'Edit activity')
+    await editor.getByLabel('When it happened').fill('2025-03-09T01:59')
+    await save(editor)
+    await expect(activityRow(page, description).locator('time')).toHaveAttribute('datetime', '2025-03-09T06:59:00Z')
+  })
+
+  test('defaults to the current occurrence of a repeated hour and preserves it on edit', async ({ page }) => {
+    const secondOccurrence = '2025-11-02T06:30:00Z'
+    await page.clock.setFixedTime(new Date(secondOccurrence))
+    await page.goto('/contacts')
+    await openRecord(page, 'Contacts', 'Maya Chen')
+    const description = 'Note during the second 1:30 AM'
+    await logActivity(page, { description })
+    await expect(activityRow(page, description).locator('time')).toHaveAttribute('datetime', secondOccurrence)
+
+    const edited = 'Edited note during the second 1:30 AM'
+    const editor = await openForm(page, page.getByRole('button', { name: `Edit activity: ${description}` }), 'Edit activity')
+    await editor.getByLabel('Description').fill(edited)
+    await editor.getByLabel('When it happened').fill('2025-11-02T01:30')
+    await save(editor)
+    await expect(activityRow(page, edited).locator('time')).toHaveAttribute('datetime', secondOccurrence)
+  })
+})

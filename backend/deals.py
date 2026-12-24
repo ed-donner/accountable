@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.engine import Engine
 
 from .clock import get_clock, timestamp
-from .db import activities, contacts, deals, get_engine, organizations, write_transaction
+from .db import activities, contacts, deals, get_engine, insert_record, organizations, write_transaction
 from .deal_rules import OPEN_STAGES, Stage, deal_totals, transition
 from .records import CalendarDate, Name, RecordId, check_organization, get_record, problem
 
@@ -117,10 +117,10 @@ def close_position(connection, deal):
 
 
 def stage_history(connection, deal, stage, now):
-    connection.execute(activities.insert().values(
-        deal_id=deal["id"], type="Stage change", description=f"Moved from {deal['stage']} to {stage}",
-        occurred_at=timestamp(now), from_stage=deal["stage"], to_stage=stage,
-    ))
+    insert_record(connection, activities, {
+        "deal_id": deal["id"], "type": "Stage change", "description": f"Moved from {deal['stage']} to {stage}",
+        "occurred_at": timestamp(now), "from_stage": deal["stage"], "to_stage": stage,
+    })
 
 
 def deal_values(body, today, existing=None):
@@ -153,9 +153,7 @@ def create_deal(body: DealInput, engine: Database, clock: Clock):
     with write_transaction(engine) as connection:
         check_links(connection, body)
         values = deal_values(body, clock().date())
-        record_id = connection.execute(deals.insert().values(
-            **values, position=next_position(connection, body.stage),
-        )).inserted_primary_key[0]
+        record_id = insert_record(connection, deals, {**values, "position": next_position(connection, body.stage)})
         return get_deal(connection, record_id)
 
 

@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy import select
 
-from backend.db import activities, contacts, deals, write_transaction
+from backend.db import activities, contacts, deals, insert_record, write_transaction
 
 from conftest import post
 
@@ -56,10 +56,9 @@ def test_linked_deletions(client, company, deal_payload):
     engine = client.app.state.engine
     with write_transaction(engine) as connection:
         for owner in ({"deal_id": deal["id"]}, {"contact_id": person["id"]}, {"contact_id": other["id"]}):
-            connection.execute(activities.insert().values(
-                **owner, type="Note", description="Manual",
-                occurred_at="2025-02-27T15:00:00.000000+00:00",
-            ))
+            insert_record(connection, activities, {
+                **owner, "type": "Note", "description": "Manual", "occurred_at": "2025-02-27T15:00:00.000000+00:00",
+            })
     assert client.put(f"/api/deals/{deal['id']}", json={**body, "stage": "Proposal"}).is_success
     organization_url = f"/api/organizations/{company['id']}"
     assert not client.get(organization_url + "/deletion").json()["allowed"]
@@ -83,6 +82,36 @@ def test_linked_deletions(client, company, deal_payload):
     assert client.get(organization_url).is_success
     assert client.delete(f"/api/contacts/{other['id']}").is_success
     assert client.delete(organization_url).status_code == 204
+
+
+@pytest.mark.parametrize("kind", ["organizations", "contacts", "deals", "activities"])
+def test_stale_delete_cannot_remove_replacement_record(client, company, deal_payload, kind):
+    path = kind
+    body = {"name": "Temporary"}
+    if kind == "contacts":
+        body["organization_id"] = company["id"]
+    elif kind == "deals":
+        body = deal_payload
+    elif kind == "activities":
+        owner = post(client, "contacts", name="Owner", organization_id=company["id"])
+        path = f"contacts/{owner['id']}/activities"
+        body = {
+            "type": "Note", "description": "Follow up", "occurred_at": "2025-02-27T15:00:00Z",
+            "follow_up_date": "2025-03-01",
+        }
+
+    original = post(client, path, **body)
+    stale_url = f"/api/{path}/{original['id']}"
+    assert client.get(stale_url + "/deletion").json()["allowed"]
+    assert client.delete(stale_url).status_code == 204
+
+    replacement = post(client, path, **body)
+    assert replacement["id"] > original["id"]
+    assert client.put(stale_url, json=body).status_code == 404
+    assert client.delete(stale_url).status_code == 404
+    if kind == "activities":
+        assert client.post(f"/api/activities/{original['id']}/complete").status_code == 404
+    assert replacement in client.get(f"/api/{path}").json()
 
 
 @pytest.mark.parametrize(("stage", "probability"), [

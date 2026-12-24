@@ -47,7 +47,7 @@ export async function keyboardMove(page: Page, name: string, keys: string[]) {
   await page.keyboard.press('Space')
 }
 
-export async function dragCard(page: Page, name: string, target: Locator, toTop = false) {
+export async function dragCard(page: Page, name: string, target: Locator, { x: targetX = 0.5, y: targetY = 0.5 } = {}) {
   const handle = page.getByRole('button', { name: `Move ${name}`, exact: true })
   await target.scrollIntoViewIfNeeded()
   const start = await handle.boundingBox()
@@ -58,7 +58,7 @@ export async function dragCard(page: Page, name: string, target: Locator, toTop 
   await page.mouse.move(x, y)
   await page.mouse.down()
   await page.mouse.move(x, y + 7)
-  await page.mouse.move(end.x + end.width / 2, end.y + end.height * (toTop ? 0.22 : 0.5), { steps: 16 })
+  await page.mouse.move(end.x + end.width * targetX, end.y + end.height * targetY, { steps: 16 })
   await page.mouse.up()
 }
 

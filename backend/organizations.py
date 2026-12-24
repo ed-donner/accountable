@@ -5,7 +5,7 @@ from pydantic import BaseModel, StringConstraints, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.engine import Engine
 
-from .db import contacts, deals, get_engine, organizations, write_transaction
+from .db import contacts, deals, get_engine, insert_record, organizations, write_transaction
 from .records import Name, ShortText, get_record, problem
 
 router = APIRouter(prefix="/api/organizations")
@@ -58,7 +58,7 @@ def read_organization(record_id: int, engine: Database):
 @router.post("", status_code=201, response_model=Organization)
 def create_organization(body: OrganizationInput, engine: Database):
     with write_transaction(engine) as connection:
-        record_id = connection.execute(organizations.insert().values(**body.model_dump())).inserted_primary_key[0]
+        record_id = insert_record(connection, organizations, body.model_dump())
         return get_organization(connection, record_id)
 
 

@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import Request
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, Date, ForeignKey, Index, Integer,
-    MetaData, String, Table, Text, URL, create_engine, event,
+    MetaData, String, Table, Text, URL, create_engine, event, func, select,
 )
 
 metadata = MetaData()
@@ -12,6 +12,12 @@ metadata = MetaData()
 initialized = Table(
     "initialized", metadata,
     Column("id", Integer, primary_key=True),
+)
+
+record_ids = Table(
+    "record_ids", metadata,
+    Column("table_name", String, primary_key=True),
+    Column("last_id", Integer, nullable=False),
 )
 
 organizations = Table(
@@ -107,3 +113,22 @@ def get_engine(request: Request):
 
 def write_transaction(engine):
     return engine.execution_options(write=True).begin()
+
+
+def initialize_record_ids(connection):
+    # Populate only missing counters so existing databases keep their record IDs
+    # and a reset can never make an old URL point to a new record.
+    existing = set(connection.scalars(select(record_ids.c.table_name)))
+    for table in (organizations, contacts, deals, activities):
+        if table.name not in existing:
+            last_id = connection.scalar(select(func.max(table.c.id))) or 0
+            connection.execute(record_ids.insert().values(table_name=table.name, last_id=last_id))
+
+
+def insert_record(connection, table, values):
+    record_id = connection.execute(
+        record_ids.update().where(record_ids.c.table_name == table.name)
+        .values(last_id=record_ids.c.last_id + 1).returning(record_ids.c.last_id)
+    ).scalar_one()
+    connection.execute(table.insert().values({table.c.id: record_id, **values}))
+    return record_id

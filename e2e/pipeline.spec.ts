@@ -30,7 +30,7 @@ test('pointer and keyboard pipeline moves, recovery, and dashboard reconciliatio
   const card = () => page.getByRole('listitem').filter({ has: page.getByRole('link', { name, exact: true }) })
   await expect(card()).toContainText('Overdue')
 
-  await dragCard(page, name, proposal.getByRole('listitem').first(), true)
+  await dragCard(page, name, proposal.getByRole('listitem').first(), { y: 0.22 })
   await expect(cardOrder(page, 'Proposal')).toHaveText([name, 'Inventory rollout', 'Clinic intake upgrade'])
   await expect(page.getByText('Saving move…')).toHaveCount(0)
   await page.reload()
@@ -116,4 +116,30 @@ test('pointer and keyboard pipeline moves, recovery, and dashboard reconciliatio
   await expect(page.getByRole('region', { name: 'Open pipeline', exact: true })).toContainText(usd(baseline.totals.open_value_cents))
   await expect(page.getByRole('region', { name: 'Expected revenue' })).toContainText(usd(baseline.totals.expected_cents))
   await expect(sales.getByLabel('Won sales month').locator(`option[value="${corrected.slice(0, 7)}"]`)).toHaveCount(0)
+})
+
+test('pipeline accepts drops across the column and cancels drops between columns', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/pipeline')
+  const name = 'Inventory rollout'
+  const qualified = column(page, 'Qualified')
+
+  // The pointer is outside the card but inside the column's right padding.
+  await dragCard(page, name, qualified.getByRole('listitem').nth(1), { x: 1.03, y: 0.22 })
+  await expect(cardOrder(page, 'Qualified')).toHaveText(['Guest services rollout', name, 'Renewal and expansion'])
+  await expect(page.getByText('Saving move…')).toHaveCount(0)
+
+  await dragCard(page, name, qualified.getByRole('button', { name: 'Add deal' }))
+  await expect(cardOrder(page, 'Qualified')).toHaveText(['Guest services rollout', 'Renewal and expansion', name])
+  await expect(page.getByText('Saving move…')).toHaveCount(0)
+
+  await dragCard(page, name, column(page, 'Negotiation'), { x: 1.02, y: 0.22 })
+  await expect(cardOrder(page, 'Negotiation')).toHaveText(['Production reporting'])
+  await expect(cardOrder(page, 'Qualified')).toHaveText(['Guest services rollout', 'Renewal and expansion', name])
+
+  await dragCard(page, name, qualified, { y: 0.01 })
+  await expect(cardOrder(page, 'Qualified')).toHaveText([name, 'Guest services rollout', 'Renewal and expansion'])
+  await expect(page.getByText('Saving move…')).toHaveCount(0)
+  await page.reload()
+  await expect(cardOrder(page, 'Qualified')).toHaveText([name, 'Guest services rollout', 'Renewal and expansion'])
 })

@@ -1,7 +1,7 @@
 import { ArrowRightLeft, Mail, Phone, StickyNote } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { request, useResource } from '../../api'
+import { ApiError, request, useResource } from '../../api'
 import { ConfirmDialog, Dialog, Field, SaveActions, useFormSave } from '../../components/Dialog'
 import { LoadState } from '../../components/layout'
 import { formatDate, formatTime, isoLocalTime, useToday } from '../../dates'
@@ -21,16 +21,24 @@ function ActivityForm({ path, activity, onClose, onSaved }: {
 }) {
   const [type, setType] = useState<ManualType>(activity && activity.type !== 'Stage change' ? activity.type : 'Note')
   const [description, setDescription] = useState(activity?.description ?? '')
-  const [occurred, setOccurred] = useState(() => isoLocalTime(activity ? new Date(activity.occurred_at) : undefined))
+  const [initialTime] = useState(() => activity ? new Date(activity.occurred_at) : new Date())
+  const [occurred, setOccurred] = useState(() => isoLocalTime(initialTime))
   const [due, setDue] = useState(activity?.follow_up_date ?? '')
   const { busy, error, submit } = useFormSave(onSaved)
   return <Dialog title={activity ? 'Edit activity' : 'Log activity'} onClose={onClose} busy={busy}>
     <form noValidate onSubmit={(event) => void submit(event, () => {
-      const changed = new Date(occurred)
-      const unchanged = activity && occurred === isoLocalTime(new Date(activity.occurred_at))
+      const localTime = /T\d{2}:\d{2}$/.test(occurred) ? occurred + ':00' : occurred
+      const changed = new Date(localTime)
+      // A nonexistent wall-clock time can parse successfully after being shifted forward.
+      if (Number.isNaN(changed.getTime()) || isoLocalTime(changed) !== localTime.split('.')[0]) {
+        throw new ApiError('Check the highlighted fields and try again.', {
+          occurred_at: occurred ? 'Choose a time that exists in your local timezone.' : 'Enter the date and time the activity happened.',
+        })
+      }
+      const unchanged = localTime === isoLocalTime(initialTime)
       return request(path + (activity ? '/' + activity.id : ''), activity ? 'PUT' : 'POST', {
         type, description,
-        occurred_at: unchanged ? activity.occurred_at : Number.isNaN(changed.getTime()) ? '' : changed.toISOString(),
+        occurred_at: unchanged ? activity?.occurred_at ?? initialTime.toISOString() : changed.toISOString(),
         follow_up_date: due || null,
       })
     })}>

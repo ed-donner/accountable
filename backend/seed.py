@@ -3,7 +3,10 @@ from datetime import timedelta
 from sqlalchemy import select
 
 from .clock import local_now, timestamp
-from .db import activities, contacts, deals, initialized, make_engine, metadata, organizations, write_transaction
+from .db import (
+    activities, contacts, deals, initialize_record_ids, initialized, insert_record,
+    make_engine, metadata, organizations, write_transaction,
+)
 from .deal_rules import CLOSED_STAGES, STAGE_DEFAULTS
 
 
@@ -29,14 +32,14 @@ def sample_data(connection, now):
     contact_ids = []
     for (name, industry, notes), (person, status, title) in zip(companies, people, strict=True):
         domain = name.lower().replace(" ", "") + ".example"
-        organization_id = connection.execute(organizations.insert().values(
-            name=name, industry=industry, notes=notes, website=f"https://{domain}",
-        )).inserted_primary_key[0]
+        organization_id = insert_record(connection, organizations, {
+            "name": name, "industry": industry, "notes": notes, "website": f"https://{domain}",
+        })
         organization_ids.append(organization_id)
-        contact_ids.append(connection.execute(contacts.insert().values(
-            name=person, status=status, job_title=title, organization_id=organization_id,
-            email=f"{person.split()[0].lower()}@{domain}",
-        )).inserted_primary_key[0])
+        contact_ids.append(insert_record(connection, contacts, {
+            "name": person, "status": status, "job_title": title, "organization_id": organization_id,
+            "email": f"{person.split()[0].lower()}@{domain}",
+        }))
 
     opportunities = [
         ("Studio operations pilot", 3, "New", 8500, 26),
@@ -61,11 +64,11 @@ def sample_data(connection, now):
         closed = stage in CLOSED_STAGES
         position = positions.get(stage, 0)
         positions[stage] = position + 1
-        deal_ids.append(connection.execute(deals.insert().values(
-            name=name, organization_id=organization_ids[company], main_contact_id=contact_ids[company],
-            stage=stage, value_cents=dollars * 100, probability_bps=STAGE_DEFAULTS[stage], position=position,
-            expected_close_date=None if closed else date, actual_close_date=date if closed else None,
-        )).inserted_primary_key[0])
+        deal_ids.append(insert_record(connection, deals, {
+            "name": name, "organization_id": organization_ids[company], "main_contact_id": contact_ids[company],
+            "stage": stage, "value_cents": dollars * 100, "probability_bps": STAGE_DEFAULTS[stage], "position": position,
+            "expected_close_date": None if closed else date, "actual_close_date": date if closed else None,
+        }))
 
     for index, (kind, message, due, owner) in enumerate([
         ("Email", "Send revised rollout dates", -2, {"deal_id": deal_ids[4]}),
@@ -75,15 +78,16 @@ def sample_data(connection, now):
         ("Email", "Confirm pilot team and scope", 6, {"contact_id": contact_ids[3]}),
         ("Note", "Reviewed warehouse requirements", None, {"deal_id": deal_ids[4]}),
     ]):
-        connection.execute(activities.insert().values(
-            **owner, type=kind, description=message, occurred_at=timestamp(now - timedelta(hours=index * 7)),
-            follow_up_date=today + timedelta(days=due) if due is not None else None,
-        ))
+        insert_record(connection, activities, {
+            **owner, "type": kind, "description": message, "occurred_at": timestamp(now - timedelta(hours=index * 7)),
+            "follow_up_date": today + timedelta(days=due) if due is not None else None,
+        })
 
 
 def initialize(engine, *, reset=False, clock=local_now):
     with write_transaction(engine) as connection:
         metadata.create_all(connection)
+        initialize_record_ids(connection)
         first_launch = connection.scalar(select(initialized.c.id)) is None
         if reset:
             for table in (activities, deals, contacts, organizations):

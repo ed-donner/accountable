@@ -2,6 +2,8 @@
 
 The local CRM implements the five MVP sections. Organizations, contacts, deals, activities, follow-ups, and pipeline order are saved in SQLite. Dashboard figures and pipeline changes use the same sales rules. The Dashboard and Pipeline follow the [Follow-up Desk mockup](mockups/follow-up-desk.html).
 
+Record IDs now stay retired after deletion or a sample reset. Existing records keep their IDs when the app upgrades the database. Pipeline columns accept drops across their full width and at the footer. Activity forms reject nonexistent local times during daylight-saving changes and preserve the recorded occurrence of a repeated hour when editing other fields.
+
 ## First-time setup
 
 Install Node.js 24 or later with npm, uv, and desktop Google Chrome. Run the setup commands from the repository root while connected to the internet.

@@ -1,27 +1,27 @@
-This project will use the following high level technical stack:
+Ce projet utilisera la pile technique générale suivante :
 
-1. Node.js 26, the current LTS (24 or later works) / TypeScript for the frontend, using React and Vite, in `frontend/`
-2. Python 3.12 for the backend using uv, with FastAPI, in `backend/`, with `pyproject.toml` and `uv.lock` at the repo root
+1. Node.js 26, la version LTS actuelle (la 24 ou une version ultérieure fonctionne) / TypeScript pour le frontend, avec React et Vite, dans `frontend/`
+2. Python 3.12 pour le backend avec uv, avec FastAPI, dans `backend/`, avec `pyproject.toml` et `uv.lock` à la racine du dépôt
 
-The frontend gets its data from the backend's JSON API. The backend keeps the data in a local SQLite database file, using SQLAlchemy Core with no raw SQL, and fills it with the sample data when the database is new.
+Le frontend obtient ses données de l'API JSON du backend. Le backend conserve les données dans un fichier de base de données SQLite local, avec SQLAlchemy Core et sans SQL brut, et le remplit avec les données d'exemple quand la base est nouvelle.
 
-Prefer popular, well-supported libraries to custom code, such as for the data tables, the charts and the drag-and-drop pipeline. Don't hand-roll what a mature library does well.
+Préférez les bibliothèques populaires et bien maintenues au code sur mesure, par exemple pour les tableaux de données, les graphiques et le pipeline en glisser-déposer. Ne refaites pas à la main ce qu'une bibliothèque mature fait bien.
 
-For now it runs locally. Later, Supabase will provide sign-in and the database, and the app will be deployed to Render.
+Pour l'instant, l'application tourne en local. Plus tard, Supabase fournira la connexion et la base de données, et l'application sera déployée sur Render.
 
-Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
+Les commandes sont des scripts npm dans un `package.json` à la racine du dépôt, avec `frontend/` comme espace de travail npm, pour qu'elles fonctionnent de la même façon sous Mac, Linux et Windows :
 
-- `npm run dev` builds the frontend, then starts it and the backend together
-- `npm run dev:live` does the same with Vite's dev server, which reloads the page on each code change
-- `npm test` runs all the tests and fails if any test fails
-- `npm run seed` resets the database to the sample data
+- `npm run dev` compile le frontend, puis le démarre en même temps que le backend
+- `npm run dev:live` fait de même avec le serveur de développement de Vite, qui recharge la page à chaque changement du code
+- `npm test` lance tous les tests et échoue si l'un d'eux échoue
+- `npm run seed` réinitialise la base de données aux données d'exemple
 
-`docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
+`docs/STATUS.md` dit comment lancer l'application. `README.md` est le guide du cours lui-même : laissez-le tel quel.
 
-Testing will cover:
+Les tests couvriront :
 
-1. Unit tests for the frontend, using Vitest
-2. Unit tests for the backend, using pytest
-3. End-to-end tests of the whole app in a browser, in `e2e/`, using Playwright Test (`@playwright/test`) with the installed Google Chrome. They start the app themselves, so `npm test` needs nothing else running.
+1. Les tests unitaires du frontend, avec Vitest
+2. Les tests unitaires du backend, avec pytest
+3. Les tests de bout en bout de toute l'application dans un navigateur, dans `e2e/`, avec Playwright Test (`@playwright/test`) et le Google Chrome installé. Ils démarrent eux-mêmes l'application : `npm test` n'a donc besoin de rien d'autre en cours d'exécution.
 
-The tests use a database of their own, so running them never changes your data.
+Les tests utilisent leur propre base de données : les lancer ne modifie donc jamais vos données.

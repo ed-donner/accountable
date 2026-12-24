@@ -1,23 +1,26 @@
 # Accountable
 
-SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help, read `course/for_agents/`
+NOTE : ce dépôt fait partie d'un cours d'Ed Donner. Si l'étudiant a besoin d'aide, lisez `course/for_agents/`
 
-## Where to find things
+## Où trouver les choses
 
-- `docs/spec.md`: the whole product as it stands today. Read it first
-- `docs/TECH_STACK.md`: the stack
-- `docs/STATUS.md`: what's done so far
+- `docs/spec.md` : l'ensemble du produit tel qu'il existe aujourd'hui. À lire en premier
+- `docs/TECH_STACK.md` : la pile technique
+- `docs/STANDARDS.md` : comment le code est écrit dans ce dépôt. À lire avant d'écrire ou de modifier du code
+- `docs/STATUS.md` : ce qui est fait jusqu'ici
 
-## Changes
+## Changements
 
-Each change has a folder, `docs/changes/<branch name>/`, with its `intent.md` (what the change is for) and `plan.md` (how it gets built). Read only the current change's folder, the one named after the current branch. The others are history: don't read them.
+Chaque changement a un dossier, `docs/changes/<nom de la branche>/`, avec son `intent.md` (à quoi sert le changement) et son `plan.md` (comment il est construit). Ne lisez que le dossier du changement en cours, celui qui porte le nom de la branche actuelle. Les autres sont de l'historique : ne les lisez pas.
 
-`docs/spec.md` is the authority on what the product does.
+`docs/spec.md` fait autorité sur ce que fait le produit.
 
-Update `docs/STATUS.md` when you finish a piece of work
+Mettez à jour `docs/STATUS.md` quand vous terminez un travail
 
 ## Tests
 
-Run `npm test` from the repo root before you finish a piece of work. It runs everything: API type check, TypeScript, pytest (`backend/tests/`), Vitest (`frontend/src/`) and the Playwright end-to-end tests (`e2e/`). It exits with an error if any of them fails.
+Lancez `npm test` depuis la racine du dépôt avant de terminer un travail. Cette commande lance tout : contrôle des types de l'API, TypeScript, pytest (`backend/tests/`), Vitest (`frontend/src/`) et les tests de bout en bout Playwright (`e2e/`). Elle se termine par une erreur si l'un d'eux échoue.
 
-It starts its own servers with a temporary database, so nothing else needs to be running and `data/accountable.db` is never touched. Fix failures at their cause: don't skip tests or loosen their limits.
+Exception : ne lancez pas `npm test` si le travail ne modifie que de la documentation (fichiers `.md`).
+
+Elle démarre ses propres serveurs avec une base de données temporaire : rien d'autre n'a besoin de tourner, et `data/accountable.db` n'est jamais touché. Corrigez les échecs à leur cause : ne sautez pas de tests et n'assouplissez pas leurs limites.

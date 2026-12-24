@@ -1,20 +1,21 @@
-# Review policy
+# Politique de revue
 
-Every change is reviewed against this policy before it merges. The reviewer reports its findings and doesn't change any code.
+Chaque changement est relu selon cette politique avant d'être fusionné. Le relecteur rend compte de ses constats et ne modifie aucun code.
 
 ## Passes
 
-Make a separate pass over every change for each of these:
+Faites une passe distincte sur chaque changement pour chacun de ces points :
 
-- **Bugs:** the code does what it's meant to, including when something goes wrong.
-- **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra. `plan.md` is the one in the current change's folder, `docs/changes/<branch name>/`.
-- **Described in spec.md:** flag any code whose behavior `docs/spec.md` doesn't describe.
+- **Bugs :** le code fait ce qu'il est censé faire, y compris quand quelque chose se passe mal.
+- **Sécurité :** aucun secret ni aucune donnée personnelle n'est exposé, et personne ne peut faire ce qu'il ne devrait pas.
+- **Conforme à spec.md et plan.md :** le changement fait ce que disent ces documents, sans rien qui manque ni rien en trop. `plan.md` est celui du dossier du changement en cours, `docs/changes/<nom de la branche>/`.
+- **Décrit dans spec.md :** signalez tout code dont le comportement n'est pas décrit par `docs/spec.md`.
+- **Respecte STANDARDS.md :** le changement respecte les règles de code de `docs/STANDARDS.md`.
 
 ## Important
 
-An Important finding must be fixed before the change merges. A finding is Important if the change breaks behavior that should work, leaks data or breaks a rule in AGENTS.md.
+Un constat Important doit être corrigé avant que le changement soit fusionné. Un constat est Important si le changement casse un comportement qui devrait fonctionner, laisse fuir des données ou enfreint une règle d'AGENTS.md.
 
-## Nits
+## Détails
 
-A nit is a small point, such as style or naming, that doesn't block the merge. Report at most five per review.
+Un détail est un point mineur, comme le style ou le nommage, qui ne bloque pas la fusion. Signalez-en cinq au plus par revue.

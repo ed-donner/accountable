@@ -1,0 +1,99 @@
+.button {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  border: 0;
+  font: 600 14px var(--sans);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease,
+    opacity 120ms ease;
+}
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.button svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.primary:hover:not(:disabled) {
+  background: var(--primary-strong);
+}
+.secondary {
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.secondary:hover:not(:disabled) {
+  background: var(--bg);
+}
+.danger {
+  background: var(--danger);
+  color: var(--on-strong);
+}
+.danger:hover:not(:disabled) {
+  background: var(--danger-strong);
+}
+.ghost {
+  background: transparent;
+  color: var(--ink);
+}
+.ghost:hover:not(:disabled) {
+  background: var(--bg);
+}
+.soft {
+  background: var(--track-raised);
+  color: var(--ink-muted);
+  width: 100%;
+  font-weight: 500;
+}
+.soft:hover:not(:disabled) {
+  background: var(--raised);
+  color: var(--ink);
+}
+.small {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-muted);
+}
+.icon:hover:not(:disabled) {
+  background: var(--bg);
+  color: var(--ink);
+}
+.iconDanger:hover:not(:disabled) {
+  color: var(--alert-text);
+  background: var(--alert-hover);
+}
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 700ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

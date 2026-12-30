@@ -350,6 +350,14 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
   // The new order has arrived, so the gap the drop left open can close.
   useLayoutEffect(settle, [deals, settle]);
 
+  // A board that goes while a landing waits mustn't touch its state afterwards.
+  useEffect(
+    () => () => {
+      if (settleTimer.current !== null) clearTimeout(settleTimer.current);
+    },
+    [],
+  );
+
   useEffect(() => {
     if (landedId === null) return;
     const timer = setTimeout(() => setLandedId(null), 400);

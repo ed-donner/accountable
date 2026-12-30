@@ -47,24 +47,54 @@ FIELD_MESSAGES = {
 }
 
 
+# Refusals other than a field's usual message, by the code the frontend writes them
+# from in the chosen language (G8). The message stays for anyone reading the API.
+REASONS = {
+    "plain_text": "Use plain text here",
+    "future_close": "A won or lost deal can't have a close date in the future",
+    "contact_or_deal": "Choose a contact or a deal, not both",
+    "record_gone": "That record no longer exists",
+}
+
+
+class Refused(ValueError):
+    """A validator's refusal for one of the REASONS, so the reply can carry its code."""
+
+    def __init__(self, reason: str):
+        super().__init__(REASONS[reason])
+        self.reason = reason
+
+
 class FieldError(Exception):
     """A rule that needs the database to check, reported beside its field."""
 
-    def __init__(self, fields: dict[str, str]):
+    def __init__(self, fields: dict[str, str], codes: dict[str, str] | None = None):
         super().__init__("Check the form.")
         self.fields = fields
+        self.codes = codes or {}
+
+    @classmethod
+    def because(cls, field: str, reason: str) -> "FieldError":
+        return cls({field: REASONS[reason]}, {field: reason})
 
 
-def field_messages(errors: Iterable[Mapping[str, Any]]) -> dict[str, str]:
+def field_errors(errors: Iterable[Mapping[str, Any]]) -> tuple[dict[str, str], dict[str, str]]:
+    """Each refused field's message, and the code of any refusal that has one."""
     fields: dict[str, str] = {}
+    codes: dict[str, str] = {}
     for error in errors:
         location = error["loc"]
         field = str(location[1]) if len(location) > 1 else "body"
+        if field in fields:
+            continue
         if error["type"] == "value_error":
-            fields.setdefault(field, str(error["ctx"]["error"]))
+            cause = error["ctx"]["error"]
+            fields[field] = str(cause)
+            if isinstance(cause, Refused):
+                codes[field] = cause.reason
         else:
-            fields.setdefault(field, FIELD_MESSAGES.get(field, "Check this field"))
-    return fields
+            fields[field] = FIELD_MESSAGES.get(field, "Check this field")
+    return fields, codes
 
 
 def _name(value: str) -> str:
@@ -168,7 +198,7 @@ class Request(BaseModel):
     @classmethod
     def _storable(cls, value: Any) -> Any:
         if isinstance(value, str) and not _is_storable(value):
-            raise ValueError("Use plain text here")
+            raise Refused("plain_text")
         return value
 
 

@@ -18,8 +18,6 @@ _with_links = select(
 ).select_from(deals.outerjoin(organizations).outerjoin(contacts, deals.c.main_contact_id == contacts.c.id))
 _with_names = who.with_names(_with_links, deals)
 
-FUTURE_CLOSE = "A won or lost deal can't have a close date in the future"
-
 
 def _reply(row: Any) -> schemas.Deal:
     return schemas.Deal(**row._mapping, expected_revenue=rules.expected_revenue(row.value, row.probability))
@@ -57,7 +55,7 @@ def _check_links(conn, fields: dict[str, Any], current: Any = None) -> None:
 
 def _check_close_date(stage: str, close_date: date | None, today: date) -> None:
     if stage in rules.CLOSED_STAGES and close_date is not None and close_date > today:
-        raise schemas.FieldError({"close_date": FUTURE_CLOSE})
+        raise schemas.FieldError.because("close_date", "future_close")
 
 
 @router.get("")

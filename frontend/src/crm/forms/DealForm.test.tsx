@@ -175,6 +175,26 @@ describe("adding a deal", () => {
     expect(await screen.findByText("Enter a whole number of dollars, zero or more")).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it("says why the server refused a close date, such as when its today is a day behind", async () => {
+    api({
+      "POST /deals": () => ({
+        status: 422,
+        body: {
+          detail: "Check the form.",
+          fields: { close_date: "A won or lost deal can't have a close date in the future" },
+          codes: { close_date: "future_close" },
+        },
+      }),
+    });
+    renderApp(<DealForm defaultStage="won" defaultOrganizationId={1} defaultContactId={11} onClose={vi.fn()} />);
+    await ready();
+    await user().type(field("Name"), "Won deal");
+    await user().type(field("Value"), "100");
+    await user().click(screen.getByRole("button", { name: "Save deal" }));
+    expect(await screen.findByText("A won or lost deal can't have a close date in the future")).toBeTruthy();
+    expect(screen.queryByText("Choose a close date")).toBeNull();
+  });
 });
 
 describe("linked pickers", () => {

@@ -14,8 +14,8 @@ function form() {
 
 const OWN: OwnErrors = { name: "name", website: "website", deal_id: "recordGone" };
 
-function refused(fields: Record<string, string>) {
-  return new ApiError("fields", "Check the form.", fields);
+function refused(fields: Record<string, string>, codes: Record<string, string> = {}) {
+  return new ApiError("fields", "Check the form.", fields, codes);
 }
 
 describe("showSaveError", () => {
@@ -25,6 +25,30 @@ describe("showSaveError", () => {
     showSaveError(refused({ name: "Whatever the backend says" }), shown, OWN);
     expect(shown.setError).toHaveBeenCalledWith("name", { type: "server", message: "name" });
     expect(failure).not.toHaveBeenCalled();
+  });
+
+  it("writes why the server refused a field, when that isn't the field's usual error", () => {
+    const shown = form();
+    showSaveError(refused({ name: "Use plain text here" }, { name: "plain_text" }), shown, OWN);
+    expect(shown.setError).toHaveBeenCalledWith("name", { type: "server", message: "plainText" });
+    expect(fieldError(de, { message: "plainText" })).toBe("Verwende hier nur einfachen Text");
+  });
+
+  it("writes the reason in a message for a field the form doesn't have", () => {
+    inGerman();
+    const failure = vi.spyOn(toast, "error");
+    showSaveError(
+      refused({ contact_id: "Choose a contact or a deal, not both" }, { contact_id: "contact_or_deal" }),
+      form(),
+      OWN,
+    );
+    expect(messages(failure)).toEqual(["Wähle einen Kontakt oder einen Deal, nicht beides"]);
+  });
+
+  it("falls back to the field's usual error for a code it doesn't know", () => {
+    const shown = form();
+    showSaveError(refused({ name: "Something new" }, { name: "something_new" }), shown, OWN);
+    expect(shown.setError).toHaveBeenCalledWith("name", { type: "server", message: "name" });
   });
 
   it("asks to check a field that has no error of its own", () => {

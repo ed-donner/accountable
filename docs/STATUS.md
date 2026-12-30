@@ -424,6 +424,8 @@ Built on the `internationalization` branch, following `docs/changes/internationa
 - Messages kept the language they were sent in, including ones from a move finishing after the board had gone. They're now sent as `translated(pick)` from `lib/language.ts`, which reads the texts while the message shows. `messages()` in `test-utils.tsx` reads what a spied-on toast says, and `server-errors.test.ts` became `.tsx` for it.
 - The Organizations table's contact and open-deal counts, and the deals-won chart's axis, didn't use `format.count`, so German showed 1000 for 1.000.
 
+**Second review fix:** a field the backend refused for a reason other than its usual one got the field's usual text, so a close date in the future, refused because the server's today was a day behind, read "Choose a close date", and a name with a NUL read "Enter a name". A 422 now carries `codes` beside `fields`, from `schemas.REASONS` in the backend (`plain_text`, `future_close`, `contact_or_deal`, `record_gone`), and `showSaveError` writes the text for the code, falling back to the field's usual text. `test_records_api.py`, `server-errors.test.tsx` and `DealForm.test.tsx` check it.
+
 Not fixed, and left for the project owner to decide: the review also found that `RecordPicker`, `DataTable` and `MissingRecord` in `components/` now know about CRM record kinds through the texts' types, against the architecture rule for shared components.
 
 Left for the project owner: going through every screen in German in the local copy and in the shared app (success criterion 3), and judging the German wording.

@@ -235,6 +235,8 @@ export const de: Texts = {
         when: "Wähle, wann es passiert ist",
         followUpDate: "Gib ein gültiges Datum ein",
         recordGone: "Diesen Eintrag gibt es nicht mehr",
+        plainText: "Verwende hier nur einfachen Text",
+        contactOrDeal: "Wähle einen Kontakt oder einen Deal, nicht beides",
         checkField: "Prüfe dieses Feld",
       },
       organization: {

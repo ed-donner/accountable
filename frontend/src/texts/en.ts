@@ -235,6 +235,8 @@ export const en = {
         when: "Choose when it happened",
         followUpDate: "Enter a valid date",
         recordGone: "That record no longer exists",
+        plainText: "Use plain text here",
+        contactOrDeal: "Choose a contact or a deal, not both",
         checkField: "Check this field",
       },
       organization: {

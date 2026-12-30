@@ -116,12 +116,16 @@ async def _json_only(request: Request, call_next):
 
 
 async def _invalid_request(request: Request, error: RequestValidationError):
-    fields = schemas.field_messages(error.errors())
-    return JSONResponse({"detail": "Check the form.", "fields": fields}, status_code=422)
+    fields, codes = schemas.field_errors(error.errors())
+    return _refused(fields, codes)
 
 
 async def _invalid_field(request: Request, error: schemas.FieldError):
-    return JSONResponse({"detail": "Check the form.", "fields": error.fields}, status_code=422)
+    return _refused(error.fields, error.codes)
+
+
+def _refused(fields: dict[str, str], codes: dict[str, str]) -> JSONResponse:
+    return JSONResponse({"detail": "Check the form.", "fields": fields, "codes": codes}, status_code=422)
 
 
 async def _unexpected_error(request: Request, error: Exception):

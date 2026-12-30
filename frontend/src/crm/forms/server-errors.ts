@@ -32,16 +32,30 @@ type Form<T extends FieldValues> = { setError: UseFormSetError<T>; getValues: Us
 /** The form's own error for each field the backend may refuse, by the backend's name for it. */
 export type OwnErrors = Partial<Record<string, FieldErrorKey>>;
 
+/** The backend's codes for a refusal other than a field's usual one, and the text for each. */
+const REASONS: Partial<Record<string, FieldErrorKey>> = {
+  plain_text: "plainText",
+  future_close: "futureClose",
+  contact_or_deal: "contactOrDeal",
+  record_gone: "recordGone",
+};
+
+/** The reason's own text if the backend gave one, else the form's usual text for the field. */
+function refusalKey(error: ApiError, field: string, own: OwnErrors): FieldErrorKey | undefined {
+  const reason = error.codes[field];
+  return (reason === undefined ? undefined : REASONS[reason]) ?? own[field];
+}
+
 /**
- * Puts the form's own text beside each field the server refused, never the server's
- * English (G8), and anything else in a message. An error on a field this form doesn't
+ * Puts the form's own text beside each field the server refused, chosen by why it was
+ * refused, never the server's English (G8), and anything else in a message. An error on a field this form doesn't
  * have would otherwise never be seen.
  */
 export function showSaveError<T extends FieldValues>(error: unknown, { setError, getValues }: Form<T>, own: OwnErrors) {
   if (error instanceof ApiError && error.kind === "fields") {
     const fields = getValues();
     for (const field of Object.keys(error.fields)) {
-      const key = own[field];
+      const key = refusalKey(error, field, own);
       if (field in fields) setError(field as Path<T>, { type: "server", message: key ?? "checkField" });
       else toast.error(translated((texts) => (key ? texts.crm.forms.errors[key] : texts.errors.fields)));
     }

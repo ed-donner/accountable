@@ -122,7 +122,7 @@ Reset and empty delete rows inside a transaction and leave the file and tables i
 
 ## API
 
-All routes are under `/api` and use JSON. Every route needs a valid token in the `Authorization` header, and refuses with 401 without one ([Security](security.md#signing-in)). Validation errors return 422 with a message per field, and a missing record returns 404. An id that couldn't be a record, such as one past 2,147,483,647, the largest Postgres's `integer` holds, is a validation error, and the frontend treats such an address as a missing record without asking, and so is text with no valid encoding, or with a NUL character, which Postgres can't store though SQLite can.
+All routes are under `/api` and use JSON. Every route needs a valid token in the `Authorization` header, and refuses with 401 without one ([Security](security.md#signing-in)). Validation errors return 422 with a message per field in `fields`, and in `codes` a code for each field refused for a reason other than its usual message: `plain_text`, `future_close`, `contact_or_deal` or `record_gone`. A missing record returns 404. An id that couldn't be a record, such as one past 2,147,483,647, the largest Postgres's `integer` holds, is a validation error, and the frontend treats such an address as a missing record without asking, and so is text with no valid encoding, or with a NUL character, which Postgres can't store though SQLite can.
 
 | Method and path | Purpose |
 |---|---|
@@ -159,4 +159,4 @@ The list routes return every row, and the table does its searching, sorting and 
 
 A timeline merges activities and stage changes in the backend, removes duplicates and sorts them newest first. Each entry says what it is, so the frontend can show the right controls: stage-change entries have no Edit or Delete. A stage-change entry carries `from_stage` and `to_stage` as keys and no description, and the frontend writes the sentence in the chosen language (G7). The dashboard's recent activity uses the same entries.
 
-The backend sends no text meant for the screen. Its 404 and 422 messages stay in English, for anyone reading the API, and the frontend shows its own text for each kind of error and each field (G8). Nothing in the backend knows which language is chosen.
+The backend sends no text meant for the screen. Its 404 and 422 messages stay in English, for anyone reading the API, and the frontend shows its own text for each kind of error, and for each field by its code, or the field's usual text without one (G8). Nothing in the backend knows which language is chosen.

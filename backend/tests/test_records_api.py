@@ -17,6 +17,12 @@ def error_fields(reply) -> dict[str, str]:
     return reply.json()["fields"]
 
 
+def error_codes(reply) -> dict[str, str]:
+    """The codes the frontend writes a refusal from, for any that isn't the field's usual message (G8)."""
+    assert reply.status_code == 422, reply.text
+    return reply.json()["codes"]
+
+
 def new_deal(organization_id: int, contact_id: int, **values) -> dict:
     return {
         "name": "Annual support",
@@ -207,8 +213,9 @@ def test_a_bad_stage_is_refused(api, linked):
 
 
 def test_a_future_close_date_is_refused_when_adding_a_won_deal(api, linked):
-    fields = error_fields(api.post(DEALS, json=new_deal(*linked, stage="won", close_date="2026-11-01")))
-    assert fields == {"close_date": "A won or lost deal can't have a close date in the future"}
+    reply = api.post(DEALS, json=new_deal(*linked, stage="won", close_date="2026-11-01"))
+    assert error_fields(reply) == {"close_date": "A won or lost deal can't have a close date in the future"}
+    assert error_codes(reply) == {"close_date": "future_close"}
 
 
 @pytest.mark.parametrize("stage", ["won", "lost"])
@@ -342,13 +349,17 @@ def test_an_activity_needs_exactly_one_of_contact_and_deal(api, linked, make):
     _organization, contact = linked
     body = {"description": "Called"}
     assert "contact_id" in error_fields(api.post(ACTIVITIES, json=body))
-    assert "contact_id" in error_fields(api.post(ACTIVITIES, json={**body, "contact_id": contact, "deal_id": deal}))
+    both = api.post(ACTIVITIES, json={**body, "contact_id": contact, "deal_id": deal})
+    assert "contact_id" in error_fields(both)
+    assert error_codes(both) == {"contact_id": "contact_or_deal"}
     assert api.post(ACTIVITIES, json={**body, "contact_id": contact}).status_code == 201
     assert api.post(ACTIVITIES, json={**body, "deal_id": deal}).status_code == 201
 
 
 def test_an_activity_on_a_missing_record_is_refused(api):
-    assert "deal_id" in error_fields(api.post(ACTIVITIES, json={"description": "Hi", "deal_id": 999}))
+    reply = api.post(ACTIVITIES, json={"description": "Hi", "deal_id": 999})
+    assert "deal_id" in error_fields(reply)
+    assert error_codes(reply) == {"deal_id": "record_gone"}
 
 
 def test_an_activity_defaults_to_a_note_logged_now(api, make):
@@ -360,8 +371,9 @@ def test_an_activity_defaults_to_a_note_logged_now(api, make):
 
 
 def test_an_activity_needs_a_description(api, make):
-    fields = error_fields(api.post(ACTIVITIES, json={"description": "  ", "deal_id": make.deal()}))
-    assert fields == {"description": "Enter a description"}
+    reply = api.post(ACTIVITIES, json={"description": "  ", "deal_id": make.deal()})
+    assert error_fields(reply) == {"description": "Enter a description"}
+    assert error_codes(reply) == {}
 
 
 def test_an_activitys_time_with_a_zone_is_stored_in_utc(api, make):
@@ -583,6 +595,7 @@ def test_an_edit_with_a_nul_is_refused_and_changes_nothing(api, linked, make, pa
     before = api.get(f"{path}/{record}").json() if path != ACTIVITIES else None
     reply = api.patch(f"{path}/{record}", json={field: "Before\x00after"})
     assert error_fields(reply) == {field: "Use plain text here"}
+    assert error_codes(reply) == {field: "plain_text"}
     if before is not None:
         assert api.get(f"{path}/{record}").json() == before
 

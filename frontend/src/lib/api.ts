@@ -8,12 +8,20 @@ export type ApiErrorKind = "fields" | "missing" | "connection" | "server" | "sig
 export class ApiError extends Error {
   readonly kind: ApiErrorKind;
   readonly fields: Record<string, string>;
+  /** Why a field was refused, for a refusal other than the field's usual one, such as future_close. */
+  readonly codes: Record<string, string>;
 
-  constructor(kind: ApiErrorKind, message: string, fields: Record<string, string> = {}) {
+  constructor(
+    kind: ApiErrorKind,
+    message: string,
+    fields: Record<string, string> = {},
+    codes: Record<string, string> = {},
+  ) {
     super(message);
     this.name = "ApiError";
     this.kind = kind;
     this.fields = fields;
+    this.codes = codes;
   }
 }
 
@@ -65,7 +73,7 @@ type Options = {
 };
 
 /** What the backend says about an error, as far as the reply can be read. */
-type ErrorReply = { detail?: string; fields?: Record<string, string> };
+type ErrorReply = { detail?: string; fields?: Record<string, string>; codes?: Record<string, string> };
 
 function loseConnection(): never {
   setConnectionLost(true);
@@ -105,7 +113,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function fieldMessages(value: unknown): Record<string, string> | undefined {
+function textsByField(value: unknown): Record<string, string> | undefined {
   if (!isObject(value)) return undefined;
   return Object.fromEntries(
     Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
@@ -115,13 +123,17 @@ function fieldMessages(value: unknown): Record<string, string> | undefined {
 async function readErrorReply(reply: Response): Promise<ErrorReply> {
   const data: unknown = await reply.json().catch(() => null);
   if (!isObject(data)) return {};
-  return { detail: typeof data.detail === "string" ? data.detail : undefined, fields: fieldMessages(data.fields) };
+  return {
+    detail: typeof data.detail === "string" ? data.detail : undefined,
+    fields: textsByField(data.fields),
+    codes: textsByField(data.codes),
+  };
 }
 
-function errorFor(status: number, { detail, fields }: ErrorReply) {
+function errorFor(status: number, { detail, fields, codes }: ErrorReply) {
   if (status === 401) return new ApiError("signed-out", detail ?? "Your session has ended. Sign in again.");
   if (status === 404) return new ApiError("missing", detail ?? "That record no longer exists.");
-  if (status === 422) return new ApiError("fields", detail ?? "Check the form.", fields ?? {});
+  if (status === 422) return new ApiError("fields", detail ?? "Check the form.", fields ?? {}, codes ?? {});
   return new ApiError("server", detail ?? "Something went wrong.");
 }
 

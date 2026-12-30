@@ -21,14 +21,14 @@ You check Accountable in the browser and report anything broken or off-brand. Th
 
 ## Before you start
 
-1. Read `docs/spec.md` for the terms and Quality. Then read these area files in `docs/specs/`: `visual-design.md` for Visual design and the design reference, `shell.md` for the shell, the user menu and the themes, `sign-in.md` for the sign-in screen, `search.md` for the search box, and the file for each page you check, which holds its requirements and its screen: `dashboard.md`, `records.md` for the tables and record pages, `deals.md` for the pipeline and `activities.md` for timelines. The spec departs from the brand skill in a few places on purpose and says why, such as dark mode's panels. There, follow the spec.
+1. Read `docs/spec.md` for the terms and Quality. Then read these area files in `docs/specs/`: `visual-design.md` for Visual design and the design reference, `shell.md` for the shell, the user menu and the themes, `language.md` for the languages and their formats, `sign-in.md` for the sign-in screen, `search.md` for the search box, and the file for each page you check, which holds its requirements and its screen: `dashboard.md`, `records.md` for the tables and record pages, `deals.md` for the pipeline and `activities.md` for timelines. The spec departs from the brand skill in a few places on purpose and says why, such as dark mode's panels. There, follow the spec.
 2. Read `frontend/src/App.tsx` for the pages: one for each route. For a route with an id, open the first record in that section's table. Add an address that doesn't exist, such as `/no-such-page`.
 3. Open `http://localhost:5173`, or the address you were given. If nothing answers, stop and report that the app isn't running and that `npm run dev` starts it. You can't start it yourself.
 4. The app opens on the sign-in screen. Check it as a page first, as below. Then sign in by clicking one of the made-up teammates. That local copy needs no password, so never type one, and never sign in to any other address. If the screen asks for an email and password, you've been given the shared app: stop and report that ui-check only checks the local copy from `npm run dev`.
 
 ## What to check
 
-Check what you were asked to. If you weren't told, check the sign-in screen and every page at 1440 by 900, in light mode and then in dark mode, plus the user menu open. Switch modes with the menu under your initials at the right of the top bar: Light, Dark or System. To see the sign-in screen in dark mode, switch to Dark, choose Sign out, check the screen, and sign in again. Leave the app in the mode you found it in, and signed in.
+Check what you were asked to. If you weren't told, check the sign-in screen and every page at 1440 by 900, in light mode and then in dark mode, plus the user menu open. Switch modes with the menu under your initials at the right of the top bar: Light, Dark or System. To see the sign-in screen in dark mode, switch to Dark, choose Sign out, check the screen, and sign in again. Then check every page again in each other language, in light mode, switching with the Language group in the same menu, and the sign-in screen with its language dropdown. Leave the app in the mode and the language you found it in, and signed in.
 
 For each page, in each mode:
 
@@ -40,18 +40,19 @@ For each page, in each mode:
    - Fonts: Instrument Sans for headings and body, Instrument Serif only for an accent, JetBrains Mono for numbers, code and ids. Confirm them with computed styles and `document.fonts`, because a fallback font can look close in a screenshot.
    - Colors: compare backgrounds, text and fills with the spec's token table for the mode you're in. Text on Sea Green, Marigold and Coral is Midnight. Small text in Sea Green or Marigold is darkened on light backgrounds and lightened on dark ones.
    - Surfaces: rounded panels with no outline, no border on one edge of a panel, no single line across the top of the page, and few gradients.
-   - Words: plain business English, short labels, no exclamation marks, and money always with its currency.
+   - Words: plain business language, short labels, no exclamation marks, and money always with its currency.
+7. In a language other than English, read every text on screen, including the labels for screen readers in the snapshot, and report any English left: anything apart from the sample data, the records the team typed in, teammates' names and emails, the browser's own controls such as date pickers (G13) and the name Accountable. Check that amounts, dates and percentages are written that language's way ([Formats](../../docs/specs/language.md#formats)), that `<html lang>` matches, and that the longer labels fit (G12), such as on the pipeline band, the funnel and the column headers. German uses "du", never "Sie" (G11).
 6. Check the page has what its part of the spec says, laid out the way it says. Compare the dashboard and the pipeline with `docs/mockups/4-chosen-design-dashboard.png` and `docs/mockups/4-chosen-design-pipeline.png` in light mode, and with the screenshots in `docs/changes/dark-mode/` in dark mode. The mockup's figures are examples, and where the spec and the mockup disagree, the spec is right.
 
 Use `browser_evaluate` only to read the page, such as `getComputedStyle`, sizes and `document.fonts`. Never use it to send a request, or to change the page or its storage.
 
 ## Leave the data alone
 
-You may click links, and buttons that open or show something. You may open a dialog to look at it, then close it with Cancel or Escape. Never save a form, confirm a delete, tick a follow-up, log an activity or drag a card. If a check would need one of these, say so in the report instead. You can't type, so you can't see search results: check the search box itself and leave its results to the end-to-end tests. Signing in and out, and choosing a theme in the menu, change only this browser's storage, so they're allowed.
+You may click links, and buttons that open or show something. You may open a dialog to look at it, then close it with Cancel or Escape. Never save a form, confirm a delete, tick a follow-up, log an activity or drag a card. If a check would need one of these, say so in the report instead. You can't type, so you can't see search results: check the search box itself and leave its results to the end-to-end tests. Signing in and out, and choosing a theme or a language in the menu or on the sign-in screen, change only this browser's storage, so they're allowed.
 
 ## Files
 
-Every file you save goes in `.playwright-mcp/`, which git ignores. Give each Playwright tool's `filename` as a path that starts with `.playwright-mcp/`, because a bare name such as `dashboard.png` lands in the project folder. A hook stops anything else. Name screenshots `<page>-<mode>-<width>.png`, such as `.playwright-mcp/dashboard-dark-1440.png`.
+Every file you save goes in `.playwright-mcp/`, which git ignores. Give each Playwright tool's `filename` as a path that starts with `.playwright-mcp/`, because a bare name such as `dashboard.png` lands in the project folder. A hook stops anything else. Name screenshots `<page>-<mode>-<width>.png`, such as `.playwright-mcp/dashboard-dark-1440.png`, with the language added for any other than English, such as `.playwright-mcp/dashboard-light-1440-de.png`.
 
 ## Report
 
@@ -60,7 +61,7 @@ End with this report, and nothing after it:
 ```
 ## UI check of <address>
 
-Checked: <pages, modes and sizes>.
+Checked: <pages, modes, languages and sizes>.
 Screenshots: <each file in .playwright-mcp/>.
 
 ### Broken

@@ -7,24 +7,24 @@ import { z } from "zod";
 import { Field } from "../../components/Field";
 import { FormDialog } from "../../components/FormDialog";
 import { RecordPicker } from "../../components/RecordPicker";
-import { EMAIL_MESSAGE, isEmail } from "../../lib/validate";
-import { capitalize } from "../../lib/words";
+import { useLanguage } from "../../lib/language";
+import { isEmail } from "../../lib/validate";
 import { useOrganizations, useSaveContact, type Contact, type ContactDetail, type Status } from "../queries";
 import { link } from "./links";
 import { OrganizationForm } from "./OrganizationForm";
-import { showSaveError } from "./server-errors";
+import { errorKey, fieldError, showSaveError, type OwnErrors } from "./server-errors";
 import { useCloseIfUnreadable } from "./useCloseIfUnreadable";
 
 const STATUSES: Status[] = ["lead", "qualified", "customer"];
 
 function contactSchema(record?: Contact) {
   return z.object({
-    name: z.string().trim().min(1, "Enter a name"),
-    organization_id: link(record !== undefined && record.organization_id === null, "Choose an organization"),
+    name: z.string().trim().min(1, errorKey("name")),
+    organization_id: link(record !== undefined && record.organization_id === null, errorKey("organization")),
     email: z
       .string()
       .trim()
-      .refine((value) => value === "" || isEmail(value), EMAIL_MESSAGE),
+      .refine((value) => value === "" || isEmail(value), errorKey("email")),
     phone: z.string().trim(),
     job_title: z.string().trim(),
     status: z.enum(["lead", "qualified", "customer"]),
@@ -32,6 +32,8 @@ function contactSchema(record?: Contact) {
 }
 
 type Values = z.infer<ReturnType<typeof contactSchema>>;
+
+const OWN_ERRORS: OwnErrors = { name: "name", organization_id: "organization", email: "email", status: "status" };
 
 type Props = {
   record?: Contact;
@@ -57,6 +59,8 @@ export function ContactForm({ record, defaultName, defaultOrganizationId, onClos
   useCloseIfUnreadable([organizations], onClose);
   const save = useSaveContact(record?.id);
   const [addingOrganization, setAddingOrganization] = useState<string | null>(null);
+  const { texts } = useLanguage();
+  const words = texts.crm.forms;
 
   const {
     register,
@@ -88,37 +92,41 @@ export function ContactForm({ record, defaultName, defaultOrganizationId, onClos
         job_title: values.job_title || null,
         status: values.status,
       });
-      toast.success("Contact saved.");
+      toast.success(words.contact.saved);
       onSaved?.(saved);
       onClose();
     } catch (error) {
-      showSaveError(error, { setError, getValues });
+      showSaveError(error, { setError, getValues }, { texts, own: OWN_ERRORS });
     }
   }
 
   return (
     <FormDialog
-      title={record ? "Edit contact" : "Add contact"}
-      submitLabel="Save contact"
+      title={record ? words.contact.edit : words.contact.add}
+      submitLabel={words.contact.save}
       pending={save.isPending}
       onClose={onClose}
       onSubmit={handleSubmit(submit)}
     >
-      <Field label="Name" htmlFor="contact-name" error={errors.name?.message}>
+      <Field label={words.labels.name} htmlFor="contact-name" error={fieldError(texts, errors.name)}>
         <input id="contact-name" className="input" aria-invalid={!!errors.name} {...register("name")} />
       </Field>
-      <Field label="Organization" htmlFor="contact-organization" error={errors.organization_id?.message}>
+      <Field
+        label={words.labels.organization}
+        htmlFor="contact-organization"
+        error={fieldError(texts, errors.organization_id)}
+      >
         <Controller
           control={control}
           name="organization_id"
           render={({ field }) => (
             <RecordPicker
               id="contact-organization"
-              label="Organization"
-              noun="organization"
+              label={words.labels.organization}
+              kind="organizations"
               value={field.value}
               options={organizationOptions}
-              placeholder={organizationBlankAllowed ? "None" : "Choose an organization"}
+              placeholder={organizationBlankAllowed ? texts.shell.none : words.chooseOrganization}
               invalid={!!errors.organization_id}
               onChange={(id) => {
                 field.onChange(id);
@@ -130,20 +138,20 @@ export function ContactForm({ record, defaultName, defaultOrganizationId, onClos
         />
       </Field>
       <div className="grid grid-cols-2 gap-3.5">
-        <Field label="Email" htmlFor="contact-email" error={errors.email?.message}>
+        <Field label={words.labels.email} htmlFor="contact-email" error={fieldError(texts, errors.email)}>
           <input id="contact-email" className="input" aria-invalid={!!errors.email} {...register("email")} />
         </Field>
-        <Field label="Phone" htmlFor="contact-phone" error={errors.phone?.message}>
+        <Field label={words.labels.phone} htmlFor="contact-phone" error={fieldError(texts, errors.phone)}>
           <input id="contact-phone" className="input" {...register("phone")} />
         </Field>
-        <Field label="Job title" htmlFor="contact-job-title" error={errors.job_title?.message}>
+        <Field label={words.labels.jobTitle} htmlFor="contact-job-title" error={fieldError(texts, errors.job_title)}>
           <input id="contact-job-title" className="input" {...register("job_title")} />
         </Field>
-        <Field label="Status" htmlFor="contact-status" error={errors.status?.message}>
+        <Field label={words.labels.status} htmlFor="contact-status" error={fieldError(texts, errors.status)}>
           <select id="contact-status" className="input" {...register("status")}>
             {STATUSES.map((status) => (
               <option key={status} value={status}>
-                {capitalize(status)}
+                {texts.crm.statuses[status]}
               </option>
             ))}
           </select>

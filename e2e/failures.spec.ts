@@ -395,7 +395,8 @@ test.describe("a record deleted while it's still on screen", () => {
       await request.delete(`/api/${path}/${id}`);
       await form.getByRole("button", { name: save }).click();
 
-      await expect(page.getByText(new RegExp(`${word} not found`, "i"))).toBeVisible();
+      // The screen's own words for a record that's gone, never the backend's (G8).
+      await expect(page.getByText("That record no longer exists.", { exact: true })).toBeVisible();
       await expect(form.getByLabel(label)).toHaveValue("Better name");
     });
 
@@ -410,7 +411,8 @@ test.describe("a record deleted while it's still on screen", () => {
       await request.delete(`/api/${path}/${id}`);
       await confirm.click();
 
-      await expect(page.getByText(new RegExp(`${word} not found`, "i"))).toBeVisible();
+      // The screen's own words for a record that's gone, never the backend's (G8).
+      await expect(page.getByText("That record no longer exists.", { exact: true })).toBeVisible();
     });
   }
 
@@ -424,7 +426,7 @@ test.describe("a record deleted while it's still on screen", () => {
     await request.delete(`/api/activities/${activity.id}`);
     await form.getByRole("button", { name: "Save activity" }).click();
 
-    await expect(page.getByText("Activity not found")).toBeVisible();
+    await expect(page.getByText("That record no longer exists.", { exact: true })).toBeVisible();
   });
 
   test("ticking its follow-up says so, on a timeline", async ({ page, request, expectConsoleError }) => {

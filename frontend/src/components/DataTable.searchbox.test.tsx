@@ -31,7 +31,7 @@ function show(address = "/") {
   render(
     <MemoryRouter initialEntries={[address]}>
       <DataTable
-        noun="thing"
+        kind="organizations"
         rows={ROWS}
         columns={COLUMNS}
         defaultSort={{ id: "name", desc: false }}

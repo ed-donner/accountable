@@ -3,12 +3,12 @@ import { useSearchParams } from "react-router";
 
 import { DataTable, type TableColumn } from "../../components/DataTable";
 import { PageHeader } from "../../components/PageHeader";
-import { formatDate } from "../../lib/dates";
+import { useLanguage } from "../../lib/language";
 import type { AddressChange } from "../../lib/useAddress";
-import { capitalize } from "../../lib/words";
 import { ContactForm } from "../forms/ContactForm";
 import { DeleteContact } from "../forms/DeleteDialogs";
 import { useContacts, type ContactRow, type Status } from "../queries";
+import { None } from "../RecordLayout";
 import { StatusChip } from "../StageChip";
 
 const STATUS_ORDER: Status[] = ["lead", "qualified", "customer"];
@@ -18,6 +18,8 @@ export function Contacts() {
   const [params] = useSearchParams();
   const [editing, setEditing] = useState<ContactRow | "new" | null>(null);
   const [deleting, setDeleting] = useState<ContactRow | null>(null);
+  const { texts, format } = useLanguage();
+  const words = texts.crm.columns;
 
   const status = STATUS_ORDER.find((item) => item === params.get("status")) ?? null;
 
@@ -28,19 +30,19 @@ export function Contacts() {
 
   const columns = useMemo<TableColumn<ContactRow>[]>(
     () => [
-      { id: "name", header: "Name", value: (row) => row.name, searchable: true },
+      { id: "name", header: words.name, value: (row) => row.name, searchable: true },
       {
         id: "organization",
-        header: "Organization",
+        header: words.organization,
         value: (row) => row.organization_name,
         searchable: true,
-        cell: (row) => row.organization_name ?? <span className="text-muted">None</span>,
+        cell: (row) => row.organization_name ?? <None />,
       },
-      { id: "job_title", header: "Job title", value: (row) => row.job_title, searchable: true },
-      { id: "email", header: "Email", value: (row) => row.email, searchable: true },
+      { id: "job_title", header: words.jobTitle, value: (row) => row.job_title, searchable: true },
+      { id: "email", header: words.email, value: (row) => row.email, searchable: true },
       {
         id: "phone",
-        header: "Phone",
+        header: words.phone,
         value: (row) => row.phone,
         searchable: true,
         width: "w-[150px]",
@@ -48,8 +50,9 @@ export function Contacts() {
       },
       {
         id: "status",
-        header: "Status",
-        value: (row) => row.status,
+        header: words.status,
+        // The label, so search finds what's on screen in the chosen language (T2).
+        value: (row) => texts.crm.statuses[row.status],
         searchable: true,
         sortValue: (row) => STATUS_ORDER.indexOf(row.status),
         width: "w-[110px]",
@@ -57,14 +60,14 @@ export function Contacts() {
       },
       {
         id: "last_activity",
-        header: "Last activity",
+        header: words.lastActivity,
         value: (row) => row.last_activity,
         numeric: true,
         width: "w-[130px]",
-        cell: (row) => (row.last_activity ? formatDate(row.last_activity) : ""),
+        cell: (row) => (row.last_activity ? format.date(row.last_activity) : ""),
       },
     ],
-    [],
+    [texts, words, format],
   );
 
   const count = (wanted: Status | null) =>
@@ -75,7 +78,7 @@ export function Contacts() {
   const options: (Status | null)[] = [null, ...STATUS_ORDER];
 
   const filters = (update: (change: AddressChange) => void): ReactNode => (
-    <div role="group" aria-label="Filter by status" className="flex gap-1 rounded-control bg-panel p-1">
+    <div role="group" aria-label={texts.crm.table.filterByStatus} className="flex gap-1 rounded-control bg-panel p-1">
       {options.map((option) => {
         const on = option === status;
         return (
@@ -92,8 +95,8 @@ export function Contacts() {
             }
             className={`flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-semibold ${on ? "bg-sea-green text-midnight" : "hover:bg-page"}`}
           >
-            {option ? capitalize(option) : "All"}
-            {contacts.data && <span className="num font-normal">{count(option)}</span>}
+            {option ? texts.crm.statuses[option] : texts.crm.table.all}
+            {contacts.data && <span className="num font-normal">{format.count(count(option))}</span>}
           </button>
         );
       })}
@@ -102,13 +105,13 @@ export function Contacts() {
 
   return (
     <>
-      <PageHeader title="Contacts">
+      <PageHeader title={texts.shell.sections.contacts}>
         <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
-          Add contact
+          {texts.crm.records.contacts.add}
         </button>
       </PageHeader>
       <DataTable
-        noun="contact"
+        kind="contacts"
         rows={rows}
         error={contacts.error}
         onRetry={() => contacts.refetch()}

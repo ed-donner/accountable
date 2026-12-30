@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { money, shortMoney } from "./money";
+import { count, money, percent, shortMoney } from "./money";
 
 describe("money", () => {
   it("shows whole dollars with the currency and separators", () => {
@@ -32,5 +32,32 @@ describe("shortMoney", () => {
   it("leaves small values and zero alone, with the currency", () => {
     expect(shortMoney(0)).toBe("$0");
     expect(shortMoney(950)).toBe("$950");
+  });
+});
+
+// Intl puts a non-breaking space between the figure and the sign.
+const GAP = "\u00a0";
+
+describe("in German", () => {
+  it("writes money with dots and the sign after", () => {
+    expect(money(48000, "de-DE")).toBe(`48.000${GAP}$`);
+    expect(money(0, "de-DE")).toBe(`0${GAP}$`);
+  });
+
+  it("writes money on axes in Intl's compact form", () => {
+    expect(shortMoney(40000, "de-DE")).toBe(`40.000${GAP}$`);
+    expect(shortMoney(1200000, "de-DE")).toBe(`1,2${GAP}Mio.${GAP}$`);
+  });
+
+  it("writes counts and percentages", () => {
+    expect(count(1000, "de-DE")).toBe("1.000");
+    expect(percent(40, "de-DE")).toBe(`40${GAP}%`);
+  });
+});
+
+describe("counts and percentages in English", () => {
+  it("stay as they have always been", () => {
+    expect(count(1000)).toBe("1000");
+    expect(percent(40)).toBe("40%");
   });
 });

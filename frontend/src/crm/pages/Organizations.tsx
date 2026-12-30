@@ -2,8 +2,7 @@ import { useMemo, useState } from "react";
 
 import { DataTable, type TableColumn } from "../../components/DataTable";
 import { PageHeader } from "../../components/PageHeader";
-import { formatDate } from "../../lib/dates";
-import { money } from "../../lib/money";
+import { useLanguage } from "../../lib/language";
 import { DeleteOrganization } from "../forms/DeleteDialogs";
 import { OrganizationForm } from "../forms/OrganizationForm";
 import { useOrganizations, type OrganizationRow } from "../queries";
@@ -12,14 +11,16 @@ export function Organizations() {
   const organizations = useOrganizations();
   const [editing, setEditing] = useState<OrganizationRow | "new" | null>(null);
   const [deleting, setDeleting] = useState<OrganizationRow | null>(null);
+  const { texts, format } = useLanguage();
+  const words = texts.crm.columns;
 
   const columns = useMemo<TableColumn<OrganizationRow>[]>(
     () => [
-      { id: "name", header: "Name", value: (row) => row.name, searchable: true },
-      { id: "industry", header: "Industry", value: (row) => row.industry, searchable: true },
+      { id: "name", header: words.name, value: (row) => row.name, searchable: true },
+      { id: "industry", header: words.industry, value: (row) => row.industry, searchable: true },
       {
         id: "website",
-        header: "Website",
+        header: words.website,
         value: (row) => row.website,
         searchable: true,
         cell: (row) =>
@@ -35,43 +36,43 @@ export function Organizations() {
             </a>
           ),
       },
-      { id: "contacts", header: "Contacts", value: (row) => row.contact_count, numeric: true, width: "w-[100px]" },
+      { id: "contacts", header: words.contacts, value: (row) => row.contact_count, numeric: true, width: "w-[100px]" },
       {
         id: "open_deals",
-        header: "Open deals",
+        header: words.openDeals,
         value: (row) => row.open_deal_count,
         numeric: true,
         width: "w-[110px]",
       },
       {
         id: "open_value",
-        header: "Open value",
+        header: words.openValue,
         value: (row) => row.open_value,
         numeric: true,
         width: "w-[120px]",
-        cell: (row) => money(row.open_value),
+        cell: (row) => format.money(row.open_value),
       },
       {
         id: "last_activity",
-        header: "Last activity",
+        header: words.lastActivity,
         value: (row) => row.last_activity,
         numeric: true,
         width: "w-[130px]",
-        cell: (row) => (row.last_activity ? formatDate(row.last_activity) : ""),
+        cell: (row) => (row.last_activity ? format.date(row.last_activity) : ""),
       },
     ],
-    [],
+    [words, format],
   );
 
   return (
     <>
-      <PageHeader title="Organizations">
+      <PageHeader title={texts.shell.sections.organizations}>
         <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
-          Add organization
+          {texts.crm.records.organizations.add}
         </button>
       </PageHeader>
       <DataTable
-        noun="organization"
+        kind="organizations"
         rows={organizations.data}
         error={organizations.error}
         onRetry={() => organizations.refetch()}

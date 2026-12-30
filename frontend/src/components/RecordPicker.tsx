@@ -3,13 +3,15 @@ import { Check, ChevronsUpDown, Plus } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useId, useMemo, useState } from "react";
 
+import { useLanguage } from "../lib/language";
+
 export type PickerOption = { id: number; name: string; hint?: string | null };
 
 type Props = {
   id?: string;
   label: string;
   /** What this picker chooses, for "Add organization" and "Search organizations". */
-  noun: string;
+  kind: "organizations" | "contacts";
   value: number | null;
   options: PickerOption[];
   /** Shown when nothing is chosen. A blank link reads "None". */
@@ -21,10 +23,12 @@ type Props = {
 
 const VISIBLE = 50;
 
-export function RecordPicker({ id, label, noun, value, options, placeholder, invalid, onChange, onAdd }: Props) {
+export function RecordPicker({ id, label, kind, value, options, placeholder, invalid, onChange, onAdd }: Props) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const popupId = useId();
+  const { texts } = useLanguage();
+  const words = texts.crm.records[kind];
 
   const matches = useMemo(() => {
     const wanted = search.trim().toLowerCase();
@@ -60,7 +64,7 @@ export function RecordPicker({ id, label, noun, value, options, placeholder, inv
           className="input flex items-center justify-between gap-2 text-left"
         >
           <span className={`truncate ${selected ? "" : "text-muted"}`}>
-            {selected?.name ?? placeholder ?? "Choose"}
+            {selected?.name ?? placeholder ?? texts.shell.choose}
           </span>
           <ChevronsUpDown size={15} aria-hidden="true" className="flex-none text-muted" />
         </button>
@@ -73,12 +77,7 @@ export function RecordPicker({ id, label, noun, value, options, placeholder, inv
         className="z-50 w-[var(--radix-popover-trigger-width)] rounded-card bg-raised p-1.5 shadow-(--shadow-popover)"
       >
         <Command shouldFilter={false} label={label}>
-          <Command.Input
-            value={search}
-            onValueChange={setSearch}
-            placeholder={`Search ${noun}s`}
-            className="input h-9"
-          />
+          <Command.Input value={search} onValueChange={setSearch} placeholder={words.search} className="input h-9" />
           <Command.List className="mt-1 max-h-[220px] overflow-y-auto">
             {matches.map((option) => (
               <Command.Item
@@ -96,7 +95,7 @@ export function RecordPicker({ id, label, noun, value, options, placeholder, inv
             ))}
             {matches.length === 0 && (
               <>
-                <p className="px-2.5 py-1.5 text-[13px] text-muted">No {noun}s match.</p>
+                <p className="px-2.5 py-1.5 text-[13px] text-muted">{words.noMatch}</p>
                 {onAdd && (
                   <Command.Item
                     value="add"
@@ -104,7 +103,7 @@ export function RecordPicker({ id, label, noun, value, options, placeholder, inv
                     className="flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 font-semibold data-[selected=true]:bg-page"
                   >
                     <Plus size={15} aria-hidden="true" />
-                    {search.trim() ? `Add "${search.trim()}"` : `Add ${noun}`}
+                    {search.trim() ? words.addNamed(search.trim()) : words.add}
                   </Command.Item>
                 )}
               </>

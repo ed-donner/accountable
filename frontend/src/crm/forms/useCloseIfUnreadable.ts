@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 
+import { useLanguage } from "../../lib/language";
+
 type Read = { data: unknown; isError: boolean; isFetching: boolean };
 
 /**
@@ -9,10 +11,12 @@ type Read = { data: unknown; isError: boolean; isFetching: boolean };
  */
 export function useCloseIfUnreadable(reads: Read[], onClose: () => void) {
   const failed = reads.some((read) => read.data === undefined && read.isError && !read.isFetching);
+  const { texts } = useLanguage();
+  const message = texts.errors.formUnreadable;
 
   useEffect(() => {
     if (!failed) return;
-    toast.error("Couldn't open the form. Try again.", { id: "form-unreadable" });
+    toast.error(message, { id: "form-unreadable" });
     onClose();
-  }, [failed, onClose]);
+  }, [failed, onClose, message]);
 }

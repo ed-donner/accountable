@@ -1,4 +1,5 @@
 import { ApiError } from "../lib/api";
+import { useLanguage } from "../lib/language";
 import { EmptyState } from "./EmptyState";
 
 type Props = {
@@ -15,11 +16,12 @@ type Props = {
  * message across the top, which tries again by itself.
  */
 export function LoadFailed({ error, onRetry, onPage, keeping }: Props) {
+  const { texts } = useLanguage();
   if (!error || (error instanceof ApiError && error.kind === "connection")) return null;
 
   const tryAgain = (
     <button type="button" className="btn btn-secondary" onClick={onRetry}>
-      Try again
+      {texts.shell.tryAgain}
     </button>
   );
 
@@ -29,7 +31,7 @@ export function LoadFailed({ error, onRetry, onPage, keeping }: Props) {
         role="alert"
         className={`flex flex-none items-center justify-between gap-3 ${onPage ? "panel mx-5 mb-2.5 py-2 pr-2 pl-4" : "py-1.5 pl-2.5"}`}
       >
-        <p>Couldn't refresh this, so it may be out of date.</p>
+        <p>{texts.shell.refreshFailed}</p>
         {tryAgain}
       </div>
     );
@@ -37,7 +39,7 @@ export function LoadFailed({ error, onRetry, onPage, keeping }: Props) {
 
   return (
     <div role="alert" className={onPage ? "panel mx-5 mt-3" : undefined}>
-      <EmptyState message="Couldn't load this.">{tryAgain}</EmptyState>
+      <EmptyState message={texts.shell.loadFailed}>{tryAgain}</EmptyState>
     </div>
   );
 }

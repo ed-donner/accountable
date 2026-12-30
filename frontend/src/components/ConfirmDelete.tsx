@@ -1,6 +1,8 @@
 import { AlertDialog } from "radix-ui";
 import { useRef } from "react";
 
+import { useLanguage } from "../lib/language";
+
 type Props = {
   title: string;
   message: string | null;
@@ -13,10 +15,9 @@ type Props = {
   onClose: () => void;
 };
 
-const CHECK_FAILED = "Couldn't check what's linked, so this can't be deleted right now.";
-
 export function ConfirmDelete({ title, message, checkFailed, confirmLabel, pending, onConfirm, onClose }: Props) {
   const deleting = useRef(false);
+  const { texts } = useLanguage();
 
   async function confirm() {
     // The button only disables once the page redraws, which a quick second press can beat.
@@ -38,10 +39,10 @@ export function ConfirmDelete({ title, message, checkFailed, confirmLabel, pendi
               {title}
             </AlertDialog.Title>
             <AlertDialog.Description className="mt-2 min-h-10">
-              {message ?? (checkFailed ? CHECK_FAILED : "Checking what's linked…")}
+              {message ?? (checkFailed ? texts.crm.delete.checkFailed : texts.crm.delete.checking)}
             </AlertDialog.Description>
             <div className="mt-5 flex justify-end gap-2">
-              <AlertDialog.Cancel className="btn btn-secondary">Cancel</AlertDialog.Cancel>
+              <AlertDialog.Cancel className="btn btn-secondary">{texts.shell.cancel}</AlertDialog.Cancel>
               <button type="button" className="btn btn-danger" disabled={pending || message === null} onClick={confirm}>
                 {confirmLabel}
               </button>

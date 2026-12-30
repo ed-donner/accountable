@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { mockApi, renderApp, user } from "../test-utils";
+import { LanguageSwitch, inGerman, mockApi, renderApp, user } from "../test-utils";
 import type { Timeline as TimelineReply, TimelineEntry } from "./queries";
 import { Timeline } from "./Timeline";
 
@@ -12,6 +12,8 @@ function activity(id: number, extra: Partial<TimelineEntry> = {}): TimelineEntry
     at: "2026-10-30T15:20:00Z",
     type: "call",
     description: `Activity ${id}`,
+    from_stage: null,
+    to_stage: null,
     follow_up_date: null,
     follow_up_done: false,
     about: { kind: "deal", id: 7, name: "Annual support" },
@@ -25,7 +27,9 @@ const STAGE_CHANGE: TimelineEntry = {
   id: 3,
   at: "2026-10-30T15:20:00Z",
   type: null,
-  description: "Moved from Proposal to Negotiation",
+  description: null,
+  from_stage: "proposal",
+  to_stage: "negotiation",
   follow_up_date: null,
   follow_up_done: false,
   about: { kind: "deal", id: 7, name: "Annual support" },
@@ -41,7 +45,6 @@ function stageChangesFrom(first: number, count: number): TimelineEntry[] {
   return Array.from({ length: count }, (_, index) => ({
     ...STAGE_CHANGE,
     id: first + index,
-    description: `Moved ${first + index}`,
   }));
 }
 
@@ -131,6 +134,41 @@ describe("an entry", () => {
   });
 });
 
+describe("in German", () => {
+  it("writes a stage change from its two keys", async () => {
+    inGerman();
+    show({ [FIRST_PAGE]: reply([STAGE_CHANGE]) });
+    const entry = await entryNamed("Verschoben von Angebot nach Verhandlung");
+    expect(within(entry).getByText("Phasenwechsel")).toBeTruthy();
+    expect(entry.textContent).toMatch(/30\.10\., \d\d:20 von Dana Whitfield/);
+  });
+
+  it("names an activity's type, its follow-up and its buttons in German", async () => {
+    inGerman();
+    show({ [FIRST_PAGE]: reply([activity(1, { follow_up_date: "2020-01-02" })]) });
+    const entry = within(await entryNamed("Activity 1"));
+    expect(entry.getByText("Anruf")).toBeTruthy();
+    expect(entry.getByText("Follow-up")).toBeTruthy();
+    expect(entry.getByText("02.01.2020")).toBeTruthy();
+    expect(entry.getByText("Überfällig")).toBeTruthy();
+    expect(entry.getByRole("button", { name: "Activity 1 bearbeiten" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Aktivität erfassen" })).toBeTruthy();
+  });
+
+  it("follows a switch of language with the entries on screen", async () => {
+    mockApi({ [FIRST_PAGE]: reply([STAGE_CHANGE]) });
+    renderApp(
+      <>
+        <Timeline kind="deals" id={7} empty="Nothing logged yet." />
+        <LanguageSwitch />
+      </>,
+    );
+    await entryNamed("Moved from Proposal to Negotiation");
+    await user().click(screen.getByRole("button", { name: "Switch to German" }));
+    expect(screen.getByText("Verschoben von Angebot nach Verhandlung")).toBeTruthy();
+  });
+});
+
 describe("the timeline", () => {
   it("says when it's empty", async () => {
     show({ [FIRST_PAGE]: reply([]) });
@@ -180,7 +218,8 @@ describe("the timeline", () => {
       );
     }
     show(routes);
-    await entryNamed("Moved 50");
+    // The first page arrives in one reply, so its entries show together.
+    expect(await screen.findAllByTestId("timeline-entry")).toHaveLength(50);
     // Found once, because finding it by role among hundreds of entries takes a tenth of a second each time.
     // Pressed with fireEvent, because userEvent's fuller click, ten times over, would take longer than the rest.
     const showMore = screen.getByRole("button", { name: "Show more" });

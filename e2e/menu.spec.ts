@@ -29,6 +29,11 @@ function menu(page: Page) {
   return page.getByRole("menu");
 }
 
+/** The menu's themes, apart from its languages. */
+function themes(page: Page) {
+  return menu(page).getByRole("group", { name: "Theme" });
+}
+
 /** Chooses a theme from the menu, which closes once it's chosen. */
 async function chooseTheme(page: Page, theme: Theme) {
   await menuButton(page).click();
@@ -38,7 +43,7 @@ async function chooseTheme(page: Page, theme: Theme) {
 
 async function expectChecked(page: Page, theme: Theme) {
   await menuButton(page).click();
-  await expect(menu(page).getByRole("menuitemradio", { checked: true })).toHaveText(theme);
+  await expect(themes(page).getByRole("menuitemradio", { checked: true })).toHaveText(theme);
   await page.keyboard.press("Escape");
   await expect(menu(page)).toHaveCount(0);
 }
@@ -88,8 +93,8 @@ test("the menu shows the initials, the name and email, the themes and Sign out",
   await button.click();
   await expect(menu(page)).toContainText(me.name);
   await expect(menu(page)).toContainText(me.email);
-  await expect(menu(page).getByRole("menuitemradio")).toHaveText(["Light", "Dark", "System"]);
-  await expect(menu(page).getByRole("menuitemradio", { checked: true })).toHaveText("Light");
+  await expect(themes(page).getByRole("menuitemradio")).toHaveText(["Light", "Dark", "System"]);
+  await expect(themes(page).getByRole("menuitemradio", { checked: true })).toHaveText("Light");
   await expect(menu(page).getByRole("menuitem")).toHaveText(["Sign out"]);
 
   // 240px wide on the raised surface, below the button and lined up with its right edge.

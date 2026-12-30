@@ -352,6 +352,8 @@ describe("ticks", () => {
       at: "2026-10-30T15:20:00Z",
       type: "call" as const,
       description: `Activity ${id}`,
+      from_stage: null,
+      to_stage: null,
       follow_up_date: "2999-01-02",
       follow_up_done: done,
       about: { kind: "deal" as const, id: 7, name: "Annual support" },

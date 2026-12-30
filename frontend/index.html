@@ -14,6 +14,15 @@
       } catch {
         // Light mode, then.
       }
+      // The saved language goes on too, so screen readers never start in the wrong one.
+      // It does what lib/language.ts does, with the same key: anything but a language
+      // Accountable has, or storage that can't be read, is English.
+      try {
+        const language = localStorage.getItem("accountable-language");
+        document.documentElement.lang = language === "de" ? "de" : "en";
+      } catch {
+        // English, then, as the page starts.
+      }
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:," />

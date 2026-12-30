@@ -171,7 +171,8 @@ describe("adding a deal", () => {
     await user().type(field("Name"), "Won deal");
     await user().type(field("Value"), "100");
     await user().click(screen.getByRole("button", { name: "Save deal" }));
-    expect(await screen.findByText("That's too large")).toBeTruthy();
+    // The form's own text for the field, never the backend's English (G8).
+    expect(await screen.findByText("Enter a whole number of dollars, zero or more")).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
   });
 });

@@ -25,7 +25,6 @@ from sqlalchemy import (
 from sqlalchemy.types import TypeEngine
 
 from accountable.crm import schemas
-from accountable.crm.rules import STAGE_NAMES
 from accountable.crm.tables import activities, contacts, deals, organizations, stage_changes
 from accountable.users import person, users
 
@@ -88,10 +87,6 @@ def _merged(activity_scope: ColumnElement[bool], change_scope: ColumnElement[boo
 
 
 def _entry(row: Any) -> schemas.TimelineEntry:
-    if row.kind == "stage_change":
-        description = f"Moved from {STAGE_NAMES[row.from_stage]} to {STAGE_NAMES[row.to_stage]}"
-    else:
-        description = row.description
     if row.deal_id is not None:
         about = schemas.About(kind="deal", id=row.deal_id, name=row.deal_name)
     else:
@@ -101,7 +96,9 @@ def _entry(row: Any) -> schemas.TimelineEntry:
         id=row.id,
         at=_as_time(row.at),
         type=row.type,
-        description=description,
+        description=row.description,
+        from_stage=row.from_stage,
+        to_stage=row.to_stage,
         follow_up_date=_as_date(row.follow_up_date),
         follow_up_done=bool(row.follow_up_done),
         about=about,

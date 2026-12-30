@@ -6,28 +6,34 @@ import { Chip } from "../components/Chip";
 import { EmptyState } from "../components/EmptyState";
 import { Icon } from "../components/Icon";
 import { LoadFailed } from "../components/LoadFailed";
-import { formatDate, formatDateTime } from "../lib/dates";
+import { useLanguage } from "../lib/language";
 import { useToday } from "../lib/useToday";
+import type { Texts } from "../texts/en";
 import { DeleteActivity } from "./forms/DeleteDialogs";
 import { EditActivity, LogActivity } from "./forms/ActivityForm";
 import { useTickFollowUp, useTimeline, type About, type RecordKind, type TimelineEntry } from "./queries";
 
-const TYPE_STYLES = {
-  call: { label: "Call", fill: "bg-sea-green text-midnight" },
-  email: { label: "Email", fill: "bg-marigold text-midnight" },
-  note: { label: "Note", fill: "bg-coral text-midnight" },
-  stage: { label: "Stage change", fill: "bg-cerulean text-white" },
+const TYPE_FILLS = {
+  call: "bg-sea-green text-midnight",
+  email: "bg-marigold text-midnight",
+  note: "bg-coral text-midnight",
+  stage: "bg-cerulean text-white",
 };
 
 export function EntryIcon({ entry }: { entry: Pick<TimelineEntry, "type"> }) {
   const name = entry.type ?? "stage";
   return (
-    <span
-      className={`inline-flex size-[30px] flex-none items-center justify-center rounded-full ${TYPE_STYLES[name].fill}`}
-    >
+    <span className={`inline-flex size-[30px] flex-none items-center justify-center rounded-full ${TYPE_FILLS[name]}`}>
       <Icon name={name} size={16} />
     </span>
   );
+}
+
+/** What an entry says: an activity's own words, or a stage change written from its two keys (G7). */
+export function entryText(entry: Pick<TimelineEntry, "description" | "from_stage" | "to_stage">, texts: Texts): string {
+  const { stages, timeline } = texts.crm;
+  if (entry.from_stage && entry.to_stage) return timeline.stageChange(stages[entry.from_stage], stages[entry.to_stage]);
+  return entry.description ?? "";
 }
 
 export function aboutPath(about: About) {
@@ -36,6 +42,8 @@ export function aboutPath(about: About) {
 
 function FollowUp({ entry, today }: { entry: TimelineEntry; today: string }) {
   const tick = useTickFollowUp();
+  const { texts, format } = useLanguage();
+  const words = texts.crm.timeline;
   if (!entry.follow_up_date) return null;
   const overdue = !entry.follow_up_done && entry.follow_up_date < today;
   return (
@@ -44,13 +52,13 @@ function FollowUp({ entry, today }: { entry: TimelineEntry; today: string }) {
         type="checkbox"
         className="tick"
         checked={entry.follow_up_done}
-        aria-label={`Mark ${entry.description} ${entry.follow_up_done ? "not done" : "done"}`}
+        aria-label={(entry.follow_up_done ? words.markNotDone : words.markDone)(entryText(entry, texts))}
         onChange={(event) => tick.mutate({ id: entry.id, done: event.target.checked })}
       />
-      <span>Follow up</span>
-      <span className="num text-muted">{formatDate(entry.follow_up_date)}</span>
-      {entry.follow_up_done && <Chip tone="quiet">Done</Chip>}
-      {overdue && <Chip tone="alert">Overdue</Chip>}
+      <span>{words.followUp}</span>
+      <span className="num text-muted">{format.date(entry.follow_up_date)}</span>
+      {entry.follow_up_done && <Chip tone="quiet">{words.done}</Chip>}
+      {overdue && <Chip tone="alert">{words.overdue}</Chip>}
     </label>
   );
 }
@@ -64,17 +72,19 @@ type EntryProps = {
 
 /** Memoized, so Show more draws only the new entries rather than every one already showing. */
 const Entry = memo(function Entry({ entry, today, onEdit, onDelete }: EntryProps) {
-  const style = TYPE_STYLES[entry.type ?? "stage"];
+  const { texts, format } = useLanguage();
+  const words = texts.crm.timeline;
+  const text = entryText(entry, texts);
   return (
     <li className="flex gap-3 py-2.5" data-testid="timeline-entry">
       <EntryIcon entry={entry} />
       <div className="min-w-0 flex-1">
-        <p className="font-medium whitespace-pre-wrap">{entry.description}</p>
+        <p className="font-medium whitespace-pre-wrap">{text}</p>
         <p className="flex flex-wrap items-center gap-x-3 text-[13px] leading-[18px] text-muted">
-          <span>{style.label}</span>
+          <span>{texts.crm.activityTypes[entry.type ?? "stage"]}</span>
           <span>
-            <span className="num text-[12px]">{formatDateTime(entry.at)}</span>
-            {entry.created_by && ` by ${entry.created_by.name}`}
+            <span className="num text-[12px]">{format.dateTime(entry.at)}</span>
+            {entry.created_by && words.by(entry.created_by.name)}
           </span>
           <Link to={aboutPath(entry.about)} className="link">
             {entry.about.name}
@@ -84,20 +94,10 @@ const Entry = memo(function Entry({ entry, today, onEdit, onDelete }: EntryProps
       </div>
       {entry.kind === "activity" && (
         <div className="flex-none whitespace-nowrap">
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={`Edit ${entry.description}`}
-            onClick={() => onEdit(entry)}
-          >
+          <button type="button" className="icon-btn" aria-label={words.edit(text)} onClick={() => onEdit(entry)}>
             <Pencil size={16} aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={`Delete ${entry.description}`}
-            onClick={() => onDelete(entry)}
-          >
+          <button type="button" className="icon-btn" aria-label={words.delete(text)} onClick={() => onDelete(entry)}>
             <Trash2 size={16} aria-hidden="true" />
           </button>
         </div>
@@ -120,18 +120,20 @@ export function Timeline({ kind, id, logTo, empty }: Props) {
   const [logging, setLogging] = useState(false);
   const [editing, setEditing] = useState<TimelineEntry | null>(null);
   const [deleting, setDeleting] = useState<TimelineEntry | null>(null);
+  const { texts } = useLanguage();
+  const words = texts.crm.timeline;
 
   // A page can repeat an entry for a moment if the list shifted before it was read.
   const all = timeline.data?.pages.flatMap((page) => page.entries) ?? [];
   const entries = [...new Map(all.map((entry) => [`${entry.kind}-${entry.id}`, entry])).values()];
 
   return (
-    <section aria-label="Timeline" className="panel px-[18px] py-4">
+    <section aria-label={words.title} className="panel px-[18px] py-4">
       <div className="flex items-center justify-between gap-3">
-        <h2>Timeline</h2>
+        <h2>{words.title}</h2>
         {logTo && (
           <button type="button" className="btn btn-primary" onClick={() => setLogging(true)}>
-            Log activity
+            {words.logActivity}
           </button>
         )}
       </div>
@@ -159,7 +161,7 @@ export function Timeline({ kind, id, logTo, empty }: Props) {
         <div className="mt-2 flex flex-col items-center gap-1.5">
           {timeline.isFetchNextPageError && (
             <p role="alert" className="text-[13px] leading-[18px] text-muted">
-              Couldn't load more.
+              {words.loadMoreFailed}
             </p>
           )}
           <button
@@ -168,7 +170,7 @@ export function Timeline({ kind, id, logTo, empty }: Props) {
             disabled={timeline.isFetchingNextPage}
             onClick={() => timeline.fetchNextPage()}
           >
-            Show more
+            {words.showMore}
           </button>
         </div>
       )}
@@ -176,7 +178,7 @@ export function Timeline({ kind, id, logTo, empty }: Props) {
       {logging && logTo && <LogActivity link={logTo} onClose={() => setLogging(false)} />}
       {editing && <EditActivity entry={editing} onClose={() => setEditing(null)} />}
       {deleting && (
-        <DeleteActivity id={deleting.id} description={deleting.description} onClose={() => setDeleting(null)} />
+        <DeleteActivity id={deleting.id} description={entryText(deleting, texts)} onClose={() => setDeleting(null)} />
       )}
     </section>
   );

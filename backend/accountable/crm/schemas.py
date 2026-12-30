@@ -404,7 +404,9 @@ class TimelineEntry(BaseModel):
     id: int
     at: UtcTime
     type: str | None
-    description: str
+    description: str | None
+    from_stage: str | None
+    to_stage: str | None
     follow_up_date: date | None
     follow_up_done: bool
     about: About
@@ -421,7 +423,6 @@ class Timeline(BaseModel):
 
 class MonthFigures(BaseModel):
     month: str
-    label: str
     revenue: int
     deals: int
 

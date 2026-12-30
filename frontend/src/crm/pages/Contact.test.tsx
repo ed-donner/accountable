@@ -45,6 +45,8 @@ const CALL: TimelineEntry = {
   at: "2026-10-30T15:20:00Z",
   type: "call",
   description: "Talked through the renewal",
+  from_stage: null,
+  to_stage: null,
   follow_up_date: null,
   follow_up_done: false,
   about: { kind: "contact", id: 11, name: "Sam Carter" },

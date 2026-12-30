@@ -1,14 +1,19 @@
 import { Link } from "react-router";
 
+import { useLanguage } from "../lib/language";
 import { PageHeader } from "./PageHeader";
 
-export function MissingRecord({ word, to, section }: { word: string; to: string; section: string }) {
+type Missing = "page" | "organization" | "contact" | "deal";
+
+/** What's missing, and the section to go back to. A missing page goes back to the Dashboard (N4). */
+export function MissingRecord({ kind, to }: { kind: Missing; to: string }) {
+  const { texts } = useLanguage();
   return (
     <>
-      <PageHeader title={`This ${word} no longer exists`} />
+      <PageHeader title={texts.shell.missing[kind]} />
       <div className="px-6">
         <Link to={to} className="link">
-          Back to {section}
+          {texts.shell.backTo[kind]}
         </Link>
       </div>
     </>

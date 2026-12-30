@@ -98,10 +98,11 @@ def test_the_twelve_month_series_covers_the_current_month_with_gaps_as_zero(api,
     month_keys = [item["month"] for item in body["months"]]
     assert month_keys[0] == "2025-11"
     assert month_keys[-1] == "2026-10"
-    assert [item["label"] for item in body["months"]][:3] == ["Nov", "Dec", "Jan"]
+    assert month_keys[:3] == ["2025-11", "2025-12", "2026-01"]
+    assert all("label" not in item for item in body["months"])
     assert month(body, "2026-10")["revenue"] == 10
     assert month(body, "2025-11")["revenue"] == 20
-    assert month(body, "2026-05") == {"month": "2026-05", "label": "May", "revenue": 0, "deals": 0}
+    assert month(body, "2026-05") == {"month": "2026-05", "revenue": 0, "deals": 0}
     assert sum(item["revenue"] for item in body["months"]) == 30
 
 
@@ -189,7 +190,8 @@ def test_recent_activity_includes_stage_changes(api, make):
     api.post(f"/api/deals/{deal}/move", json={"stage": "qualified"})
 
     recent = dashboard(api)["recent"]
-    assert [entry["description"] for entry in recent] == ["Moved from New to Qualified", "Earlier"]
+    assert [entry["description"] for entry in recent] == [None, "Earlier"]
+    assert (recent[0]["from_stage"], recent[0]["to_stage"]) == ("new", "qualified")
 
 
 def test_recent_activity_leaves_out_future_entries(api, make):

@@ -3,8 +3,9 @@ import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { LanguageProvider } from "../lib/language";
 import { queryDefaults } from "../lib/queryDefaults";
-import { mockApi, user } from "../test-utils";
+import { inGerman, mockApi, user } from "../test-utils";
 import { Shell } from "./Shell";
 
 const SECTIONS = ["Dashboard", "Organizations", "Contacts", "Deals", "Pipeline"];
@@ -21,20 +22,22 @@ afterEach(() => {
 /** The shell around a page per section, opened at one address. */
 function openAt(path: string) {
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: queryDefaults })}>
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route element={<Shell search={<input aria-label="The search box" />} />}>
-            <Route path="/" element={<p>The dashboard page</p>} />
-            <Route path="/organizations" element={<p>The organizations page</p>} />
-            <Route path="/contacts" element={<p>The contacts page</p>} />
-            <Route path="/deals" element={<p>The deals page</p>} />
-            <Route path="/deals/:id" element={<p>One deal's page</p>} />
-            <Route path="/pipeline" element={<p>The pipeline page</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    </QueryClientProvider>,
+    <LanguageProvider>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: queryDefaults })}>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route element={<Shell search={<input aria-label="The search box" />} />}>
+              <Route path="/" element={<p>The dashboard page</p>} />
+              <Route path="/organizations" element={<p>The organizations page</p>} />
+              <Route path="/contacts" element={<p>The contacts page</p>} />
+              <Route path="/deals" element={<p>The deals page</p>} />
+              <Route path="/deals/:id" element={<p>One deal's page</p>} />
+              <Route path="/pipeline" element={<p>The pipeline page</p>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    </LanguageProvider>,
   );
 }
 
@@ -76,6 +79,21 @@ describe("the top bar", () => {
     openAt("/");
     expect(screen.getByText("Accountable")).toBeTruthy();
     expect(screen.getByText("Oct 31, 2026")).toBeTruthy();
+  });
+
+  it("names the sections and writes today's date in German, with German chosen", () => {
+    inGerman();
+    openAt("/");
+    const links = within(screen.getByRole("navigation", { name: "Bereiche" })).getAllByRole("link");
+    expect(links.map((link) => link.textContent)).toEqual([
+      "Dashboard",
+      "Organisationen",
+      "Kontakte",
+      "Deals",
+      "Pipeline",
+    ]);
+    expect(screen.getByText("31.10.2026")).toBeTruthy();
+    expect(screen.getByText("Accountable")).toBeTruthy();
   });
 
   it("marks the Dashboard as the section you're in on the Dashboard only", () => {

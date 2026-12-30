@@ -1,16 +1,8 @@
+import type { Texts } from "../texts/en";
 import type { Deal, Meta, MoveResult, Stage } from "./queries";
 
 export const STAGES: Stage[] = ["new", "qualified", "proposal", "negotiation", "won", "lost"];
 export const OPEN_STAGES: Stage[] = ["new", "qualified", "proposal", "negotiation"];
-
-export const STAGE_NAMES: Record<Stage, string> = {
-  new: "New",
-  qualified: "Qualified",
-  proposal: "Proposal",
-  negotiation: "Negotiation",
-  won: "Won",
-  lost: "Lost",
-};
 
 export function isOpen(stage: Stage): boolean {
   return OPEN_STAGES.includes(stage);
@@ -69,11 +61,11 @@ export function slideSteps(index: number, draggedIndex: number, place: number | 
 export type Move = { dealId: number; stage: Stage; beforeDealId: number | null };
 
 /** What else a move changed, for a drop on Won or Lost. Null for any other move. */
-export function moveMessage({ deal, changes }: MoveResult): string | null {
-  if (changes.close_date === null) return null;
-  const parts = [`Marked as ${STAGE_NAMES[deal.stage]}.`, "Close date set to today."];
-  if (changes.new_customer) parts.push(`${changes.new_customer} is now a customer.`);
-  return parts.join(" ");
+export function moveMessage({ deal, changes }: MoveResult, texts: Texts): string | null {
+  if (changes.close_date === null || (deal.stage !== "won" && deal.stage !== "lost")) return null;
+  const words = texts.crm.pipeline;
+  const marked = words.moved[deal.stage];
+  return changes.new_customer ? `${marked} ${words.nowCustomer(changes.new_customer)}` : marked;
 }
 
 /**

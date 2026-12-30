@@ -162,7 +162,7 @@ describe("signing in", () => {
     const error = await act(() => failure("/deals"));
 
     expect(error.kind).toBe("signed-out");
-    expect(result.current).toEqual({ status: "signed-out", message: "Your session has ended. Sign in again." });
+    expect(result.current).toEqual({ status: "signed-out", message: "session-ended" });
     expect(localStorage.getItem(SESSION_KEY)).toBeNull();
   });
 

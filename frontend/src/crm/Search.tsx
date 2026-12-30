@@ -6,6 +6,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { useNavigate } from "react-router";
 
 import { ApiError, api } from "../lib/api";
+import { useLanguage } from "../lib/language";
+import type { Texts } from "../texts/en";
 import type { RecordKind, Stage } from "./queries";
 import { StageChip } from "./StageChip";
 
@@ -13,7 +15,6 @@ import { StageChip } from "./StageChip";
 export const PAUSE_MS = 150;
 const SHOWN = 5;
 const LONGEST = 100;
-const LABEL = "Search organizations, contacts and deals";
 
 type Group<T> = { count: number; results: T[] };
 export type SearchResults = {
@@ -26,25 +27,22 @@ export type SearchResults = {
 type Found = { text: string; results: SearchResults };
 
 type Result = { id: number; name: string; detail: string | null; stage?: Stage };
-type ShownGroup = { kind: RecordKind; heading: string; count: number; results: Result[] };
+type ShownGroup = { kind: RecordKind; count: number; results: Result[] };
 
 function groupsOf({ organizations, contacts, deals }: SearchResults): ShownGroup[] {
   const groups: ShownGroup[] = [
     {
       kind: "organizations",
-      heading: "Organizations",
       count: organizations.count,
       results: organizations.results.map(({ id, name, industry }) => ({ id, name, detail: industry })),
     },
     {
       kind: "contacts",
-      heading: "Contacts",
       count: contacts.count,
       results: contacts.results.map(({ id, name, organization_name }) => ({ id, name, detail: organization_name })),
     },
     {
       kind: "deals",
-      heading: "Deals",
       count: deals.count,
       results: deals.results.map(({ id, name, stage, organization_name }) => ({
         id,
@@ -93,9 +91,11 @@ const HEADING =
   "[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-[13px] [&_[cmdk-group-heading]]:leading-[18px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted";
 
 function ResultGroup({ group, text, onOpen }: { group: ShownGroup; text: string; onOpen: (path: string) => void }) {
-  const { kind, heading, count, results } = group;
+  const { kind, count, results } = group;
+  const { texts } = useLanguage();
+  const words = texts.crm.search;
   return (
-    <Command.Group heading={heading} className={`mt-1.5 first:mt-0 ${HEADING}`}>
+    <Command.Group heading={words.headings[kind]} className={`mt-1.5 first:mt-0 ${HEADING}`}>
       {results.map((result) => (
         <Command.Item
           key={result.id}
@@ -118,7 +118,7 @@ function ResultGroup({ group, text, onOpen }: { group: ShownGroup; text: string;
           onSelect={() => onOpen(`/${kind}?${new URLSearchParams({ q: text })}`)}
           className={`${ROW} h-9 text-[13px] font-semibold`}
         >
-          See all {count} {kind}
+          {words.seeAll[kind](count)}
         </Command.Item>
       )}
     </Command.Group>
@@ -133,16 +133,18 @@ function Message({ children }: { children: string }) {
   );
 }
 
-function Results({ found, failed, onOpen }: { found?: Found; failed: boolean; onOpen: (path: string) => void }) {
-  if (failed) return <Message>Couldn't search. Try again.</Message>;
+type ResultsProps = { found?: Found; failed: boolean; words: Texts["crm"]["search"]; onOpen: (path: string) => void };
+
+function Results({ found, failed, words, onOpen }: ResultsProps) {
+  if (failed) return <Message>{words.failed}</Message>;
   if (!found) return null;
   const groups = groupsOf(found.results);
   if (groups.length === 0) {
-    return <Message>{`No organizations, contacts or deals match "${found.text}".`}</Message>;
+    return <Message>{words.noMatch(found.text)}</Message>;
   }
   return (
     <Command.List
-      label="Search results"
+      label={words.results}
       className="max-h-[calc(var(--radix-popover-content-available-height)-12px)] overflow-y-auto"
     >
       {groups.map((group) => (
@@ -167,6 +169,8 @@ export function Search() {
   const [wanted, setWanted] = useState("");
   const [open, setOpen] = useState(false);
   const search = useFound(wanted);
+  const { texts } = useLanguage();
+  const words = texts.crm.search;
 
   // While the next search loads, the last results stay, so the list doesn't blink at
   // every pause. Clearing the box drops them, so a new search never starts from them.
@@ -221,7 +225,7 @@ export function Search() {
   }, [showing]);
 
   return (
-    <Command shouldFilter={false} label={LABEL}>
+    <Command shouldFilter={false} label={words.label}>
       <Popover.Root open={showing} onOpenChange={setOpen}>
         <Popover.Anchor asChild>
           <div ref={box} className="relative w-[240px]">
@@ -233,7 +237,7 @@ export function Search() {
               onKeyDown={onKeyDown}
               onClick={reopen}
               maxLength={LONGEST}
-              placeholder="Search"
+              placeholder={words.placeholder}
               className="input h-9 pl-9"
             />
           </div>
@@ -252,7 +256,7 @@ export function Search() {
             onMouseDown={(event) => event.preventDefault()}
             className="z-50 w-[420px] rounded-card bg-raised p-1.5 shadow-(--shadow-popover)"
           >
-            <Results found={shown} failed={failed} onOpen={openPage} />
+            <Results found={shown} failed={failed} words={words} onOpen={openPage} />
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>

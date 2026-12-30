@@ -49,7 +49,7 @@ function show(rows: Row[] | undefined, address = "/", extra = {}) {
   render(
     <MemoryRouter initialEntries={[address]}>
       <DataTable
-        noun="thing"
+        kind="organizations"
         rows={rows}
         columns={COLUMNS}
         defaultSort={{ id: "name", desc: false }}
@@ -106,7 +106,7 @@ describe("search", () => {
 
   it("says when nothing matches and offers to clear it", async () => {
     show(ROWS, "/?q=zzz");
-    expect(screen.getByText("No things match.")).toBeTruthy();
+    expect(screen.getByText("No organizations match.")).toBeTruthy();
     await user().click(screen.getByRole("button", { name: "Clear search" }));
     expect(names()).toHaveLength(3);
     expect(address()).toBe("");
@@ -203,7 +203,7 @@ describe("an address past the end", () => {
     const element = (current: Row[] | undefined) => (
       <MemoryRouter initialEntries={[start]}>
         <DataTable
-          noun="thing"
+          kind="organizations"
           rows={current}
           columns={COLUMNS}
           defaultSort={{ id: "name", desc: false }}
@@ -257,7 +257,7 @@ describe("an address past the end", () => {
   it("invites the first record once every row is gone", async () => {
     const { update } = table(many(51), "/?page=2");
     update([]);
-    expect(await screen.findByText("No things yet. Add the first one.")).toBeTruthy();
+    expect(await screen.findByText("No organizations yet. Add the first one.")).toBeTruthy();
     await waitFor(() => expect(address()).toBe(""));
   });
 
@@ -299,7 +299,7 @@ describe("a failed read", () => {
 
   it("doesn't invite a first record, as if the table were empty", () => {
     show(undefined, "/", { error: new ApiError("server", "Something went wrong.") });
-    expect(screen.queryByText("No things yet. Add the first one.")).toBeNull();
+    expect(screen.queryByText("No organizations yet. Add the first one.")).toBeNull();
   });
 
   it("leaves a lost connection to the message across the top", () => {
@@ -395,14 +395,14 @@ describe("changes that land before the table has redrawn", () => {
 describe("empty and loading", () => {
   it("invites the first record", async () => {
     const { onAdd } = show([]);
-    expect(screen.getByText("No things yet. Add the first one.")).toBeTruthy();
-    await user().click(screen.getByRole("button", { name: "Add thing" }));
+    expect(screen.getByText("No organizations yet. Add the first one.")).toBeTruthy();
+    await user().click(screen.getByRole("button", { name: "Add organization" }));
     expect(onAdd).toHaveBeenCalled();
   });
 
   it("doesn't invite a first record while loading", () => {
     show(undefined);
-    expect(screen.queryByText("No things yet. Add the first one.")).toBeNull();
+    expect(screen.queryByText("No organizations yet. Add the first one.")).toBeNull();
   });
 
   it("offers to clear a filter that leaves nothing", () => {

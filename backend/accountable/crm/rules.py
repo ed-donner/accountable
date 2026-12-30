@@ -18,7 +18,6 @@ STAGES = ["new", "qualified", "proposal", "negotiation", "won", "lost"]
 OPEN_STAGES = STAGES[:4]
 CLOSED_STAGES = STAGES[4:]
 
-STAGE_NAMES = {stage: stage.capitalize() for stage in STAGES}
 
 USUAL_PROBABILITY = {
     "new": 5,

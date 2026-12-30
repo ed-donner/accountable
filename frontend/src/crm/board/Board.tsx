@@ -16,6 +16,7 @@ import {
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
+import { useLanguage } from "../../lib/language";
 import { STAGES, columns as toColumns, type Move } from "../deals";
 import type { Deal, Stage } from "../queries";
 import { Column } from "./Column";
@@ -338,6 +339,7 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
   }, [landedId]);
 
   const activeDeal = draggingId === null ? undefined : deals.find((deal) => deal.id === draggingId);
+  const { texts } = useLanguage();
 
   return (
     <DndContext
@@ -350,8 +352,7 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
       onDragCancel={finish}
     >
       <p id="board-instructions" className="sr-only">
-        Press Space to pick up a deal, use the arrow keys to move it, and press Space to drop it. Press Enter to open
-        it.
+        {texts.crm.pipeline.instructions}
       </p>
       <Columns
         columns={columns}

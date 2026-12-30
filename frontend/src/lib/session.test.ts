@@ -110,10 +110,10 @@ describe("the local copy", () => {
     const session = await load();
     const { result } = renderHook(session.useSession);
 
-    act(() => session.endSession(session.SESSION_ENDED));
-    act(() => session.endSession("Something else"));
+    act(() => session.endSession("session-ended"));
+    act(() => session.endSession("too-many-tries"));
 
-    expect(result.current).toEqual({ status: "signed-out", message: "Your session has ended. Sign in again." });
+    expect(result.current).toEqual({ status: "signed-out", message: "session-ended" });
     expect(localStorage.getItem(session.SESSION_KEY)).toBeNull();
   });
 
@@ -216,17 +216,17 @@ describe("the shared app", () => {
 
   it("says when the email and password don't match", async () => {
     const message = await signInFails(new AuthApiError("Invalid login credentials", 400, "invalid_credentials"));
-    expect(message).toBe("That email and password don't match.");
+    expect(message).toBe("wrong-details");
   });
 
   it("says when Supabase can't be reached", async () => {
     const message = await signInFails(new AuthRetryableFetchError("Failed to fetch", 0));
-    expect(message).toBe("Can't reach the sign-in service. Check your internet connection.");
+    expect(message).toBe("no-sign-in-service");
   });
 
   it("says when Supabase is refusing tries for a while", async () => {
     const message = await signInFails(new AuthApiError("Request rate limit reached", 429, "over_request_rate_limit"));
-    expect(message).toBe("Too many tries. Wait a minute and try again.");
+    expect(message).toBe("too-many-tries");
   });
 
   it("says the session has ended when Supabase ends it", async () => {
@@ -236,7 +236,7 @@ describe("the shared app", () => {
 
     act(() => supabase.end());
 
-    expect(result.current).toEqual({ status: "signed-out", message: "Your session has ended. Sign in again." });
+    expect(result.current).toEqual({ status: "signed-out", message: "session-ended" });
   });
 
   it("signs out of this browser only, with no message", async () => {
@@ -258,10 +258,10 @@ describe("the shared app", () => {
     const { result } = renderHook(session.useSession);
     act(() => supabase.load({ access_token: "supabase-token" }));
 
-    act(() => session.endSession(session.SESSION_ENDED));
+    act(() => session.endSession("session-ended"));
 
     expect(signOut).toHaveBeenCalledWith({ scope: "local" });
-    expect(result.current).toEqual({ status: "signed-out", message: "Your session has ended. Sign in again." });
+    expect(result.current).toEqual({ status: "signed-out", message: "session-ended" });
     expect(await session.currentToken()).toBeNull();
   });
 });

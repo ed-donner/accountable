@@ -85,14 +85,16 @@ backend/accountable/
     sample_data.py                sample records and the made-up teammates, dated from a given day
     routers/                      meta, organizations, contacts, deals, activities, dashboard, search
 backend/tests/
-frontend/index.html               the page, with a short script that applies the saved theme before anything draws
+frontend/index.html               the page, with a short script that applies the saved theme and the saved language
+                                  before anything draws
 frontend/src/
   main.tsx, App.tsx, styles.css   styles.css holds every color, as light and dark tokens
   test-utils.tsx, test-setup.ts   the unit tests' helpers, and test-supabase.ts, which stands in for Supabase's client
   texts/                          every text on screen, one file per language with the same keys, en.ts and de.ts (G9)
   lib/                            fetch client, session, query defaults, money and date formatting, useToday, validation,
                                   the saved theme, and language.ts, the saved language with its texts and formatters
-  components/                     Shell, SignIn, UserMenu, DataTable, RecordPicker, ConfirmDelete, LoadFailed, Chip and others
+  components/                     Shell, SignIn, UserMenu, LanguagePicker, DataTable, RecordPicker, ConfirmDelete, LoadFailed,
+                                  Chip and others
   crm/
     queries.ts, deals.ts, Timeline.tsx, Search.tsx and others
     forms/                        organization, contact, deal and activity forms

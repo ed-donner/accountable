@@ -92,7 +92,8 @@ test.describe("signed out", () => {
   test("the screen lists the four made-up teammates", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByText("This is a local copy with made-up data. Choose who to sign in as.")).toBeVisible();
-    const buttons = page.getByRole("main").getByRole("button");
+    // The teammates are listed below the language picker.
+    const buttons = page.getByRole("main").getByRole("list").getByRole("button");
     await expect(buttons).toHaveCount(4);
 
     for (const { name, email, initials } of TEAMMATES) {

@@ -141,7 +141,7 @@ All routes are under `/api` and use JSON. Every route needs a valid token in the
 | `POST /activities` | Add, with `contact_id` or `deal_id` |
 | `PATCH /activities/{id}` | Edit, including marking a follow-up done |
 | `DELETE /activities/{id}` | Delete |
-| `GET /dashboard` | Everything on the dashboard, in one reply |
+| `GET /dashboard` | Everything on the dashboard, in one reply. Each of the twelve months is sent as `month`, such as `2026-10`, with its figures and no label, and the frontend names it in the chosen language (G8) |
 | `GET /search?q=` | Up to 5 organizations, contacts and deals whose names hold `q`, with a count for each kind (K1 to K5). `q` is 1 to 100 characters once the spaces at its ends are gone. |
 
 The local copy also has these two, which need no token and which the shared app doesn't have (U16):

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
 
+import { LANGUAGE_KEY, LanguageProvider, useLanguage } from "./lib/language";
 import { queryDefaults } from "./lib/queryDefaults";
 import { STAGES } from "./crm/deals";
 import type { Stage } from "./crm/queries";
@@ -12,12 +13,12 @@ import { SESSION_KEY } from "./lib/session";
 
 export const META = {
   stages: [
-    { key: "new", name: "New", probability: 5, open: true },
-    { key: "qualified", name: "Qualified", probability: 20, open: true },
-    { key: "proposal", name: "Proposal", probability: 40, open: true },
-    { key: "negotiation", name: "Negotiation", probability: 70, open: true },
-    { key: "won", name: "Won", probability: 100, open: false },
-    { key: "lost", name: "Lost", probability: 0, open: false },
+    { key: "new", probability: 5, open: true },
+    { key: "qualified", probability: 20, open: true },
+    { key: "proposal", probability: 40, open: true },
+    { key: "negotiation", probability: 70, open: true },
+    { key: "won", probability: 100, open: false },
+    { key: "lost", probability: 0, open: false },
   ],
   statuses: ["lead", "qualified", "customer"],
   activity_types: ["note", "call", "email"],
@@ -64,11 +65,33 @@ export function startSignedIn(token = "test-token") {
 export function renderApp(ui: ReactNode) {
   const client = new QueryClient({ defaultOptions: queryDefaults });
   const view = render(
-    <QueryClientProvider client={client}>
-      <MemoryRouter>{ui}</MemoryRouter>
-    </QueryClientProvider>,
+    <LanguageProvider>
+      <QueryClientProvider client={client}>
+        <MemoryRouter>{ui}</MemoryRouter>
+      </QueryClientProvider>
+    </LanguageProvider>,
   );
   return { ...view, client };
+}
+
+/** Starts the test in German, as if it had been chosen in this browser before. test-setup.ts clears it. */
+export function inGerman() {
+  localStorage.setItem(LANGUAGE_KEY, "de");
+}
+
+/** A button for each language, to switch with something on screen, the way the menu does. */
+export function LanguageSwitch() {
+  const { setLanguage } = useLanguage();
+  return (
+    <>
+      <button type="button" onClick={() => setLanguage("en")}>
+        Switch to English
+      </button>
+      <button type="button" onClick={() => setLanguage("de")}>
+        Switch to German
+      </button>
+    </>
+  );
 }
 
 export function user() {

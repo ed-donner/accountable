@@ -1,6 +1,5 @@
 import { Chip, type ChipTone } from "../components/Chip";
-import { capitalize } from "../lib/words";
-import { STAGE_NAMES } from "./deals";
+import { useLanguage } from "../lib/language";
 import type { Stage, Status } from "./queries";
 
 const STAGE_TONES: Record<Stage, ChipTone> = {
@@ -19,9 +18,11 @@ const STATUS_TONES: Record<Status, ChipTone> = {
 };
 
 export function StageChip({ stage }: { stage: Stage }) {
-  return <Chip tone={STAGE_TONES[stage]}>{STAGE_NAMES[stage]}</Chip>;
+  const { texts } = useLanguage();
+  return <Chip tone={STAGE_TONES[stage]}>{texts.crm.stages[stage]}</Chip>;
 }
 
 export function StatusChip({ status }: { status: Status }) {
-  return <Chip tone={STATUS_TONES[status]}>{capitalize(status)}</Chip>;
+  const { texts } = useLanguage();
+  return <Chip tone={STATUS_TONES[status]}>{texts.crm.statuses[status]}</Chip>;
 }

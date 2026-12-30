@@ -11,6 +11,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { api } from "../lib/api";
+import { useLanguage } from "../lib/language";
 import { todayIso } from "../lib/dates";
 import { isSharedApp } from "../lib/session";
 import { useToday } from "../lib/useToday";
@@ -21,7 +22,7 @@ export type Status = "lead" | "qualified" | "customer";
 export type ActivityType = "note" | "call" | "email";
 
 export type Meta = {
-  stages: { key: Stage; name: string; probability: number; open: boolean }[];
+  stages: { key: Stage; probability: number; open: boolean }[];
   statuses: Status[];
   activity_types: ActivityType[];
 };
@@ -91,7 +92,10 @@ export type TimelineEntry = {
   id: number;
   at: string;
   type: ActivityType | null;
-  description: string;
+  /** An activity's own words. Null for a stage change, which the frontend writes from its two keys (G7). */
+  description: string | null;
+  from_stage: Stage | null;
+  to_stage: Stage | null;
   follow_up_date: string | null;
   follow_up_done: boolean;
   about: About;
@@ -125,7 +129,7 @@ export type Dashboard = {
   open_deals: number;
   expected_revenue: number;
   expected_share: number;
-  months: { month: string; label: string; revenue: number; deals: number }[];
+  months: { month: string; revenue: number; deals: number }[];
   band: { stage: Stage; value: number; count: number }[];
   funnel: { stage: Stage; value: number; carried: number | null }[];
   follow_ups: { overdue: number; upcoming: number; items: FollowUp[] };
@@ -309,6 +313,7 @@ const confirmedDeals = new WeakMap<QueryClient, Deal[]>();
 export function useMoveDeal() {
   const client = useQueryClient();
   const meta = useMeta();
+  const { texts } = useLanguage();
 
   const place = (deals: Deal[], move: Move) => applyMove(deals, move, meta.data?.stages ?? [], todayIso());
 
@@ -350,13 +355,13 @@ export function useMoveDeal() {
         confirmedDeals.set(client, landed);
         show(landed, move);
       }
-      const message = moveMessage(result);
+      const message = moveMessage(result, texts);
       if (message) toast.success(message);
     },
     onError: (_error, move) => {
       const confirmed = confirmedDeals.get(client);
       if (confirmed) show(confirmed, move);
-      toast.error("Couldn't move that deal, so it's back where it was.");
+      toast.error(texts.errors.moveFailed);
     },
     onSettled: () => {
       if (client.isMutating({ mutationKey: MOVE_KEY }) !== 1) return;
@@ -367,11 +372,6 @@ export function useMoveDeal() {
 }
 
 const TICK_KEY = ["tick-follow-up"];
-
-/** The shared app is reached over the internet, and the local copy runs on this computer (N5). */
-const TICK_FAILED = isSharedApp
-  ? "Couldn't save that. Check your internet connection."
-  : "Couldn't save that. Check that Accountable is still running.";
 
 const timelines = { predicate: (query: Query) => query.queryKey[2] === "timeline" };
 
@@ -411,6 +411,9 @@ function byDueDate(a: FollowUp, b: FollowUp) {
  */
 export function useTickFollowUp() {
   const client = useQueryClient();
+  const { texts } = useLanguage();
+  // The shared app is reached over the internet, and the local copy runs on this computer (N5).
+  const failed = texts.errors.saveFailed[isSharedApp ? "shared" : "local"];
   return useMutation({
     mutationKey: TICK_KEY,
     scope: { id: "follow-up-ticks" },
@@ -428,7 +431,7 @@ export function useTickFollowUp() {
       setTicked(client, id, !done);
       const followUp = context?.followUp;
       if (followUp) setFollowUps(client, (items) => [...items, followUp].sort(byDueDate));
-      toast.error(TICK_FAILED);
+      toast.error(failed);
     },
     onSettled: () => {
       if (client.isMutating({ mutationKey: TICK_KEY }) === 1) return client.invalidateQueries();

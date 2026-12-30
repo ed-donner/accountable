@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { toast } from "sonner";
 import { describe, expect, it, vi } from "vitest";
 
-import { META, mockApi, renderApp, user } from "../../test-utils";
+import { META, inGerman, mockApi, renderApp, user } from "../../test-utils";
 import type { ContactDetail, Deal, OrganizationDetail, TimelineEntry } from "../queries";
 import { EditActivity, LogActivity } from "./ActivityForm";
 import { ContactForm } from "./ContactForm";
@@ -63,6 +63,8 @@ const ENTRY: TimelineEntry = {
   at: "2026-10-30T15:20:00Z",
   type: "call",
   description: "Called them",
+  from_stage: null,
+  to_stage: null,
   follow_up_date: "2026-11-20",
   follow_up_done: true,
   about: { kind: "deal", id: 5, name: "Annual support" },
@@ -236,6 +238,52 @@ describe("the contact form", () => {
 
     expect(box("Name").value).toBe("Typed name");
     expect(box("Email").value).toBe("typed@example.com");
+  });
+});
+
+describe("in German", () => {
+  it("shows the form's own German text beside a field the backend refused", async () => {
+    inGerman();
+    mockApi({
+      "POST /organizations": () => ({
+        status: 422,
+        body: {
+          detail: "Check the form.",
+          fields: { website: "Enter a website address, such as https://example.com" },
+        },
+      }),
+    });
+    renderApp(<OrganizationForm onClose={vi.fn()} />);
+    await user().type(box("Name"), "Acme");
+    await user().type(box("Website"), "acme.example");
+    await user().click(screen.getByRole("button", { name: "Organisation speichern" }));
+
+    expect(await screen.findByText("Gib eine Website-Adresse ein, zum Beispiel https://example.com")).toBeTruthy();
+    expect(screen.queryByText(/Enter a website/)).toBeNull();
+  });
+
+  it("shows the general German error for a field it doesn't know, never the backend's English", async () => {
+    inGerman();
+    const failure = vi.spyOn(toast, "error");
+    mockApi({
+      "POST /activities": () => ({
+        status: 422,
+        body: { detail: "Check the form.", fields: { body: "Check this field" } },
+      }),
+    });
+    renderApp(<LogActivity link={{ deal_id: 5 }} onClose={vi.fn()} />);
+    await user().type(await screen.findByLabelText("Beschreibung"), "Angerufen");
+    await user().click(screen.getByRole("button", { name: "Aktivität speichern" }));
+
+    await waitFor(() => expect(failure).toHaveBeenCalledWith("Prüfe das Formular."));
+  });
+
+  it("writes its own field errors in German", async () => {
+    inGerman();
+    mockApi({});
+    renderApp(<OrganizationForm onClose={vi.fn()} />);
+    await user().click(screen.getByRole("button", { name: "Organisation speichern" }));
+    expect(await screen.findByText("Gib einen Namen ein")).toBeTruthy();
   });
 });
 

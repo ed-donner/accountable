@@ -10,7 +10,7 @@ import {
   type BarShapeProps,
 } from "recharts";
 
-import { plural } from "../../lib/words";
+import { useLanguage } from "../../lib/language";
 import type { Dashboard } from "../queries";
 import { ChartTooltip } from "./ChartTooltip";
 import { useSize } from "./geometry";
@@ -31,16 +31,24 @@ function steps(highest: number): number[] {
 type TipProps = { active?: boolean; payload?: { payload: Month }[]; months: Dashboard["months"] };
 
 function Tip({ active, payload, months }: TipProps) {
+  const { texts, format } = useLanguage();
   const month = payload?.[0]?.payload;
   if (!active || !month) return null;
   const current = month.month === months[months.length - 1].month;
-  return <ChartTooltip value={plural(month.deals, "deal")} label={current ? `${month.label} so far` : month.label} />;
+  const name = format.monthShort(month.month);
+  return (
+    <ChartTooltip
+      value={texts.crm.charts.deals(month.deals)}
+      label={current ? texts.crm.charts.monthSoFar(name) : name}
+    />
+  );
 }
 
 type LabelProps = { y?: number | string; index?: number };
 
 export function DealsWonChart({ months }: { months: Dashboard["months"] }) {
   const { ref, size } = useSize();
+  const { texts, format } = useLanguage();
   const last = months.length - 1;
   const ticks = steps(Math.max(...months.map((month) => month.deals)));
 
@@ -53,18 +61,13 @@ export function DealsWonChart({ months }: { months: Dashboard["months"] }) {
         textAnchor="end"
         style={{ ...AXIS_TEXT, fill: "var(--color-ink)", fontWeight: 500 }}
       >
-        so far
+        {texts.crm.charts.soFar}
       </text>
     );
   }
 
   return (
-    <div
-      ref={ref}
-      role="img"
-      aria-label={`Deals won per month for the last 12 months, with ${months[last].deals} so far this month`}
-      className="min-h-0 flex-1"
-    >
+    <div ref={ref} role="img" aria-label={texts.crm.charts.dealsWon(months[last].deals)} className="min-h-0 flex-1">
       {size.width > 0 && size.height > 0 && (
         <BarChart
           width={size.width}
@@ -75,8 +78,9 @@ export function DealsWonChart({ months }: { months: Dashboard["months"] }) {
         >
           <CartesianGrid vertical={false} stroke="var(--color-grid)" horizontalValues={ticks} />
           <XAxis
-            dataKey="label"
-            ticks={months.filter((_month, index) => (last - index) % 2 === 0).map((month) => month.label)}
+            dataKey="month"
+            ticks={months.filter((_month, index) => (last - index) % 2 === 0).map((month) => month.month)}
+            tickFormatter={(month: string) => format.monthShort(month)}
             interval={0}
             axisLine={false}
             tickLine={false}

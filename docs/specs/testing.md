@@ -89,7 +89,7 @@ Every test runs as the local copy, on SQLite. The checks never read `.env`, and 
 | Dashboard figures | H1 to H8, S1 | `e2e/dashboard.spec.ts` |
 | Five answers, two clicks | H9 | `e2e/problem.spec.ts`, then by hand, below |
 | The menu and the theme | N7, L1 to L4 | `e2e/menu.spec.ts`, `frontend/src/lib/theme.test.ts`, `frontend/src/components/UserMenu.test.tsx` |
-| The language | G1 to G10 | `e2e/language.spec.ts`, which starts with no saved choice, sees English, switches to German in the menu and on the sign-in screen, and finds the choice still there after a reload. Also `frontend/src/lib/language.test.ts`, `frontend/src/lib/money.test.ts`, `frontend/src/lib/dates.test.ts` and the type check on `texts/` |
+| The language | G1 to G10 | `e2e/language.spec.ts`, which starts with no saved choice, sees English, switches to German in the menu and on the sign-in screen, finds the choice still there after a reload and signing in again, sees a board move written in German, and switches back to English. Also `frontend/src/lib/language.test.ts`, which runs the script in `index.html` too, `frontend/src/texts/texts.test.ts`, `frontend/src/components/LanguagePicker.test.tsx`, `frontend/src/lib/money.test.ts`, `frontend/src/lib/dates.test.ts`, German cases in the Shell, UserMenu, SignIn, Timeline, Dashboard, Deals, Board, forms and server-errors tests, and the type check on `texts/` |
 | No English left in other languages | G4, G11 to G13 | By hand and with ui-check, below |
 | Signing in and out, and who added | U1, U4 to U7, U13 to U15, R6, A7, S2 | `e2e/sign-in.spec.ts`, `e2e/records.spec.ts`, `e2e/activities.spec.ts` |
 | Search | K1 to K8 | `e2e/search.spec.ts`, `backend/tests/test_search.py`, `frontend/src/crm/Search.test.tsx` |

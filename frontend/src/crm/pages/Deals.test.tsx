@@ -3,8 +3,9 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router";
 import { describe, expect, it } from "vitest";
 
+import { LanguageProvider } from "../../lib/language";
 import { queryDefaults } from "../../lib/queryDefaults";
-import { META, mockApi, user } from "../../test-utils";
+import { META, inGerman, mockApi, user } from "../../test-utils";
 import type { Deal } from "../queries";
 import { Deals } from "./Deals";
 
@@ -73,12 +74,14 @@ function Address() {
 async function showDeals(address = "/deals", routes: Record<string, unknown> = {}) {
   const calls = mockApi({ "GET /deals": DEALS, ...FORM_READS, ...routes });
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: queryDefaults })}>
-      <MemoryRouter initialEntries={[address]}>
-        <Deals />
-        <Address />
-      </MemoryRouter>
-    </QueryClientProvider>,
+    <LanguageProvider>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: queryDefaults })}>
+        <MemoryRouter initialEntries={[address]}>
+          <Deals />
+          <Address />
+        </MemoryRouter>
+      </QueryClientProvider>
+    </LanguageProvider>,
   );
   await screen.findByRole("heading", { level: 1, name: "Deals" });
   return calls;
@@ -158,6 +161,20 @@ describe("the deals table", () => {
     await showDeals();
     await user().type(await screen.findByRole("searchbox"), "propos");
     expect(await names()).toEqual(["Annual support"]);
+  });
+
+  it("finds Won deals by the label on screen, in each language (T2)", async () => {
+    await showDeals();
+    await user().type(await screen.findByRole("searchbox"), "won");
+    expect(await names()).toEqual(["Renewal"]);
+  });
+
+  it("finds Won deals by their German label with German chosen (T2)", async () => {
+    inGerman();
+    await showDeals();
+    await user().type(await screen.findByRole("searchbox", { name: "Deals durchsuchen" }), "gewonnen");
+    expect(await names()).toEqual(["Renewal"]);
+    expect(screen.getByRole("columnheader", { name: "Abschlussdatum" })).toBeTruthy();
   });
 });
 

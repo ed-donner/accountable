@@ -38,6 +38,8 @@ const EMAIL: TimelineEntry = {
   at: "2026-10-30T15:20:00Z",
   type: "email",
   description: "Sent the proposal",
+  from_stage: null,
+  to_stage: null,
   follow_up_date: null,
   follow_up_done: false,
   about: { kind: "deal", id: 5, name: "Annual support" },

@@ -19,17 +19,29 @@ export function useSize() {
 export const FUNNEL_SIDE = 196; // Room to the right for the values and percentages.
 export const FUNNEL_ROUND = 6; // Rounded corners come from a stroke this wide with rounded joins.
 const NARROWEST = 100; // Keeps a small stage wide enough for its name.
-const NARROWEST_LAST = 60; // The last stage's name is short, so it can keep narrowing.
+const NARROWEST_LAST = 60; // English names the last stage Won, which is short, so it can keep narrowing.
 const SPOUT = 0.68; // The last stage tapers this much further, to end neatly.
+// The last stage tapers into the spout, so a longer name, such as German's Gewonnen,
+// needs its top edge wider. Roughly 8.5px a letter at 14px semibold, and room either side.
+const LABEL_LETTER = 8.5;
+const LABEL_ROOM = 24;
 
-/** Each stage's top edge is as wide as the value that reached it, then one more for the spout. */
-export function funnelWidths(values: number[], width: number) {
+/** How wide the last stage's top edge has to be for its name to fit (G12). */
+function narrowestLast(name: string) {
+  return Math.max(NARROWEST_LAST, name.length * LABEL_LETTER + LABEL_ROOM);
+}
+
+/**
+ * Each stage's top edge is as wide as the value that reached it, then one more for the
+ * spout. The last stage's name decides how narrow it can get, but never past the stage above.
+ */
+export function funnelWidths(values: number[], width: number, lastName = "") {
   const room = width - FUNNEL_SIDE - FUNNEL_ROUND;
   const widest = Math.max(values[0], 1);
   const last = values.length - 1;
-  const widths = values.map((value, index) =>
-    Math.max((value / widest) * room, index === last ? NARROWEST_LAST : NARROWEST),
-  );
+  const widths = values.map((value, index) => Math.max((value / widest) * room, index === last ? 0 : NARROWEST));
+  if (last > 0) widths[last] = Math.max(widths[last], Math.min(narrowestLast(lastName), widths[last - 1]));
+  else widths[last] = Math.max(widths[last], narrowestLast(lastName));
   widths.push(widths[last] * SPOUT);
   return widths;
 }

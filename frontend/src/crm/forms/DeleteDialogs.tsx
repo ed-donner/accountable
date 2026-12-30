@@ -1,8 +1,8 @@
 import { toast } from "sonner";
 
 import { ConfirmDelete } from "../../components/ConfirmDelete";
-import { money } from "../../lib/money";
-import { plural } from "../../lib/words";
+import { errorText } from "../../lib/api";
+import { useLanguage, type LanguageContextValue } from "../../lib/language";
 import {
   useDeleteActivity,
   useDeleteImpact,
@@ -12,22 +12,23 @@ import {
   type OrganizationImpact,
 } from "../queries";
 
-const FINAL = "This can't be undone.";
-
 type Props = { id: number; name: string; onClose: () => void; onDeleted?: () => void };
 
-function useRemove(kind: "organizations" | "contacts" | "deals", word: string, { id, onClose, onDeleted }: Props) {
+type Word = "organization" | "contact" | "deal";
+
+function useRemove(kind: "organizations" | "contacts" | "deals", word: Word, { id, onClose, onDeleted }: Props) {
   const remove = useDeleteRecord(kind, id);
+  const { texts } = useLanguage();
   return {
     pending: remove.isPending,
     confirm: async () => {
       try {
         await remove.mutateAsync();
-        toast.success(`${word} deleted.`);
+        toast.success(texts.crm.delete.deleted[word]);
         onClose();
         onDeleted?.();
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Something went wrong.");
+        toast.error(errorText(error, texts.errors));
       }
     },
   };
@@ -35,16 +36,15 @@ function useRemove(kind: "organizations" | "contacts" | "deals", word: string, {
 
 export function DeleteOrganization(props: Props) {
   const impact = useDeleteImpact<OrganizationImpact>("organizations", props.id);
-  const { pending, confirm } = useRemove("organizations", "Organization", props);
-  const message =
-    impact.data &&
-    `Its ${plural(impact.data.contacts, "contact")} and ${plural(impact.data.deals, "deal")} will stay, with no organization. ${FINAL}`;
+  const { pending, confirm } = useRemove("organizations", "organization", props);
+  const words = useLanguage().texts.crm.delete;
+  const message = impact.data && words.organization(impact.data.contacts, impact.data.deals);
   return (
     <ConfirmDelete
-      title={`Delete ${props.name}?`}
+      title={words.title(props.name)}
       message={message ?? null}
       checkFailed={impact.isError}
-      confirmLabel="Delete organization"
+      confirmLabel={words.confirm.organization}
       pending={pending}
       onConfirm={confirm}
       onClose={props.onClose}
@@ -54,16 +54,15 @@ export function DeleteOrganization(props: Props) {
 
 export function DeleteContact(props: Props) {
   const impact = useDeleteImpact<ContactImpact>("contacts", props.id);
-  const { pending, confirm } = useRemove("contacts", "Contact", props);
-  const message =
-    impact.data &&
-    `Their ${plural(impact.data.deals, "deal")} will stay, with no main contact. ${plural(impact.data.activities, "activity")} logged on this contact will be deleted. ${FINAL}`;
+  const { pending, confirm } = useRemove("contacts", "contact", props);
+  const words = useLanguage().texts.crm.delete;
+  const message = impact.data && words.contact(impact.data.deals, impact.data.activities);
   return (
     <ConfirmDelete
-      title={`Delete ${props.name}?`}
+      title={words.title(props.name)}
       message={message ?? null}
       checkFailed={impact.isError}
-      confirmLabel="Delete contact"
+      confirmLabel={words.confirm.contact}
       pending={pending}
       onConfirm={confirm}
       onClose={props.onClose}
@@ -71,19 +70,25 @@ export function DeleteContact(props: Props) {
   );
 }
 
+function dealMessage(impact: DealImpact, { texts, format }: LanguageContextValue) {
+  const words = texts.crm.delete;
+  return impact.won
+    ? words.wonDeal(impact.activities, impact.stage_changes, format.money(impact.value))
+    : words.deal(impact.activities, impact.stage_changes);
+}
+
 export function DeleteDeal(props: Props) {
   const impact = useDeleteImpact<DealImpact>("deals", props.id);
-  const { pending, confirm } = useRemove("deals", "Deal", props);
-  const won = impact.data?.won ? ` Its revenue of ${money(impact.data.value)} will leave the dashboard.` : "";
-  const message =
-    impact.data &&
-    `Its ${plural(impact.data.activities, "activity")} and ${plural(impact.data.stage_changes, "stage-change entry")} will be deleted.${won} ${FINAL}`;
+  const { pending, confirm } = useRemove("deals", "deal", props);
+  const language = useLanguage();
+  const words = language.texts.crm.delete;
+  const message = impact.data && dealMessage(impact.data, language);
   return (
     <ConfirmDelete
-      title={`Delete ${props.name}?`}
+      title={words.title(props.name)}
       message={message ?? null}
       checkFailed={impact.isError}
-      confirmLabel="Delete deal"
+      confirmLabel={words.confirm.deal}
       pending={pending}
       onConfirm={confirm}
       onClose={props.onClose}
@@ -93,19 +98,21 @@ export function DeleteDeal(props: Props) {
 
 export function DeleteActivity({ id, description, onClose }: { id: number; description: string; onClose: () => void }) {
   const remove = useDeleteActivity();
+  const { texts } = useLanguage();
+  const words = texts.crm.delete;
   return (
     <ConfirmDelete
-      title={`Delete "${description}"?`}
-      message={`It will be removed from every timeline and from the dashboard. ${FINAL}`}
-      confirmLabel="Delete activity"
+      title={words.activityTitle(description)}
+      message={words.activity}
+      confirmLabel={words.confirm.activity}
       pending={remove.isPending}
       onConfirm={async () => {
         try {
           await remove.mutateAsync(id);
-          toast.success("Activity deleted.");
+          toast.success(words.deleted.activity);
           onClose();
         } catch (error) {
-          toast.error(error instanceof Error ? error.message : "Something went wrong.");
+          toast.error(errorText(error, texts.errors));
         }
       }}
       onClose={onClose}

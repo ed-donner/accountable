@@ -5,17 +5,15 @@ import { useSearchParams } from "react-router";
 import { Chip } from "../../components/Chip";
 import { DataTable, type TableColumn } from "../../components/DataTable";
 import { PageHeader } from "../../components/PageHeader";
-import { formatDate } from "../../lib/dates";
-import { money } from "../../lib/money";
+import { useLanguage } from "../../lib/language";
 import type { AddressChange } from "../../lib/useAddress";
 import { useToday } from "../../lib/useToday";
-import { STAGES, STAGE_NAMES, isLate } from "../deals";
+import { STAGES, isLate } from "../deals";
 import { DealForm } from "../forms/DealForm";
 import { DeleteDeal } from "../forms/DeleteDialogs";
 import { useDeals, type Deal } from "../queries";
+import { None } from "../RecordLayout";
 import { StageChip } from "../StageChip";
-
-const none = <span className="text-muted">None</span>;
 
 export function Deals() {
   const deals = useDeals();
@@ -23,6 +21,8 @@ export function Deals() {
   const [editing, setEditing] = useState<Deal | "new" | null>(null);
   const [deleting, setDeleting] = useState<Deal | null>(null);
   const today = useToday();
+  const { texts, format } = useLanguage();
+  const words = texts.crm.columns;
 
   // Only the dashboard's won links set this, so it only shows after following one.
   const stage = STAGES.find((item) => item === params.get("stage")) ?? null;
@@ -34,25 +34,26 @@ export function Deals() {
 
   const columns = useMemo<TableColumn<Deal>[]>(
     () => [
-      { id: "name", header: "Name", value: (row) => row.name, searchable: true },
+      { id: "name", header: words.name, value: (row) => row.name, searchable: true },
       {
         id: "organization",
-        header: "Organization",
+        header: words.organization,
         value: (row) => row.organization_name,
         searchable: true,
-        cell: (row) => row.organization_name ?? none,
+        cell: (row) => row.organization_name ?? <None />,
       },
       {
         id: "main_contact",
-        header: "Main contact",
+        header: words.mainContact,
         value: (row) => row.main_contact_name,
         searchable: true,
-        cell: (row) => row.main_contact_name ?? none,
+        cell: (row) => row.main_contact_name ?? <None />,
       },
       {
         id: "stage",
-        header: "Stage",
-        value: (row) => STAGE_NAMES[row.stage],
+        header: words.stage,
+        // The label, so search finds what's on screen in the chosen language (T2).
+        value: (row) => texts.crm.stages[row.stage],
         searchable: true,
         sortValue: (row) => STAGES.indexOf(row.stage),
         width: "w-[120px]",
@@ -60,43 +61,43 @@ export function Deals() {
       },
       {
         id: "value",
-        header: "Value",
+        header: words.value,
         value: (row) => row.value,
         numeric: true,
         width: "w-[110px]",
-        cell: (row) => money(row.value),
+        cell: (row) => format.money(row.value),
       },
       {
         id: "probability",
-        header: "Probability",
+        header: words.probability,
         value: (row) => row.probability,
         numeric: true,
         width: "w-[110px]",
-        cell: (row) => `${row.probability}%`,
+        cell: (row) => format.percent(row.probability),
       },
       {
         id: "expected",
-        header: "Expected revenue",
+        header: words.expectedRevenue,
         value: (row) => (["won", "lost"].includes(row.stage) ? null : row.expected_revenue),
         numeric: true,
         width: "w-[150px]",
-        cell: (row) => (["won", "lost"].includes(row.stage) ? "" : money(row.expected_revenue)),
+        cell: (row) => (["won", "lost"].includes(row.stage) ? "" : format.money(row.expected_revenue)),
       },
       {
         id: "close_date",
-        header: "Close date",
+        header: words.closeDate,
         value: (row) => row.close_date,
         numeric: true,
         width: "w-[176px]",
         cell: (row) => (
           <span className="inline-flex items-center gap-2">
-            {isLate(row, today) && <Chip tone="alert">Late</Chip>}
-            {formatDate(row.close_date)}
+            {isLate(row, today) && <Chip tone="alert">{texts.crm.record.late}</Chip>}
+            {format.date(row.close_date)}
           </span>
         ),
       },
     ],
-    [today],
+    [today, texts, words, format],
   );
 
   const filters = (update: (change: AddressChange) => void): ReactNode =>
@@ -104,7 +105,7 @@ export function Deals() {
       <button
         type="button"
         className="btn btn-secondary bg-panel"
-        aria-label="Show every stage"
+        aria-label={texts.crm.table.showEveryStage}
         onClick={() =>
           update((address) => {
             address.delete("stage");
@@ -112,20 +113,20 @@ export function Deals() {
           })
         }
       >
-        {STAGE_NAMES[stage]} deals only
+        {texts.crm.table.stageOnly[stage]}
         <X size={14} aria-hidden="true" />
       </button>
     );
 
   return (
     <>
-      <PageHeader title="Deals">
+      <PageHeader title={texts.shell.sections.deals}>
         <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
-          Add deal
+          {texts.crm.records.deals.add}
         </button>
       </PageHeader>
       <DataTable
-        noun="deal"
+        kind="deals"
         rows={rows}
         error={deals.error}
         onRetry={() => deals.refetch()}

@@ -1,6 +1,6 @@
 import { Area, CartesianGrid, ComposedChart, Line, Tooltip, XAxis, YAxis } from "recharts";
 
-import { money, shortMoney } from "../../lib/money";
+import { useLanguage } from "../../lib/language";
 import type { Dashboard } from "../queries";
 import { ChartTooltip } from "./ChartTooltip";
 import { MONEY_LABEL, REVENUE_MARGIN, moneyLabelOnFill, revenueEdges, revenueY, useSize } from "./geometry";
@@ -31,18 +31,21 @@ type Row = {
 type TipProps = { active?: boolean; payload?: { payload: Row }[] };
 
 function Tip({ active, payload }: TipProps) {
+  const { texts, format } = useLanguage();
   const row = payload?.[0]?.payload;
-  if (!active || row?.revenue === undefined) return null;
-  return <ChartTooltip value={money(row.revenue)} label={row.current ? `${row.label} so far` : row.label} />;
+  if (!active || row?.revenue === undefined || row.label === undefined) return null;
+  const label = row.current ? texts.crm.charts.monthSoFar(row.label) : row.label;
+  return <ChartTooltip value={format.money(row.revenue)} label={label} />;
 }
 
 type TickProps = { x?: number; y?: number; payload?: { value: number }; fillTop: number };
 
 function MoneyTick({ x = 0, y = 0, payload, fillTop }: TickProps) {
+  const { format } = useLanguage();
   const fill = moneyLabelOnFill(y, fillTop) ? ON_FILL : "var(--color-ink)";
   return (
     <text x={x + 6} y={y - MONEY_LABEL.rise} textAnchor="end" style={{ ...AXIS_TEXT, fill }}>
-      {shortMoney(payload?.value ?? 0)}
+      {format.shortMoney(payload?.value ?? 0)}
     </text>
   );
 }
@@ -56,6 +59,7 @@ function EndDot({ cx, cy, payload }: DotProps) {
 
 export function RevenueChart({ months }: { months: Dashboard["months"] }) {
   const { ref, size } = useSize();
+  const { texts, format } = useLanguage();
   const top = niceTop(Math.max(...months.map((month) => month.revenue)));
   const last = months.length - 1;
   const shown =
@@ -71,7 +75,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
       // The current month isn't finished, so its segment is dashed and can't read as a fall.
       solid: index < last ? month.revenue : undefined,
       dashed: index >= last - 1 ? month.revenue : undefined,
-      label: month.label,
+      label: format.monthShort(month.month),
       revenue: month.revenue,
       current: index === last,
     })),
@@ -83,7 +87,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
       <div
         ref={ref}
         role="img"
-        aria-label={`Revenue won per month for the last 12 months, ending at ${money(months[last].revenue)} so far this month`}
+        aria-label={texts.crm.charts.revenue(format.money(months[last].revenue))}
         className="absolute inset-0"
       >
         {shown && (
@@ -105,7 +109,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
               dataKey="x"
               domain={[edges.left, edges.right]}
               ticks={months.map((_month, index) => index)}
-              tickFormatter={(index: number) => months[index]?.label ?? ""}
+              tickFormatter={(index: number) => (months[index] ? format.monthShort(months[index].month) : "")}
               mirror
               axisLine={false}
               tickLine={false}
@@ -155,7 +159,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
           </ComposedChart>
         )}
       </div>
-      <MonthsTable months={months} caption="Revenue and deals won per month" />
+      <MonthsTable months={months} />
     </>
   );
 }

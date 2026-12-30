@@ -1,8 +1,8 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 
-// jsdom keeps storage and the page's own element between tests, so one test's mode
-// or session would otherwise carry into the next. The page goes first, so nothing
+// jsdom keeps storage and the page's own element between tests, so one test's mode,
+// language or session would otherwise carry into the next. The page goes first, so nothing
 // on it reacts to the session ending.
 afterEach(() => {
   cleanup();
@@ -12,6 +12,7 @@ afterEach(() => {
   window.dispatchEvent(new StorageEvent("storage", { key: null }));
   delete document.documentElement.dataset.mode;
   document.documentElement.style.colorScheme = "";
+  document.documentElement.lang = "en";
 });
 
 // jsdom leaves these out, and Radix and cmdk call them.

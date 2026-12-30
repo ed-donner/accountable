@@ -26,13 +26,13 @@ The spec's examples, such as the texts in [Words](visual-design.md#words), are i
 |---|---|---|
 | Money | `$48,000` | `48.000 $` |
 | Money on chart axes | `$40k`, `$1.2M` | `40.000 $`, `1,2 Mio. $` |
-| Counts | `1,000` | `1.000` |
+| Counts | `1000` | `1.000` |
 | Percentages | `40%` | `40 %` |
 | Dates | `Oct 31, 2026` | `31.10.2026` |
 | Dates without the year | `Oct 12` | `12.10.` |
 | Dates and times | `Oct 31, 3:20 PM` | `31.10., 15:20` |
 | Months | `Oct`, `October` | `Okt.`, `Oktober` |
 
-Each language writes amounts, counts and percentages as the browser's built-in `Intl.NumberFormat` does for its locale, with no rules of Accountable's own. English keeps its own short forms on the axes, as before.
+Each language writes amounts, counts and percentages as the browser's built-in `Intl.NumberFormat` does for its locale, with no rules of Accountable's own. English keeps the forms it had before languages were added: its own short forms on the axes, and counts with no separators.
 
 Numbers typed into forms, such as a deal's value, are whole numbers with no separators in every language (F6).

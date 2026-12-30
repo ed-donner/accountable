@@ -4,14 +4,12 @@ import { useSyncExternalStore } from "react";
 /** Where the local copy keeps its token. Supabase's client keeps the shared app's under its own key. */
 export const SESSION_KEY = "accountable-session";
 
-export const SESSION_ENDED = "Your session has ended. Sign in again.";
-export const WRONG_DETAILS = "That email and password don't match.";
-export const NO_SIGN_IN_SERVICE = "Can't reach the sign-in service. Check your internet connection.";
-export const TOO_MANY_TRIES = "Too many tries. Wait a minute and try again.";
+/** Why the sign-in screen shows a message. The screen writes it in the chosen language (U2, U6). */
+export type SignInMessage = "session-ended" | "wrong-details" | "no-sign-in-service" | "too-many-tries";
 
 /** Each sign-in begins a session with a new id, so whatever belongs to an earlier one can tell it's over. */
 export type Session =
-  { status: "checking" } | { status: "signed-in"; id: number } | { status: "signed-out"; message?: string };
+  { status: "checking" } | { status: "signed-in"; id: number } | { status: "signed-out"; message?: SignInMessage };
 
 const SIGNED_OUT: Session = { status: "signed-out" };
 
@@ -98,7 +96,7 @@ async function forgetToken() {
 }
 
 /** Ends the session some other way than signing out, such as the backend refusing its token (U6). */
-export function endSession(message: string) {
+export function endSession(message: SignInMessage) {
   if (session.status !== "signed-in") return;
   show({ status: "signed-out", message });
   void forgetToken();
@@ -116,14 +114,14 @@ export function signInWithToken(token: string) {
   begin();
 }
 
-function signInMessage(error: AuthError) {
-  if (isAuthRetryableFetchError(error)) return NO_SIGN_IN_SERVICE;
-  if (error.status === 429 || error.code === "over_request_rate_limit") return TOO_MANY_TRIES;
-  return WRONG_DETAILS;
+function signInMessage(error: AuthError): SignInMessage {
+  if (isAuthRetryableFetchError(error)) return "no-sign-in-service";
+  if (error.status === 429 || error.code === "over_request_rate_limit") return "too-many-tries";
+  return "wrong-details";
 }
 
 /** The shared app: signs in through Supabase, giving U2's message if it can't. */
-export async function signInWithPassword(email: string, password: string): Promise<string | undefined> {
+export async function signInWithPassword(email: string, password: string): Promise<SignInMessage | undefined> {
   if (!supabase) throw new Error("The local copy signs in without a password.");
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return signInMessage(error);
@@ -137,7 +135,7 @@ export async function signInWithPassword(email: string, password: string): Promi
  */
 function followSupabase(signedIn: boolean) {
   if (signedIn) begin();
-  else if (session.status === "signed-in") show({ status: "signed-out", message: SESSION_ENDED });
+  else if (session.status === "signed-in") show({ status: "signed-out", message: "session-ended" });
   else if (session.status === "checking") show(SIGNED_OUT);
 }
 

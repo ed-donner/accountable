@@ -1,6 +1,8 @@
 import { Dialog } from "radix-ui";
 import { useRef, type FormEvent, type ReactNode } from "react";
 
+import { useLanguage } from "../lib/language";
+
 type Props = {
   title: string;
   submitLabel: string;
@@ -13,6 +15,7 @@ type Props = {
 
 export function FormDialog({ title, submitLabel, pending, onClose, onSubmit, children }: Props) {
   const saving = useRef(false);
+  const { texts } = useLanguage();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     // React passes events up through portals, so without this, saving a dialog
@@ -43,7 +46,7 @@ export function FormDialog({ title, submitLabel, pending, onClose, onSubmit, chi
               {children}
               <div className="mt-2 flex justify-end gap-2">
                 <button type="button" className="btn btn-secondary" onClick={onClose}>
-                  Cancel
+                  {texts.shell.cancel}
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={pending}>
                   {submitLabel}

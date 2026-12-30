@@ -269,7 +269,11 @@ test.describe("with the sample data", () => {
   }) => {
     await page.goto("/");
     const months = await (await request.get(`${API}/dashboard`)).json();
-    const labels: string[] = months.months.map((month: { label: string }) => month.label);
+    // The backend sends each month as 2026-10, and the frontend names it.
+    const labels: string[] = months.months.map(({ month }: { month: string }) => {
+      const [year, number] = month.split("-").map(Number);
+      return new Date(year, number - 1, 1).toLocaleString("en-US", { month: "short" });
+    });
     expect(labels).toHaveLength(12);
 
     const revenue = section(page, "Revenue won");

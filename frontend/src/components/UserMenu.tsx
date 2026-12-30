@@ -5,30 +5,28 @@ import { useId, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { api } from "../lib/api";
+import { useLanguage } from "../lib/language";
 import { signOut } from "../lib/session";
 import { THEMES, savedTheme, setTheme, type Theme } from "../lib/theme";
+import { LanguageChoices, MENU_ITEM as ITEM } from "./LanguagePicker";
 
 /** The signed-in person, from GET /me. The name already falls back to the email (U8). */
 type Me = { id: string; name: string; email: string; initials: string };
 
-const THEME_CHOICES: Record<Theme, { label: string; Icon: LucideIcon }> = {
-  light: { label: "Light", Icon: Sun },
-  dark: { label: "Dark", Icon: Moon },
-  system: { label: "System", Icon: Monitor },
-};
-
-const ITEM = "flex h-9 cursor-pointer items-center gap-2 rounded-md px-2.5 outline-none data-highlighted:bg-page";
+const THEME_ICONS: Record<Theme, LucideIcon> = { light: Sun, dark: Moon, system: Monitor };
 
 function isTheme(value: string): value is Theme {
   return (THEMES as string[]).includes(value);
 }
 
-/** The initials button at the end of the top bar, and its menu: who's signed in, the theme and Sign out (N7). */
+/** The initials button at the end of the top bar, and its menu: who's signed in, the theme, the language and Sign out (N7). */
 export function UserMenu() {
   const me = useQuery({ queryKey: ["me"], queryFn: () => api<Me>("/me") });
   const [theme, setShownTheme] = useState(savedTheme);
   const navigate = useNavigate();
   const themeLabel = useId();
+  const languageLabel = useId();
+  const { texts } = useLanguage();
 
   function chooseTheme(value: string) {
     if (!isTheme(value)) return;
@@ -47,7 +45,7 @@ export function UserMenu() {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         // Until the backend says who's signed in, or if it can't, the menu still holds the theme (L1).
-        aria-label={person ? `Menu for ${person.name}` : "Menu"}
+        aria-label={person ? texts.shell.menuFor(person.name) : texts.shell.menu}
         className="inline-flex size-8 flex-none items-center justify-center rounded-full bg-marigold text-[13px] leading-[18px] font-semibold text-midnight"
       >
         {person ? person.initials : <UserRound size={16} aria-hidden="true" />}
@@ -70,15 +68,15 @@ export function UserMenu() {
             id={themeLabel}
             className={`px-2.5 py-1 text-[13px] leading-[18px] font-semibold text-muted ${person ? "mt-2.5" : ""}`}
           >
-            Theme
+            {texts.shell.theme}
           </DropdownMenu.Label>
           <DropdownMenu.RadioGroup aria-labelledby={themeLabel} value={theme} onValueChange={chooseTheme}>
             {THEMES.map((choice) => {
-              const { label, Icon } = THEME_CHOICES[choice];
+              const Icon = THEME_ICONS[choice];
               return (
                 <DropdownMenu.RadioItem key={choice} value={choice} className={ITEM}>
                   <Icon size={16} aria-hidden="true" />
-                  {label}
+                  {texts.shell.themes[choice]}
                   <DropdownMenu.ItemIndicator className="ml-auto inline-flex">
                     <Check size={15} aria-hidden="true" />
                   </DropdownMenu.ItemIndicator>
@@ -86,8 +84,15 @@ export function UserMenu() {
               );
             })}
           </DropdownMenu.RadioGroup>
+          <DropdownMenu.Label
+            id={languageLabel}
+            className="mt-2.5 px-2.5 py-1 text-[13px] leading-[18px] font-semibold text-muted"
+          >
+            {texts.shell.language}
+          </DropdownMenu.Label>
+          <LanguageChoices labelledBy={languageLabel} />
           <DropdownMenu.Item onSelect={signOutHere} className={`mt-2.5 ${ITEM}`}>
-            Sign out
+            {texts.shell.signOut}
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

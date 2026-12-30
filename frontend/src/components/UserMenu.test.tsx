@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
+import { LANGUAGE_KEY, LanguageProvider } from "../lib/language";
 import { queryDefaults } from "../lib/queryDefaults";
 import { useSession } from "../lib/session";
 import { THEME_KEY } from "../lib/theme";
@@ -27,21 +28,23 @@ function Surroundings() {
 
 function openMenuAt(path = "/") {
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: queryDefaults })}>
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route
-            path="*"
-            element={
-              <>
-                <UserMenu />
-                <Surroundings />
-              </>
-            }
-          />
-        </Routes>
-      </MemoryRouter>
-    </QueryClientProvider>,
+    <LanguageProvider>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: queryDefaults })}>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route
+              path="*"
+              element={
+                <>
+                  <UserMenu />
+                  <Surroundings />
+                </>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    </LanguageProvider>,
   );
 }
 
@@ -53,10 +56,15 @@ function menu() {
   return within(screen.getByRole("menu"));
 }
 
-function themes() {
-  return menu()
+/** A group's choices, with the current one marked. */
+function choices(group: string) {
+  return within(menu().getByRole("group", { name: group }))
     .getAllByRole("menuitemradio")
     .map((item) => `${item.textContent}${item.getAttribute("aria-checked") === "true" ? " (checked)" : ""}`);
+}
+
+function themes() {
+  return choices("Theme");
 }
 
 /** Stands in for the device's light or dark setting, which jsdom doesn't have. */
@@ -178,5 +186,55 @@ describe("the menu", () => {
     await clicks.click(menu().getByRole("menuitem", { name: "Sign out" }));
 
     expect(await screen.findByText("At /, signed-out")).toBeTruthy();
+  });
+});
+
+describe("the language in the menu", () => {
+  it("lists each language in its own name, after the themes, with a check by the current one", async () => {
+    mockApi({ "GET /me": ALEX });
+    openMenuAt();
+    await user().click(await menuButton());
+
+    expect(choices("Language")).toEqual(["English (checked)", "Deutsch"]);
+    const labels = menu().getAllByText(/^(Theme|Language)$/);
+    expect(labels.map((label) => label.textContent)).toEqual(["Theme", "Language"]);
+  });
+
+  it("switches the menu's own texts to German as soon as Deutsch is chosen, saves it and closes", async () => {
+    mockApi({ "GET /me": ALEX });
+    openMenuAt();
+    const clicks = user();
+    await clicks.click(await menuButton());
+
+    await clicks.click(menu().getByRole("menuitemradio", { name: "Deutsch" }));
+
+    expect(localStorage.getItem(LANGUAGE_KEY)).toBe("de");
+    expect(root.lang).toBe("de");
+    expect(screen.queryByRole("menu")).toBeNull();
+
+    await clicks.click(await screen.findByRole("button", { name: "Menü für Alex Rivera" }));
+    expect(choices("Design")).toEqual(["Hell (checked)", "Dunkel", "System"]);
+    expect(choices("Sprache")).toEqual(["English", "Deutsch (checked)"]);
+    expect(menu().getByRole("menuitem", { name: "Abmelden" })).toBeTruthy();
+  });
+
+  it("checks the language saved in this browser", async () => {
+    localStorage.setItem(LANGUAGE_KEY, "de");
+    mockApi({ "GET /me": ALEX });
+    openMenuAt();
+    await user().click(await screen.findByRole("button", { name: "Menü für Alex Rivera" }));
+    expect(choices("Sprache")).toEqual(["English", "Deutsch (checked)"]);
+  });
+
+  it("reaches the languages with the arrow keys", async () => {
+    mockApi({ "GET /me": ALEX });
+    openMenuAt();
+    const keys = user();
+    (await menuButton()).focus();
+    await keys.keyboard("{Enter}");
+    await keys.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
+    expect(document.activeElement?.textContent).toBe("Deutsch");
+    await keys.keyboard("{Enter}");
+    expect(localStorage.getItem(LANGUAGE_KEY)).toBe("de");
   });
 });

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-import { SESSION_ENDED, currentSession, currentToken, endSession, isSharedApp } from "./session";
+import type { Texts } from "../texts/en";
+import { currentSession, currentToken, endSession, isSharedApp } from "./session";
 
 export type ApiErrorKind = "fields" | "missing" | "connection" | "server" | "signed-out";
 
@@ -16,7 +17,10 @@ export class ApiError extends Error {
   }
 }
 
-/** The shared app is reached over the internet, and the local copy runs on this computer (N5). */
+/**
+ * An error's message is for the console, in English. Screens show their own text for
+ * the error's kind and fields, in the chosen language (G8).
+ */
 export const CONNECTION_MESSAGE = isSharedApp
   ? "Can't reach Accountable. Check your internet connection."
   : "Can't reach Accountable. Check that it's still running.";
@@ -115,7 +119,7 @@ async function readErrorReply(reply: Response): Promise<ErrorReply> {
 }
 
 function errorFor(status: number, { detail, fields }: ErrorReply) {
-  if (status === 401) return new ApiError("signed-out", detail ?? SESSION_ENDED);
+  if (status === 401) return new ApiError("signed-out", detail ?? "Your session has ended. Sign in again.");
   if (status === 404) return new ApiError("missing", detail ?? "That record no longer exists.");
   if (status === 422) return new ApiError("fields", detail ?? "Check the form.", fields ?? {});
   return new ApiError("server", detail ?? "Something went wrong.");
@@ -127,7 +131,23 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
   if (isFromDevServer(reply)) loseConnection();
   setConnectionLost(false);
   // Someone may have signed out and in again while the request was on its way (U6).
-  if (reply.status === 401 && currentSession() === sentIn) endSession(SESSION_ENDED);
+  if (reply.status === 401 && currentSession() === sentIn) endSession("session-ended");
   if (!reply.ok) throw errorFor(reply.status, await readErrorReply(reply));
   return (reply.status === 204 ? undefined : await reply.json()) as T;
+}
+
+type ErrorTexts = Texts["errors"];
+
+/** The shared app is reached over the internet, and the local copy runs on this computer (N5). */
+export function connectionText(errors: ErrorTexts): string {
+  return errors.connection[isSharedApp ? "shared" : "local"];
+}
+
+/** What a screen says about a failed request: its own text for the kind, never the backend's (G8). */
+export function errorText(error: unknown, errors: ErrorTexts): string {
+  if (!(error instanceof ApiError)) return errors.server;
+  if (error.kind === "connection") return connectionText(errors);
+  return { fields: errors.fields, missing: errors.missing, server: errors.server, "signed-out": errors.signedOut }[
+    error.kind
+  ];
 }

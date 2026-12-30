@@ -1,8 +1,9 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { COLUMN_WIDTH, layOutBoard, middleOf, user } from "../../test-utils";
+import { LanguageProvider } from "../../lib/language";
+import { COLUMN_WIDTH, LanguageSwitch, layOutBoard, middleOf, user } from "../../test-utils";
 import type { Deal, Stage } from "../queries";
 import { Board } from "./Board";
 
@@ -297,5 +298,41 @@ describe("moving a card with the pointer", () => {
       { keys: "[/MouseLeft]", target: column("negotiation") },
     ]);
     expect(onMove).toHaveBeenCalledWith({ dealId: moving.id, stage: "negotiation", beforeDealId: null });
+  });
+});
+
+describe("switching language with cards on screen", () => {
+  it("rewrites the cards' money, percentages and dates, and the columns' names", async () => {
+    render(
+      <LanguageProvider>
+        <MemoryRouter>
+          <Board
+            deals={[deal("Annual support", "proposal", { value: 48000 })]}
+            today={TODAY}
+            onMove={vi.fn()}
+            onAdd={vi.fn()}
+          />
+          <LanguageSwitch />
+        </MemoryRouter>
+      </LanguageProvider>,
+    );
+    const shown = within(card("Annual support"));
+    expect(shown.getByText("$48,000")).toBeTruthy();
+    expect(shown.getByText("Dec 18, 2026")).toBeTruthy();
+
+    // After a drag, dnd-kit swallows clicks for a moment, and an earlier test's drag may
+    // still be inside that moment. So the switch is pressed until it takes.
+    const toGerman = screen.getByRole("button", { name: "Switch to German" });
+    await waitFor(() => {
+      fireEvent.click(toGerman);
+      expect(document.documentElement.lang).toBe("de");
+    });
+
+    expect(shown.getByText("48.000 $")).toBeTruthy();
+    expect(shown.getByText("40 %")).toBeTruthy();
+    expect(shown.getByText("18.12.2026")).toBeTruthy();
+    expect(within(column("proposal")).getByText("Angebot")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Verhandlung" })).toBeTruthy();
+    expect(within(column("proposal")).getByRole("button", { name: "Deal zu Angebot hinzufügen" })).toBeTruthy();
   });
 });

@@ -18,7 +18,7 @@ function Picker({ onAdd, start = null }: { onAdd?: (name: string) => void; start
   return (
     <RecordPicker
       label="Organization"
-      noun="organization"
+      kind="organizations"
       value={value}
       options={OPTIONS}
       onChange={setValue}
@@ -56,7 +56,7 @@ describe("RecordPicker", () => {
     render(
       <RecordPicker
         label="Organization"
-        noun="organization"
+        kind="organizations"
         value={null}
         options={OPTIONS}
         placeholder="None"
@@ -85,7 +85,9 @@ describe("RecordPicker", () => {
 
   it("shows the first 50 of a long list, and search reaches the rest", async () => {
     const options = Array.from({ length: 300 }, (_, index) => ({ id: index, name: `Contact ${index}` }));
-    render(<RecordPicker label="Organization" noun="organization" value={null} options={options} onChange={vi.fn()} />);
+    render(
+      <RecordPicker label="Organization" kind="organizations" value={null} options={options} onChange={vi.fn()} />,
+    );
     await open();
     expect(screen.getAllByRole("option")).toHaveLength(50);
     await user().type(screen.getByPlaceholderText("Search organizations"), "Contact 299");
@@ -96,7 +98,7 @@ describe("RecordPicker", () => {
 describe("a long list", () => {
   it("still names a chosen record that's past the first 50", () => {
     const options = Array.from({ length: 120 }, (_, index) => ({ id: index + 1, name: `Company ${index + 1}` }));
-    render(<RecordPicker label="Organization" noun="organization" value={120} options={options} onChange={vi.fn()} />);
+    render(<RecordPicker label="Organization" kind="organizations" value={120} options={options} onChange={vi.fn()} />);
     expect(screen.getByRole("combobox", { name: "Organization" }).textContent).toContain("Company 120");
   });
 });
@@ -110,7 +112,7 @@ describe("adding from a picker inside a form", () => {
       <FormDialog title="Add deal" submitLabel="Save deal" onClose={vi.fn()} onSubmit={async () => onOuterSubmit()}>
         <RecordPicker
           label="Organization"
-          noun="organization"
+          kind="organizations"
           value={value}
           options={options}
           onChange={setValue}

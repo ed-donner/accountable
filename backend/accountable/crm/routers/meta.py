@@ -11,7 +11,6 @@ def meta():
         "stages": [
             {
                 "key": stage,
-                "name": rules.STAGE_NAMES[stage],
                 "probability": rules.USUAL_PROBABILITY[stage],
                 "open": stage in rules.OPEN_STAGES,
             }

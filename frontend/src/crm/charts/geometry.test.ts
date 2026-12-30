@@ -28,6 +28,12 @@ describe("funnelWidths", () => {
     expect(widths[4]).toBe(60);
   });
 
+  it("keeps the last stage wide enough for a longer name, such as German's Gewonnen", () => {
+    expect(funnelWidths([1000000, 1000, 1000, 1000, 0], AT_1280, "Gewonnen")[4]).toBe(92);
+    expect(funnelWidths(VALUES, AT_1280, "Won")).toEqual(funnelWidths(VALUES, AT_1280));
+    expect(funnelWidths(VALUES, AT_1280, "Gewonnen")[4]).toBe(92);
+  });
+
   it("never gets wider on the way down", () => {
     for (const values of [VALUES, [5000, 5000, 5000, 5000, 5000], [1000000, 900, 800, 700, 0], [0, 0, 0, 0, 0]]) {
       const widths = funnelWidths(values, AT_1280);

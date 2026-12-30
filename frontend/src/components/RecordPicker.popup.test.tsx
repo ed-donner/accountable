@@ -8,7 +8,7 @@ function show() {
   render(
     <RecordPicker
       label="Organization"
-      noun="organization"
+      kind="organizations"
       value={null}
       options={[{ id: 1, name: "Harbor & Pine" }]}
       onChange={vi.fn()}

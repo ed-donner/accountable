@@ -8,7 +8,8 @@ import { Field } from "../../components/Field";
 import { FormDialog } from "../../components/FormDialog";
 import { RecordPicker, type PickerOption } from "../../components/RecordPicker";
 import { todayIso } from "../../lib/dates";
-import { STAGES, STAGE_NAMES, isOpen } from "../deals";
+import { useLanguage } from "../../lib/language";
+import { STAGES, isOpen } from "../deals";
 import {
   useContacts,
   useMeta,
@@ -23,38 +24,43 @@ import {
 import { ContactForm } from "./ContactForm";
 import { OrganizationForm } from "./OrganizationForm";
 import { link } from "./links";
-import { showSaveError } from "./server-errors";
+import { errorKey, fieldError, showSaveError, type OwnErrors } from "./server-errors";
 import { useCloseIfUnreadable } from "./useCloseIfUnreadable";
 
-const VALUE_MESSAGE = "Enter a whole number of dollars, zero or more";
-const PROBABILITY_MESSAGE = "Enter a whole number from 0 to 100";
-
-const FUTURE_CLOSE = "A won or lost deal can't have a close date in the future";
+const OWN_ERRORS: OwnErrors = {
+  name: "name",
+  organization_id: "organization",
+  main_contact_id: "mainContact",
+  stage: "stage",
+  value: "value",
+  probability: "probability",
+  close_date: "closeDate",
+};
 
 /** A link that's set can't be cleared, but one left blank by a delete can stay blank. */
 function dealSchema(record?: Deal) {
   return z
     .object({
-      name: z.string().trim().min(1, "Enter a name"),
-      organization_id: link(record !== undefined && record.organization_id === null, "Choose an organization"),
-      main_contact_id: link(record !== undefined && record.main_contact_id === null, "Choose a main contact"),
+      name: z.string().trim().min(1, errorKey("name")),
+      organization_id: link(record !== undefined && record.organization_id === null, errorKey("organization")),
+      main_contact_id: link(record !== undefined && record.main_contact_id === null, errorKey("mainContact")),
       stage: z.enum(["new", "qualified", "proposal", "negotiation", "won", "lost"]),
       value: z
         .string()
         .transform((text) => text.replace(/[$,\s]/g, ""))
-        .pipe(z.string().regex(/^\d+$/, VALUE_MESSAGE))
+        .pipe(z.string().regex(/^\d+$/, errorKey("value")))
         .transform(Number),
       probability: z
         .string()
         .trim()
-        .regex(/^\d+$/, PROBABILITY_MESSAGE)
+        .regex(/^\d+$/, errorKey("probability"))
         .transform(Number)
-        .pipe(z.number().max(100, PROBABILITY_MESSAGE)),
-      close_date: z.string().min(1, "Choose a close date"),
+        .pipe(z.number().max(100, errorKey("probability"))),
+      close_date: z.string().min(1, errorKey("closeDate")),
     })
     .refine((deal) => isOpen(deal.stage) || deal.close_date <= todayIso(), {
       path: ["close_date"],
-      message: FUTURE_CLOSE,
+      message: errorKey("futureClose"),
     });
 }
 
@@ -134,32 +140,34 @@ function LoadedDealForm({ record, onClose, onSaved, meta, contacts, organization
     formState: { errors },
   } = form;
   const changeStage = useStageChange({ form, record, meta, startStage: start.stage });
+  const { texts } = useLanguage();
+  const words = texts.crm.forms;
 
   async function submit(values: Output) {
     try {
       const saved = await save.mutateAsync(values);
-      toast.success("Deal saved.");
+      toast.success(words.deal.saved);
       onSaved?.(saved);
       onClose();
     } catch (error) {
-      showSaveError(error, { setError, getValues });
+      showSaveError(error, { setError, getValues }, { texts, own: OWN_ERRORS });
     }
   }
 
   return (
     <FormDialog
-      title={record ? "Edit deal" : "Add deal"}
-      submitLabel="Save deal"
+      title={record ? words.deal.edit : words.deal.add}
+      submitLabel={words.deal.save}
       pending={save.isPending}
       onClose={onClose}
       onSubmit={handleSubmit(submit)}
     >
-      <Field label="Name" htmlFor="deal-name" error={errors.name?.message}>
+      <Field label={words.labels.name} htmlFor="deal-name" error={fieldError(texts, errors.name)}>
         <input id="deal-name" className="input" aria-invalid={!!errors.name} {...register("name")} />
       </Field>
       <div className="grid grid-cols-2 gap-3.5">
         <LinkPickers form={form} record={record} contacts={contacts} organizations={organizations} />
-        <Field label="Stage" htmlFor="deal-stage" error={errors.stage?.message}>
+        <Field label={words.labels.stage} htmlFor="deal-stage" error={fieldError(texts, errors.stage)}>
           <select
             id="deal-stage"
             className="input"
@@ -167,12 +175,12 @@ function LoadedDealForm({ record, onClose, onSaved, meta, contacts, organization
           >
             {STAGES.map((stage) => (
               <option key={stage} value={stage}>
-                {STAGE_NAMES[stage]}
+                {texts.crm.stages[stage]}
               </option>
             ))}
           </select>
         </Field>
-        <Field label="Value" htmlFor="deal-value" error={errors.value?.message}>
+        <Field label={words.labels.value} htmlFor="deal-value" error={fieldError(texts, errors.value)}>
           <input
             id="deal-value"
             inputMode="numeric"
@@ -181,7 +189,11 @@ function LoadedDealForm({ record, onClose, onSaved, meta, contacts, organization
             {...register("value")}
           />
         </Field>
-        <Field label="Probability" htmlFor="deal-probability" error={errors.probability?.message}>
+        <Field
+          label={words.labels.probability}
+          htmlFor="deal-probability"
+          error={fieldError(texts, errors.probability)}
+        >
           <input
             id="deal-probability"
             inputMode="numeric"
@@ -190,7 +202,7 @@ function LoadedDealForm({ record, onClose, onSaved, meta, contacts, organization
             {...register("probability")}
           />
         </Field>
-        <Field label="Close date" htmlFor="deal-close-date" error={errors.close_date?.message}>
+        <Field label={words.labels.closeDate} htmlFor="deal-close-date" error={fieldError(texts, errors.close_date)}>
           <input
             id="deal-close-date"
             type="date"
@@ -262,6 +274,8 @@ function LinkPickers({ form, record, contacts, organizations }: LinkPickersProps
   const organizationId = useWatch({ control, name: "organization_id" });
   const contactId = useWatch({ control, name: "main_contact_id" });
   const contactOptions = useContactOptions(contacts, organizationId, contactId);
+  const { texts } = useLanguage();
+  const words = texts.crm.forms;
 
   function setOrganization(id: number) {
     setValue("organization_id", id);
@@ -279,20 +293,25 @@ function LinkPickers({ form, record, contacts, organizations }: LinkPickersProps
     setMainContact(id, contacts.find((contact) => contact.id === id)?.organization_id);
   }
 
-  const organizationPlaceholder = record && record.organization_id === null ? "None" : "Choose an organization";
-  const contactPlaceholder = record && record.main_contact_id === null ? "None" : "Choose a main contact";
+  const organizationPlaceholder =
+    record && record.organization_id === null ? texts.shell.none : words.chooseOrganization;
+  const contactPlaceholder = record && record.main_contact_id === null ? texts.shell.none : words.chooseMainContact;
 
   return (
     <>
-      <Field label="Organization" htmlFor="deal-organization" error={errors.organization_id?.message}>
+      <Field
+        label={words.labels.organization}
+        htmlFor="deal-organization"
+        error={fieldError(texts, errors.organization_id)}
+      >
         <Controller
           control={control}
           name="organization_id"
           render={({ field }) => (
             <RecordPicker
               id="deal-organization"
-              label="Organization"
-              noun="organization"
+              label={words.labels.organization}
+              kind="organizations"
               value={field.value}
               options={organizations}
               placeholder={organizationPlaceholder}
@@ -306,11 +325,11 @@ function LinkPickers({ form, record, contacts, organizations }: LinkPickersProps
           )}
         />
       </Field>
-      <Field label="Main contact" htmlFor="deal-contact" error={errors.main_contact_id?.message}>
+      <Field label={words.labels.mainContact} htmlFor="deal-contact" error={fieldError(texts, errors.main_contact_id)}>
         <RecordPicker
           id="deal-contact"
-          label="Main contact"
-          noun="contact"
+          label={words.labels.mainContact}
+          kind="contacts"
           value={contactId}
           options={contactOptions}
           placeholder={contactPlaceholder}

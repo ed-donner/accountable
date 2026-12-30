@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { LoadFailed } from "../../components/LoadFailed";
 import { MissingRecord } from "../../components/MissingRecord";
 import { ApiError } from "../../lib/api";
-import { money } from "../../lib/money";
+import { useLanguage } from "../../lib/language";
 import { recordId } from "../../lib/validate";
 import { ContactForm } from "../forms/ContactForm";
 import { DealForm } from "../forms/DealForm";
@@ -12,11 +12,11 @@ import { DeleteContact } from "../forms/DeleteDialogs";
 import { useContact } from "../queries";
 import { StageChip, StatusChip } from "../StageChip";
 import { Timeline } from "../Timeline";
-import { AddedAndChanged, Detail, LinkedList, NONE, RecordColumns, RecordHeader, SidePanel } from "../RecordLayout";
+import { AddedAndChanged, Detail, LinkedList, None, RecordColumns, RecordHeader, SidePanel } from "../RecordLayout";
 
 export function Contact() {
   const id = recordId(useParams().id);
-  if (id === null) return <MissingRecord word="contact" to="/contacts" section="Contacts" />;
+  if (id === null) return <MissingRecord kind="contact" to="/contacts" />;
   return <ContactRecord id={id} />;
 }
 
@@ -25,9 +25,12 @@ function ContactRecord({ id }: { id: number }) {
   const contact = useContact(id);
   const [dialog, setDialog] = useState<"edit" | "delete" | "deal" | null>(null);
   const close = () => setDialog(null);
+  const { texts, format } = useLanguage();
+  const words = texts.crm.record;
+  const labels = texts.crm.columns;
 
   if (contact.error instanceof ApiError && contact.error.kind === "missing") {
-    return <MissingRecord word="contact" to="/contacts" section="Contacts" />;
+    return <MissingRecord kind="contact" to="/contacts" />;
   }
   if (!contact.data) return <LoadFailed onPage error={contact.error} onRetry={() => contact.refetch()} />;
   const record = contact.data;
@@ -44,48 +47,48 @@ function ContactRecord({ id }: { id: number }) {
       <RecordColumns
         side={
           <>
-            <SidePanel title="Details">
+            <SidePanel title={words.details}>
               <dl>
-                <Detail label="Organization">
+                <Detail label={labels.organization}>
                   {record.organization_id ? (
                     <Link to={`/organizations/${record.organization_id}`} className="link">
                       {record.organization_name}
                     </Link>
                   ) : (
-                    NONE
+                    <None />
                   )}
                 </Detail>
-                <Detail label="Job title">{record.job_title ?? NONE}</Detail>
-                <Detail label="Email">
+                <Detail label={labels.jobTitle}>{record.job_title ?? <None />}</Detail>
+                <Detail label={labels.email}>
                   {record.email ? (
                     <a href={`mailto:${record.email}`} className="link">
                       {record.email}
                     </a>
                   ) : (
-                    NONE
+                    <None />
                   )}
                 </Detail>
-                <Detail label="Phone">
-                  {record.phone ? <span className="num text-[13px]">{record.phone}</span> : NONE}
+                <Detail label={labels.phone}>
+                  {record.phone ? <span className="num text-[13px]">{record.phone}</span> : <None />}
                 </Detail>
               </dl>
               <AddedAndChanged record={record} />
             </SidePanel>
             <SidePanel
-              title="Deals"
+              title={words.deals}
               action={
                 <button type="button" className="btn btn-secondary" onClick={() => setDialog("deal")}>
-                  Add deal
+                  {words.addDeal}
                 </button>
               }
             >
               <LinkedList
-                empty="No deals yet."
+                empty={words.noDeals}
                 items={record.deals.map((deal) => ({
                   key: deal.id,
                   to: `/deals/${deal.id}`,
                   name: deal.name,
-                  hint: <span className="num text-[12px]">{money(deal.value)}</span>,
+                  hint: <span className="num text-[12px]">{format.money(deal.value)}</span>,
                   end: <StageChip stage={deal.stage} />,
                 }))}
               />
@@ -93,7 +96,7 @@ function ContactRecord({ id }: { id: number }) {
           </>
         }
       >
-        <Timeline key={id} kind="contacts" id={id} logTo={{ contact_id: id }} empty="Nothing logged yet." />
+        <Timeline key={id} kind="contacts" id={id} logTo={{ contact_id: id }} empty={words.nothingLogged} />
       </RecordColumns>
       {dialog === "edit" && <ContactForm record={record} onClose={close} />}
       {dialog === "delete" && (

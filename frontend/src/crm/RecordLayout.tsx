@@ -4,23 +4,24 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import { PageHeader } from "../components/PageHeader";
-import { formatDate } from "../lib/dates";
-import type { Authorship, Person } from "./queries";
+import { useLanguage } from "../lib/language";
+import type { Authorship } from "./queries";
 
 type HeaderProps = { title: string; chips?: ReactNode; onEdit: () => void; onDelete: () => void };
 
 export function RecordHeader({ title, chips, onEdit, onDelete }: HeaderProps) {
+  const { texts } = useLanguage();
   return (
     <PageHeader title={title}>
       {chips}
       <div className="ml-auto flex flex-none gap-2">
         <button type="button" className="btn btn-secondary bg-panel" onClick={onEdit}>
           <Pencil size={15} aria-hidden="true" />
-          Edit
+          {texts.crm.record.edit}
         </button>
         <button type="button" className="btn btn-secondary bg-panel" onClick={onDelete}>
           <Trash2 size={15} aria-hidden="true" />
-          Delete
+          {texts.crm.record.delete}
         </button>
       </div>
     </PageHeader>
@@ -82,13 +83,19 @@ export function LinkedList({
   );
 }
 
-export const NONE = <span className="text-muted">None</span>;
+/** A blank link or detail. */
+export function None() {
+  const { texts } = useLanguage();
+  return <span className="text-muted">{texts.shell.none}</span>;
+}
 
-function WhoAndWhen({ action, person, at }: { action: string; person: Person | null; at: string }) {
+/** A sentence ending in a date, such as "Added by Dana Whitfield on Oct 31, 2026" (R6). */
+function WhoAndWhen({ lead, at }: { lead: string; at: string }) {
+  const { format } = useLanguage();
   return (
     <p>
-      {person ? `${action} by ${person.name} on ` : `${action} `}
-      <span className="num text-[12px]">{formatDate(at)}</span>
+      {lead}
+      <span className="num text-[12px]">{format.date(at)}</span>
     </p>
   );
 }
@@ -106,10 +113,13 @@ function hasChanged(record: Authorship) {
 /** Who added the record and who last changed it, for the foot of its details panel. */
 export function AddedAndChanged({ record }: { record: Authorship }) {
   const changed = hasChanged(record);
+  const { texts } = useLanguage();
+  const words = texts.crm.record;
+  const { created_by: adder, updated_by: changer } = record;
   return (
     <div className="mt-3 flex flex-col gap-0.5 text-[13px] leading-[18px] text-muted">
-      <WhoAndWhen action="Added" person={record.created_by} at={record.created_at} />
-      {changed && <WhoAndWhen action="Last changed" person={record.updated_by} at={record.updated_at} />}
+      <WhoAndWhen lead={adder ? words.addedBy(adder.name) : words.added} at={record.created_at} />
+      {changed && <WhoAndWhen lead={changer ? words.changedBy(changer.name) : words.changed} at={record.updated_at} />}
     </div>
   );
 }

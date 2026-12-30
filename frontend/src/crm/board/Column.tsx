@@ -2,8 +2,8 @@ import { useDroppable } from "@dnd-kit/core";
 import { memo, useMemo } from "react";
 
 import { Icon } from "../../components/Icon";
-import { money } from "../../lib/money";
-import { STAGE_NAMES, figures, isOpen, slideSteps } from "../deals";
+import { useLanguage } from "../../lib/language";
+import { figures, isOpen, slideSteps } from "../deals";
 import type { Deal, Stage } from "../queries";
 import { DealCard, type PickUpListeners } from "./DealCard";
 
@@ -48,6 +48,9 @@ export const Column = memo(function Column({
 }: Props) {
   const { setNodeRef } = useDroppable({ id: stage });
   const totals = figures(deals);
+  const { texts, format } = useLanguage();
+  const words = texts.crm.pipeline;
+  const name = texts.crm.stages[stage];
 
   const cards = useMemo(() => {
     const draggedIndex = deals.findIndex((deal) => deal.id === draggingId);
@@ -65,30 +68,30 @@ export const Column = memo(function Column({
   }, [deals, today, draggingId, landedId, place, step, pickUp]);
 
   return (
-    <section aria-label={STAGE_NAMES[stage]} data-testid={`column-${stage}`} className="flex min-h-0 min-w-0 flex-col">
+    <section aria-label={name} data-testid={`column-${stage}`} className="flex min-h-0 min-w-0 flex-col">
       <div className={`flex h-[142px] flex-none flex-col rounded-panel px-3.5 pt-3.5 pb-3 ${HEADS[stage]}`}>
         <div className="flex items-baseline justify-between text-[16px] leading-[22px] font-semibold">
-          <span>{STAGE_NAMES[stage]}</span>
+          <span>{name}</span>
           <span className="num text-[15px] font-medium" data-testid="column-count">
-            {totals.count}
+            {format.count(totals.count)}
           </span>
         </div>
         <div className="num mt-2 text-[24px] leading-[30px] font-medium tracking-[-0.02em]" data-testid="column-value">
-          {money(totals.value)}
+          {format.money(totals.value)}
         </div>
         {isOpen(stage) && (
           <div className="num text-[13px] leading-[18px] font-medium" data-testid="column-expected">
-            Expected {money(totals.expected)}
+            {words.expected(format.money(totals.expected))}
           </div>
         )}
         <button
           type="button"
           onClick={() => onAdd(stage)}
-          aria-label={`Add deal to ${STAGE_NAMES[stage]}`}
+          aria-label={words.addDealTo(name)}
           className="mt-auto flex w-fit items-center gap-1 rounded text-[14px] leading-5 font-semibold underline underline-offset-[3px]"
         >
           <Icon name="plus" size={15} />
-          Add deal
+          {words.addDeal}
         </button>
       </div>
       {/* The droppable sits inside the scroller, because dnd-kit only auto-scrolls a droppable's ancestors. */}

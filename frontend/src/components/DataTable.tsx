@@ -16,11 +16,16 @@ import { ArrowDown, ArrowUp, Pencil, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { Link, useNavigate } from "react-router";
 
+import { useLanguage } from "../lib/language";
 import { useAddress, type AddressChange } from "../lib/useAddress";
+import type { Texts } from "../texts/en";
 import { EmptyState } from "./EmptyState";
 import { LoadFailed } from "./LoadFailed";
 
 export const PAGE_SIZE = 50;
+
+/** The kinds of record a table lists, which pick its words. */
+export type TableKind = keyof Texts["crm"]["records"];
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -49,8 +54,8 @@ export type TableColumn<T> = {
 };
 
 type Props<T extends RowData> = {
-  /** Singular and plural words for the messages, such as "organization". */
-  noun: string;
+  /** What the rows are, for the search box and the messages. */
+  kind: TableKind;
   rows: T[] | undefined;
   /** Why rows is undefined, if reading them failed. */
   error?: unknown;
@@ -71,9 +76,9 @@ type Props<T extends RowData> = {
   clearParams?: string[];
 };
 
-function compare(a: string | number, b: string | number) {
+function compare(a: string | number, b: string | number, locale: string) {
   if (typeof a === "number" && typeof b === "number") return a - b;
-  return String(a).localeCompare(String(b), "en", { sensitivity: "base", numeric: true });
+  return String(a).localeCompare(String(b), locale, { sensitivity: "base", numeric: true });
 }
 
 function blankToUndefined<V>(value: V | null | undefined | ""): V | undefined {
@@ -81,7 +86,7 @@ function blankToUndefined<V>(value: V | null | undefined | ""): V | undefined {
 }
 
 type SearchBoxProps = {
-  noun: string;
+  kind: TableKind;
   /** The search in the address. */
   search: string;
   /** The newest address asked for, which may not have landed yet. */
@@ -89,7 +94,8 @@ type SearchBoxProps = {
   onChange: (text: string) => void;
 };
 
-function SearchBox({ noun, search, latest, onChange }: SearchBoxProps) {
+function SearchBox({ kind, search, latest, onChange }: SearchBoxProps) {
+  const { texts } = useLanguage();
   // The box keeps its own text, because the address updates a moment later and a
   // box fed from it would drop whatever was typed in between. It follows the
   // address only when something else changed it: Clear search, back or forward.
@@ -107,8 +113,8 @@ function SearchBox({ noun, search, latest, onChange }: SearchBoxProps) {
         type="search"
         defaultValue={search}
         onChange={(event) => onChange(event.target.value)}
-        placeholder={`Search ${noun === "activity" ? "activities" : `${noun}s`}`}
-        aria-label={`Search ${noun}s`}
+        placeholder={texts.crm.records[kind].search}
+        aria-label={texts.crm.records[kind].search}
         className="input bg-panel pl-9"
       />
     </div>
@@ -116,7 +122,7 @@ function SearchBox({ noun, search, latest, onChange }: SearchBoxProps) {
 }
 
 type NoRowsProps = {
-  noun: string;
+  kind: TableKind;
   rows: unknown[] | undefined;
   error: unknown;
   matching: number;
@@ -127,21 +133,23 @@ type NoRowsProps = {
 };
 
 /** What shows in place of rows: a space while loading, an invitation, or that nothing matches. */
-function NoRows({ noun, rows, error, matching, narrowed, onAdd, onClear }: NoRowsProps) {
+function NoRows({ kind, rows, error, matching, narrowed, onAdd, onClear }: NoRowsProps) {
+  const { texts } = useLanguage();
+  const words = texts.crm.records[kind];
   if (rows === undefined) return error ? null : <div className="h-40" aria-busy="true" />;
   if (narrowed) {
     return matching === 0 ? (
-      <EmptyState message={`No ${noun}s match.`}>
+      <EmptyState message={words.noMatch}>
         <button type="button" className="btn btn-secondary" onClick={onClear}>
-          Clear search
+          {texts.crm.table.clearSearch}
         </button>
       </EmptyState>
     ) : null;
   }
   return rows.length === 0 ? (
-    <EmptyState message={`No ${noun}s yet. Add the first one.`}>
+    <EmptyState message={words.empty}>
       <button type="button" className="btn btn-primary" onClick={onAdd}>
-        Add {noun}
+        {words.add}
       </button>
     </EmptyState>
   ) : null;
@@ -156,24 +164,25 @@ type PagerProps = {
 };
 
 function Pager({ page, lastPage, matching, onPrevious, onNext }: PagerProps) {
+  const { texts } = useLanguage();
   const first = (page - 1) * PAGE_SIZE + 1;
   return (
     <div className="flex items-center justify-end gap-3 px-2.5 pt-2.5 pb-1">
       <span className="num text-[13px] text-muted">
-        {first}-{Math.min(first + PAGE_SIZE - 1, matching)} of {matching}
+        {texts.crm.table.range(first, Math.min(first + PAGE_SIZE - 1, matching), matching)}
       </span>
       <button type="button" className="btn btn-secondary" disabled={page <= 1} onClick={onPrevious}>
-        Previous
+        {texts.crm.table.previous}
       </button>
       <button type="button" className="btn btn-secondary" disabled={page >= lastPage} onClick={onNext}>
-        Next
+        {texts.crm.table.next}
       </button>
     </div>
   );
 }
 
 export function DataTable<T extends RowData>({
-  noun,
+  kind,
   rows,
   error,
   onRetry = () => undefined,
@@ -191,6 +200,8 @@ export function DataTable<T extends RowData>({
 }: Props<T>) {
   const navigate = useNavigate();
   const { params, latest, update } = useAddress();
+  const { language, texts } = useLanguage();
+  const locale = language.locale;
 
   function readSort(address: URLSearchParams) {
     const id = address.get("sort");
@@ -244,9 +255,9 @@ export function DataTable<T extends RowData>({
           ? (a: Row<typeof features, T>, b: Row<typeof features, T>) =>
               column.sortValue!(a.original) - column.sortValue!(b.original)
           : (a: Row<typeof features, T>, b: Row<typeof features, T>, id: string) =>
-              compare(a.getValue<string | number>(id), b.getValue<string | number>(id)),
+              compare(a.getValue<string | number>(id), b.getValue<string | number>(id), locale),
       })),
-    [columns],
+    [columns, locale],
   );
 
   const searchable = useMemo(
@@ -299,14 +310,14 @@ export function DataTable<T extends RowData>({
   return (
     <div className="flex flex-col gap-2.5 px-5 pb-4">
       <div className="flex items-center gap-3">
-        <SearchBox noun={noun} search={search} latest={latest} onChange={setSearch} />
+        <SearchBox kind={kind} search={search} latest={latest} onChange={setSearch} />
         {filters?.(update)}
       </div>
 
       <div className="panel p-2">
         <LoadFailed keeping={rows !== undefined} error={error} onRetry={onRetry} />
         <NoRows
-          noun={noun}
+          kind={kind}
           rows={rows}
           error={error}
           matching={matching}
@@ -342,7 +353,7 @@ export function DataTable<T extends RowData>({
                   );
                 })}
                 <th scope="col" className="w-[84px]">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{texts.crm.table.actions}</span>
                 </th>
               </tr>
             </thead>
@@ -378,7 +389,7 @@ export function DataTable<T extends RowData>({
                   <td className="rounded-r-[10px] pr-1 text-right whitespace-nowrap">
                     <button
                       type="button"
-                      aria-label={`Edit ${rowName(row.original)}`}
+                      aria-label={texts.crm.table.edit(rowName(row.original))}
                       className="icon-btn"
                       onClick={(event) => {
                         event.stopPropagation();
@@ -389,7 +400,7 @@ export function DataTable<T extends RowData>({
                     </button>
                     <button
                       type="button"
-                      aria-label={`Delete ${rowName(row.original)}`}
+                      aria-label={texts.crm.table.delete(rowName(row.original))}
                       className="icon-btn"
                       onClick={(event) => {
                         event.stopPropagation();

@@ -16,7 +16,6 @@ router = APIRouter()
 MONTHS = 12
 RECENT = 10
 FUNNEL_STAGES = rules.STAGES[:5]  # New to Won. Lost isn't a step on the way to a sale.
-MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
 def whole_percent(part: int, whole: int) -> int:
@@ -29,9 +28,7 @@ def month_series(won: Iterable[Any], today: date) -> list[schemas.MonthFigures]:
     months = []
     for back in range(MONTHS - 1, -1, -1):
         year, month = (index - back) // 12, (index - back) % 12 + 1
-        months.append(
-            schemas.MonthFigures(month=f"{year}-{month:02d}", label=MONTH_LABELS[month - 1], revenue=0, deals=0)
-        )
+        months.append(schemas.MonthFigures(month=f"{year}-{month:02d}", revenue=0, deals=0))
     by_month = {item.month: item for item in months}
     for deal in won:
         item = by_month.get(f"{deal.close_date.year}-{deal.close_date.month:02d}")

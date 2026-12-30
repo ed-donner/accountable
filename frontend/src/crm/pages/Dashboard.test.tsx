@@ -1,19 +1,31 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { mockApi, renderApp, user } from "../../test-utils";
+import { inGerman, mockApi, renderApp, user } from "../../test-utils";
 import type { Dashboard as Figures, FollowUp, TimelineEntry } from "../queries";
 import { Dashboard } from "./Dashboard";
 
 const TODAY = "2026-10-31";
 const WON_DEALS = "/deals?stage=won&sort=close_date&dir=desc";
 
-const MONTH_NAMES = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
+const MONTH_KEYS = [
+  "2025-11",
+  "2025-12",
+  "2026-01",
+  "2026-02",
+  "2026-03",
+  "2026-04",
+  "2026-05",
+  "2026-06",
+  "2026-07",
+  "2026-08",
+  "2026-09",
+  "2026-10",
+];
 
 function months(revenue: number[], deals: number[]): Figures["months"] {
-  return MONTH_NAMES.map((label, index) => ({
-    month: `m${index}`,
-    label,
+  return MONTH_KEYS.map((month, index) => ({
+    month,
     revenue: revenue[index],
     deals: deals[index],
   }));
@@ -30,13 +42,15 @@ const CALL_SAM = followUp(5, "Call Sam back", "2026-10-22", { about: SAM });
 const SEND_CONTRACT = followUp(6, "Send the contract", TODAY);
 const CHECK_IN = followUp(8, "Check in after the launch", "2026-11-09");
 
-function entry(id: number, description: string, extra: Partial<TimelineEntry> = {}): TimelineEntry {
+function entry(id: number, description: string | null, extra: Partial<TimelineEntry> = {}): TimelineEntry {
   return {
     kind: "activity",
     id,
     at: "2026-10-30T15:20:00Z",
     type: "email",
     description,
+    from_stage: null,
+    to_stage: null,
     follow_up_date: null,
     follow_up_done: false,
     about: SAM,
@@ -76,7 +90,13 @@ function figures(extra: Partial<Figures> = {}): Figures {
     follow_ups: { overdue: 1, upcoming: 2, items: [CALL_SAM, SEND_CONTRACT, CHECK_IN] },
     recent: [
       entry(1, "Sent the proposal"),
-      entry(2, "Moved from Proposal to Negotiation", { kind: "stage_change", type: null, about: SUPPORT }),
+      entry(2, null, {
+        kind: "stage_change",
+        type: null,
+        from_stage: "proposal",
+        to_stage: "negotiation",
+        about: SUPPORT,
+      }),
     ],
     ...extra,
   };
@@ -142,6 +162,42 @@ describe("the summary line", () => {
   ])("reads right for %i overdue follow-ups and %i late deals", async (overdue, late, line) => {
     show(figures({ overdue_follow_ups: overdue, late_deals: late }));
     expect(await screen.findByText(line)).toBeTruthy();
+  });
+});
+
+describe("in German", () => {
+  beforeEach(inGerman);
+
+  it("writes the summary line", async () => {
+    show(figures());
+    expect(await screen.findByText("1 Follow-up überfällig und 2 Deals verspätet.")).toBeTruthy();
+  });
+
+  it("names the months and writes money the German way", async () => {
+    show(figures());
+    const link = (await screen.findByRole("region", { name: "Gewonnener Umsatz" })).querySelector("a")!;
+    expect(link.textContent).toContain("Gewonnener Umsatz im Oktober");
+    expect(within(link).getByText("42.000 $")).toBeTruthy();
+    expect(within(link).getByText("September 7.000 $")).toBeTruthy();
+    expect(region("Gewonnene Deals").getByText("Gewonnene Deals im Oktober")).toBeTruthy();
+    expect(region("Offene Pipeline").getByText("4 offene Deals")).toBeTruthy();
+    expect(region("Offene Pipeline").getByText("37 % der offenen Pipeline")).toBeTruthy();
+  });
+
+  it("writes recent activity's stage changes from their keys", async () => {
+    show(figures());
+    const recent = await screen.findByRole("region", { name: "Letzte Aktivitäten" });
+    expect(within(recent).getByText("Verschoben von Angebot nach Verhandlung")).toBeTruthy();
+    expect(within(recent).getAllByText(/^30\.10\., \d\d:20$/)).toHaveLength(2);
+  });
+
+  it("marks follow-ups due today and overdue in German", async () => {
+    show(figures());
+    const followUps = await screen.findByRole("region", { name: "Follow-ups" });
+    expect(within(followUps).getByText("1 überfällig, 2 anstehend")).toBeTruthy();
+    expect(within(followUps).getByText("Heute")).toBeTruthy();
+    expect(within(followUps).getByText("Überfällig")).toBeTruthy();
+    expect(within(followUps).getByText("09.11.")).toBeTruthy();
   });
 });
 

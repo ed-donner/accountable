@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { user } from "../../test-utils";
-import { STAGE_NAMES } from "../deals";
+import { en } from "../../texts/en";
 import type { Dashboard } from "../queries";
 import { DealsWonChart } from "./DealsWonChart";
 import { FUNNEL_SIDE, REVENUE_MARGIN } from "./geometry";
@@ -52,7 +52,7 @@ const MONTH_NAMES = [
 
 /** A year ending this October, with what was won in each month. */
 function year(revenue: number[], deals: number[]): Dashboard["months"] {
-  return MONTH_NAMES.map(([month, label], index) => ({ month, label, revenue: revenue[index], deals: deals[index] }));
+  return MONTH_NAMES.map(([month], index) => ({ month, revenue: revenue[index], deals: deals[index] }));
 }
 
 const REVENUE = [8000, 12000, 0, 15000, 9000, 21000, 18000, 0, 26000, 30000, 7000, 42000];
@@ -352,7 +352,7 @@ describe("stage names on their fills", () => {
       </MemoryRouter>,
     );
     for (const stage of ["new", "qualified", "proposal", "negotiation"] as const) {
-      const name = STAGE_NAMES[stage] as keyof typeof STAGE_TEXT;
+      const name = en.crm.stages[stage] as keyof typeof STAGE_TEXT;
       expect(screen.getByTestId(`band-${stage}`).style.color, name).toBe(STAGE_TEXT[name]);
     }
   });

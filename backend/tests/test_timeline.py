@@ -11,8 +11,17 @@ def entries(api, path: str) -> list[dict]:
     return api.get(f"{path}/timeline").json()["entries"]
 
 
-def descriptions(api, path: str) -> list[str]:
-    return [entry["description"] for entry in entries(api, path)]
+def contents(api, path: str) -> list[str | tuple[str, str]]:
+    """Each entry's description, or a stage change's two keys."""
+    return [content(entry) for entry in entries(api, path)]
+
+
+def content(entry: dict) -> str | tuple[str, str]:
+    if entry["kind"] == "stage_change":
+        assert entry["description"] is None
+        return (entry["from_stage"], entry["to_stage"])
+    assert entry["from_stage"] is None and entry["to_stage"] is None
+    return entry["description"]
 
 
 def test_deal_timeline_shows_its_activities_and_stage_changes(api, make):
@@ -21,7 +30,7 @@ def test_deal_timeline_shows_its_activities_and_stage_changes(api, make):
     make.activity(deal_id=deal, description="First note", occurred_at=NOW - timedelta(days=2))
     api.post(f"/api/deals/{deal}/move", json={"stage": "qualified"})
 
-    assert descriptions(api, f"/api/deals/{deal}") == ["Moved from New to Qualified", "First note"]
+    assert contents(api, f"/api/deals/{deal}") == [("new", "qualified"), "First note"]
 
 
 def test_contact_timeline_adds_the_deals_where_they_are_the_main_contact(api, make):
@@ -33,8 +42,8 @@ def test_contact_timeline_adds_the_deals_where_they_are_the_main_contact(api, ma
     make.activity(deal_id=someone_elses, description="Not on theirs", occurred_at=NOW - timedelta(days=1))
     api.post(f"/api/deals/{theirs}/move", json={"stage": "proposal"})
 
-    assert descriptions(api, f"/api/contacts/{contact}") == [
-        "Moved from New to Proposal",
+    assert contents(api, f"/api/contacts/{contact}") == [
+        ("new", "proposal"),
         "On their deal",
         "On the contact",
     ]
@@ -48,8 +57,8 @@ def test_organization_timeline_shows_everything_once(api, make):
     make.activity(deal_id=deal, description="On the deal, reached two ways")
     api.post(f"/api/deals/{deal}/move", json={"stage": "qualified"})
 
-    found = descriptions(api, f"/api/organizations/{organization}")
-    assert sorted(found) == ["Moved from New to Qualified", "On the contact", "On the deal, reached two ways"]
+    found = contents(api, f"/api/organizations/{organization}")
+    assert sorted(found, key=str) == [("new", "qualified"), "On the contact", "On the deal, reached two ways"]
 
 
 def test_organization_timeline_includes_a_contacts_deal_at_another_organization(api, make):
@@ -58,14 +67,14 @@ def test_organization_timeline_includes_a_contacts_deal_at_another_organization(
     deal = make.deal(main_contact_id=contact)
     make.activity(deal_id=deal, description="Their deal elsewhere")
 
-    assert descriptions(api, f"/api/organizations/{organization}") == ["Their deal elsewhere"]
+    assert contents(api, f"/api/organizations/{organization}") == ["Their deal elsewhere"]
 
 
 def test_timelines_are_newest_first(api, make):
     deal = make.deal()
     for days in (3, 1, 2):
         make.activity(deal_id=deal, description=f"{days} days ago", occurred_at=NOW - timedelta(days=days))
-    assert descriptions(api, f"/api/deals/{deal}") == ["1 days ago", "2 days ago", "3 days ago"]
+    assert contents(api, f"/api/deals/{deal}") == ["1 days ago", "2 days ago", "3 days ago"]
 
 
 def test_paging_stays_stable_when_entries_share_a_time(api, make):
@@ -96,12 +105,12 @@ def test_changing_a_deals_main_contact_moves_its_entries(api, make):
     deal = make.deal(main_contact_id=first)
     make.activity(deal_id=deal, description="On the deal")
 
-    assert descriptions(api, f"/api/contacts/{first}") == ["On the deal"]
+    assert contents(api, f"/api/contacts/{first}") == ["On the deal"]
 
     api.patch(f"/api/deals/{deal}", json={"main_contact_id": second})
 
-    assert descriptions(api, f"/api/contacts/{first}") == []
-    assert descriptions(api, f"/api/contacts/{second}") == ["On the deal"]
+    assert contents(api, f"/api/contacts/{first}") == []
+    assert contents(api, f"/api/contacts/{second}") == ["On the deal"]
 
 
 def test_stage_change_entries_say_what_they_are_and_have_no_activity_route(api, make):
@@ -116,10 +125,10 @@ def test_stage_change_entries_say_what_they_are_and_have_no_activity_route(api, 
     assert api.delete(f"/api/activities/{entry['id']}").status_code == 404
 
 
-def test_the_stage_change_wording_is_the_specs(api, make):
+def test_a_stage_change_carries_its_two_stage_keys_and_no_description(api, make):
     deal = make.deal(stage="proposal")
     api.post(f"/api/deals/{deal}/move", json={"stage": "negotiation"})
-    assert descriptions(api, f"/api/deals/{deal}") == ["Moved from Proposal to Negotiation"]
+    assert contents(api, f"/api/deals/{deal}") == [("proposal", "negotiation")]
 
 
 def test_a_stage_change_shows_on_all_three_timelines(api, make):
@@ -127,10 +136,10 @@ def test_a_stage_change_shows_on_all_three_timelines(api, make):
     contact = make.contact(organization_id=organization)
     deal = make.deal(organization_id=organization, main_contact_id=contact)
     api.post(f"/api/deals/{deal}/move", json={"stage": "qualified"})
-    wording = ["Moved from New to Qualified"]
-    assert descriptions(api, f"/api/deals/{deal}") == wording
-    assert descriptions(api, f"/api/contacts/{contact}") == wording
-    assert descriptions(api, f"/api/organizations/{organization}") == wording
+    change = [("new", "qualified")]
+    assert contents(api, f"/api/deals/{deal}") == change
+    assert contents(api, f"/api/contacts/{contact}") == change
+    assert contents(api, f"/api/organizations/{organization}") == change
 
 
 def test_done_follow_ups_stay_on_the_timeline(api, make):

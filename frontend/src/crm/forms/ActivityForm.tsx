@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { Field } from "../../components/Field";
 import { FormDialog } from "../../components/FormDialog";
-import { capitalize } from "../../lib/words";
+import { useLanguage } from "../../lib/language";
 import {
   useAddActivity,
   useEditActivity,
@@ -15,19 +15,29 @@ import {
   type ActivityValues,
   type TimelineEntry,
 } from "../queries";
-import { showSaveError } from "./server-errors";
+import { errorKey, fieldError, showSaveError, type OwnErrors } from "./server-errors";
 
 const TYPES: ActivityType[] = ["note", "call", "email"];
 
 const schema = z.object({
   type: z.enum(["note", "call", "email"]),
-  description: z.string().trim().min(1, "Enter a description"),
-  occurred_at: z.string().min(1, "Choose when it happened"),
+  description: z.string().trim().min(1, errorKey("description")),
+  occurred_at: z.string().min(1, errorKey("when")),
   follow_up_date: z.string(),
   follow_up_done: z.boolean(),
 });
 
 type Values = z.infer<typeof schema>;
+
+/** The record it's logged against has no field here, so its error shows as a message. */
+const OWN_ERRORS: OwnErrors = {
+  type: "type",
+  description: "description",
+  occurred_at: "when",
+  follow_up_date: "followUpDate",
+  contact_id: "recordGone",
+  deal_id: "recordGone",
+};
 
 const LOCAL_TIME = "yyyy-MM-dd'T'HH:mm";
 
@@ -59,6 +69,8 @@ function ActivityFields({ entry, save, pending, onClose }: FieldsProps) {
     formState: { errors },
   } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: start });
   const followUpDate = useWatch({ control, name: "follow_up_date" });
+  const { texts } = useLanguage();
+  const words = texts.crm.forms;
 
   /**
    * The box only holds minutes, so reading an untouched one back would drop the
@@ -79,32 +91,32 @@ function ActivityFields({ entry, save, pending, onClose }: FieldsProps) {
         follow_up_date: values.follow_up_date || null,
         follow_up_done: values.follow_up_date ? values.follow_up_done : false,
       });
-      toast.success("Activity saved.");
+      toast.success(words.activity.saved);
       onClose();
     } catch (error) {
-      showSaveError(error, { setError, getValues });
+      showSaveError(error, { setError, getValues }, { texts, own: OWN_ERRORS });
     }
   }
 
   return (
     <FormDialog
-      title={entry ? "Edit activity" : "Log activity"}
-      submitLabel="Save activity"
+      title={entry ? words.activity.edit : words.activity.add}
+      submitLabel={words.activity.save}
       pending={pending}
       onClose={onClose}
       onSubmit={handleSubmit(submit)}
     >
       <div className="grid grid-cols-2 gap-3.5">
-        <Field label="Type" htmlFor="activity-type" error={errors.type?.message}>
+        <Field label={words.labels.type} htmlFor="activity-type" error={fieldError(texts, errors.type)}>
           <select id="activity-type" className="input" {...register("type")}>
             {TYPES.map((type) => (
               <option key={type} value={type}>
-                {capitalize(type)}
+                {texts.crm.activityTypes[type]}
               </option>
             ))}
           </select>
         </Field>
-        <Field label="When" htmlFor="activity-when" error={errors.occurred_at?.message}>
+        <Field label={words.labels.when} htmlFor="activity-when" error={fieldError(texts, errors.occurred_at)}>
           <input
             id="activity-when"
             type="datetime-local"
@@ -114,7 +126,11 @@ function ActivityFields({ entry, save, pending, onClose }: FieldsProps) {
           />
         </Field>
       </div>
-      <Field label="Description" htmlFor="activity-description" error={errors.description?.message}>
+      <Field
+        label={words.labels.description}
+        htmlFor="activity-description"
+        error={fieldError(texts, errors.description)}
+      >
         <textarea
           id="activity-description"
           rows={3}
@@ -124,13 +140,17 @@ function ActivityFields({ entry, save, pending, onClose }: FieldsProps) {
         />
       </Field>
       <div className="grid grid-cols-2 items-end gap-3.5">
-        <Field label="Follow-up date" htmlFor="activity-follow-up" error={errors.follow_up_date?.message}>
+        <Field
+          label={words.labels.followUpDate}
+          htmlFor="activity-follow-up"
+          error={fieldError(texts, errors.follow_up_date)}
+        >
           <input id="activity-follow-up" type="date" className="input num" {...register("follow_up_date")} />
         </Field>
         {followUpDate && (
           <label className="flex h-[38px] items-center gap-2 font-medium">
             <input type="checkbox" className="tick" {...register("follow_up_done")} />
-            Done
+            {words.labels.done}
           </label>
         )}
       </div>

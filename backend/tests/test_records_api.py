@@ -469,6 +469,8 @@ def test_meta_lists_stages_statuses_and_types(api):
     body = api.get("/api/meta").json()
     assert [stage["key"] for stage in body["stages"]] == ["new", "qualified", "proposal", "negotiation", "won", "lost"]
     assert [stage["probability"] for stage in body["stages"]] == [5, 20, 40, 70, 100, 0]
+    assert [stage["open"] for stage in body["stages"]] == [True, True, True, True, False, False]
+    assert all("name" not in stage for stage in body["stages"])
     assert body["statuses"] == ["lead", "qualified", "customer"]
     assert body["activity_types"] == ["note", "call", "email"]
 

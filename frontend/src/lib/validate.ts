@@ -4,9 +4,6 @@
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:(?!\d)/i;
 
-export const EMAIL_MESSAGE = "Enter a valid email address";
-export const WEBSITE_MESSAGE = "Enter a website address, such as https://example.com";
-
 /** The largest id the backend accepts, which is where Postgres's integer columns stop. */
 const MAX_ID = 2 ** 31 - 1;
 

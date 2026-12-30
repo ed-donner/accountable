@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api } from "../lib/api";
+import { LANGUAGE_KEY, LanguageProvider } from "../lib/language";
 import { signOut } from "../lib/session";
 import { mockApi, startSignedIn, user } from "../test-utils";
 import { SignedIn as LocalSignedIn } from "./SignIn";
@@ -23,16 +24,27 @@ const TEAMMATES = [
   { id: "u-robin", name: "robin@accountable.example", email: "robin@accountable.example", initials: "R" },
 ];
 
-/** A fresh copy of the screen, as a page load of the shared app would give. */
-async function loadSharedApp() {
+type Screen = { SignedIn: typeof LocalSignedIn; Language: typeof LanguageProvider };
+
+const LOCAL_COPY: Screen = { SignedIn: LocalSignedIn, Language: LanguageProvider };
+
+/** A fresh copy of the screen, as a page load of the shared app would give, with its own copy of the language. */
+async function loadSharedApp(): Promise<Screen> {
   vi.resetModules();
   vi.stubEnv("VITE_SUPABASE_URL", "https://team.supabase.co");
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
-  return (await import("./SignIn")).SignedIn;
+  return {
+    SignedIn: (await import("./SignIn")).SignedIn,
+    Language: (await import("../lib/language")).LanguageProvider,
+  };
 }
 
-function renderSignedIn(SignedIn: typeof LocalSignedIn, children: ReactNode = <p>The app</p>) {
-  render(<SignedIn>{children}</SignedIn>);
+function renderSignedIn({ SignedIn, Language }: Screen, children: ReactNode = <p>The app</p>) {
+  render(
+    <Language>
+      <SignedIn>{children}</SignedIn>
+    </Language>,
+  );
 }
 
 beforeEach(() => {
@@ -121,14 +133,87 @@ describe("the shared app's sign-in", () => {
   });
 });
 
+describe("the sign-in screen in German", () => {
+  async function openSignIn() {
+    renderSignedIn(await loadSharedApp());
+    act(() => supabase.load(null));
+    return vi.spyOn(supabase.auth, "signInWithPassword");
+  }
+
+  async function chooseGerman() {
+    await user().click(screen.getByRole("button", { name: "Language" }));
+    await user().click(screen.getByRole("menuitemradio", { name: "Deutsch" }));
+  }
+
+  it("switches with the picker, and keeps what's typed (G3)", async () => {
+    await openSignIn();
+    await user().type(screen.getByLabelText("Email"), "alex@team.example");
+
+    await chooseGerman();
+
+    expect(screen.getByRole("heading", { level: 1, name: "Anmelden" })).toBeTruthy();
+    expect((screen.getByLabelText("E-Mail") as HTMLInputElement).value).toBe("alex@team.example");
+    expect(screen.getByLabelText("Passwort")).toBeTruthy();
+    expect(localStorage.getItem(LANGUAGE_KEY)).toBe("de");
+  });
+
+  it("starts in the language saved in this browser", async () => {
+    localStorage.setItem(LANGUAGE_KEY, "de");
+    await openSignIn();
+    expect(screen.getByRole("button", { name: "Sprache" }).textContent).toBe("Deutsch");
+    expect(screen.getByRole("button", { name: "Anmelden" })).toBeTruthy();
+  });
+
+  it("says which field is missing in German", async () => {
+    localStorage.setItem(LANGUAGE_KEY, "de");
+    await openSignIn();
+    await user().click(screen.getByRole("button", { name: "Anmelden" }));
+    expect(await screen.findByText("Gib deine E-Mail-Adresse ein")).toBeTruthy();
+    expect(screen.getByText("Gib dein Passwort ein")).toBeTruthy();
+  });
+
+  it("gives U2's message in German", async () => {
+    const signIn = await openSignIn();
+    signIn.mockResolvedValue({ error: new AuthApiError("Invalid login credentials", 400, "invalid_credentials") });
+    await chooseGerman();
+    await user().type(screen.getByLabelText("E-Mail"), "alex@team.example");
+    await user().type(screen.getByLabelText("Passwort"), "wrong{Enter}");
+
+    expect((await screen.findByRole("alert")).textContent).toBe("E-Mail-Adresse und Passwort passen nicht zusammen.");
+  });
+
+  it("gives U6's message in German, and switches it with the language", async () => {
+    localStorage.setItem(LANGUAGE_KEY, "de");
+    renderSignedIn(await loadSharedApp());
+    act(() => supabase.load({ access_token: "supabase-token" }));
+    act(() => supabase.end());
+
+    expect(screen.getByRole("alert").textContent).toBe("Deine Sitzung ist abgelaufen. Melde dich erneut an.");
+
+    await user().click(screen.getByRole("button", { name: "Sprache" }));
+    await user().click(screen.getByRole("menuitemradio", { name: "English" }));
+    expect(screen.getByRole("alert").textContent).toBe("Your session has ended. Sign in again.");
+  });
+
+  it("writes the local copy's line in German", async () => {
+    localStorage.setItem(LANGUAGE_KEY, "de");
+    mockApi({ "GET /local/teammates": TEAMMATES });
+    renderSignedIn(LOCAL_COPY);
+    expect(
+      await screen.findByText("Das ist eine lokale Kopie mit erfundenen Daten. Wähle, als wer du dich anmeldest."),
+    ).toBeTruthy();
+  });
+});
+
 describe("the local copy's sign-in", () => {
   it("lists the four made-up teammates, with their initials, names and emails", async () => {
     mockApi({ "GET /local/teammates": TEAMMATES });
-    renderSignedIn(LocalSignedIn);
+    renderSignedIn(LOCAL_COPY);
 
     expect(await screen.findByText("Alex Rivera")).toBeTruthy();
     expect(screen.getByText("This is a local copy with made-up data. Choose who to sign in as.")).toBeTruthy();
-    const buttons = screen.getAllByRole("button");
+    // The teammates are listed below the language picker.
+    const buttons = within(screen.getByRole("list")).getAllByRole("button");
     expect(buttons).toHaveLength(4);
     expect(buttons.map((button) => button.querySelector("[aria-hidden]")?.textContent)).toEqual([
       "AR",
@@ -143,7 +228,7 @@ describe("the local copy's sign-in", () => {
 
   it("shows the email once in place of a name for someone with no display name", async () => {
     mockApi({ "GET /local/teammates": [TEAMMATES[3]] });
-    renderSignedIn(LocalSignedIn);
+    renderSignedIn(LOCAL_COPY);
     expect(await screen.findByRole("button", { name: "robin@accountable.example" })).toBeTruthy();
     expect(screen.getAllByText("robin@accountable.example")).toHaveLength(1);
   });
@@ -154,7 +239,7 @@ describe("the local copy's sign-in", () => {
       "GET /local/teammates": TEAMMATES,
       "POST /local/sign-in": { token: "token-for-dana" },
     });
-    renderSignedIn(LocalSignedIn, <p>Signed in at {window.location.pathname}</p>);
+    renderSignedIn(LOCAL_COPY, <p>Signed in at {window.location.pathname}</p>);
     const dana = await screen.findByRole("button", { name: /Dana Whitfield/ });
 
     fireEvent.click(dana);
@@ -172,9 +257,10 @@ describe("the local copy's sign-in", () => {
       "GET /local/teammates": TEAMMATES,
       "POST /local/sign-in": () => ({ status: 401, body: { detail: "Sign in to use Accountable." } }),
     });
-    renderSignedIn(LocalSignedIn);
+    renderSignedIn(LOCAL_COPY);
     await user().click(await screen.findByRole("button", { name: /Theo Brandt/ }));
-    expect((await screen.findByRole("alert")).textContent).toBe("Sign in to use Accountable.");
+    // The backend's own words are for the API, so the screen says it in the chosen language (G8).
+    expect((await screen.findByRole("alert")).textContent).toBe("Couldn't sign in. Try again.");
   });
 
   it("says when Accountable can't be reached, and lists the teammates once it's back", async () => {
@@ -182,7 +268,7 @@ describe("the local copy's sign-in", () => {
     vi.stubGlobal("fetch", async () => {
       throw new TypeError("Failed to fetch");
     });
-    renderSignedIn(LocalSignedIn);
+    renderSignedIn(LOCAL_COPY);
     expect((await screen.findByRole("alert")).textContent).toBe(
       "Can't reach Accountable. Check that it's still running.",
     );
@@ -196,7 +282,7 @@ describe("the local copy's sign-in", () => {
 
   it("says when the teammates can't be read for another reason", async () => {
     mockApi({ "GET /local/teammates": () => ({ status: 500, body: { detail: "Something went wrong." } }) });
-    renderSignedIn(LocalSignedIn);
+    renderSignedIn(LOCAL_COPY);
     expect((await screen.findByRole("alert")).textContent).toBe("Couldn't load this.");
   });
 });
@@ -209,7 +295,7 @@ describe("SignedIn", () => {
 
   it("shows the app straight away with a saved session", async () => {
     startSignedIn();
-    renderSignedIn(LocalSignedIn);
+    renderSignedIn(LOCAL_COPY);
     expect(screen.getByText("The app")).toBeTruthy();
   });
 
@@ -219,7 +305,7 @@ describe("SignedIn", () => {
       "GET /deals": () => ({ status: 401, body: { detail: "Sign in to use Accountable." } }),
       "GET /local/teammates": TEAMMATES,
     });
-    renderSignedIn(LocalSignedIn, <Deals />);
+    renderSignedIn(LOCAL_COPY, <Deals />);
 
     expect((await screen.findByRole("alert")).textContent).toBe("Your session has ended. Sign in again.");
     expect(within(screen.getByRole("main")).getByRole("heading", { name: "Sign in" })).toBeTruthy();
@@ -229,7 +315,7 @@ describe("SignedIn", () => {
   it("shows nothing read in one session to whoever signs in next", async () => {
     startSignedIn("alex-token");
     mockApi({ "GET /deals": [{ name: "Alex's deal" }], "GET /local/teammates": TEAMMATES });
-    renderSignedIn(LocalSignedIn, <Deals />);
+    renderSignedIn(LOCAL_COPY, <Deals />);
     expect(await screen.findByText("Alex's deal")).toBeTruthy();
 
     await act(() => signOut());

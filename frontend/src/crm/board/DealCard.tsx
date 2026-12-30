@@ -2,8 +2,7 @@ import { memo, type KeyboardEvent, type PointerEvent } from "react";
 import { Link } from "react-router";
 
 import { Chip } from "../../components/Chip";
-import { formatDate } from "../../lib/dates";
-import { money } from "../../lib/money";
+import { useLanguage } from "../../lib/language";
 import { isLate } from "../deals";
 import type { Deal } from "../queries";
 
@@ -21,23 +20,25 @@ function Line({ text, muted }: { text: string; muted?: boolean }) {
   );
 }
 
+/** Reads the language itself, so the memoized cards still follow a switch. */
 function CardContent({ deal, late }: { deal: Deal; late: boolean }) {
+  const { texts, format } = useLanguage();
   return (
     <>
       <div className="num flex items-center justify-between text-[19px] leading-[26px] font-medium tracking-[-0.02em]">
-        <span>{money(deal.value)}</span>
+        <span>{format.money(deal.value)}</span>
         {late && (
           <span className="flex font-sans">
-            <Chip tone="alert">Late</Chip>
+            <Chip tone="alert">{texts.crm.pipeline.late}</Chip>
           </span>
         )}
       </div>
       <Line text={deal.name} />
-      <Line text={deal.organization_name ?? "None"} muted />
-      <Line text={deal.main_contact_name ?? "None"} muted />
+      <Line text={deal.organization_name ?? texts.shell.none} muted />
+      <Line text={deal.main_contact_name ?? texts.shell.none} muted />
       <div className="num mt-1.5 flex justify-between text-[12px] leading-[18px] text-muted">
-        <span>{deal.probability}%</span>
-        <span>{formatDate(deal.close_date)}</span>
+        <span>{format.percent(deal.probability)}</span>
+        <span>{format.date(deal.close_date)}</span>
       </div>
     </>
   );
@@ -82,6 +83,7 @@ function sameCard(a: CardProps, b: CardProps) {
 
 export const DealCard = memo(function DealCard({ deal, today, dragging, landed, offset, pickUp }: CardProps) {
   const late = isLate(deal, today);
+  const { texts } = useLanguage();
   return (
     <Link
       to={`/deals/${deal.id}`}
@@ -91,9 +93,9 @@ export const DealCard = memo(function DealCard({ deal, today, dragging, landed, 
       data-deal-id={deal.id}
       data-testid="deal-card"
       data-deal={deal.name}
-      aria-roledescription="draggable deal"
+      aria-roledescription={texts.crm.pipeline.draggable}
       aria-describedby="board-instructions"
-      title={`${deal.name}, ${deal.organization_name ?? "no organization"}`}
+      title={texts.crm.pipeline.card(deal.name, deal.organization_name)}
       style={offset ? { transform: `translateY(${offset}px)` } : undefined}
       className={`${CARD_CLASS} ${background(late)} cursor-grab ${dragging ? "opacity-0" : ""} ${landed ? "animate-settle" : ""}`}
     >

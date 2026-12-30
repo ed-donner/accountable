@@ -78,7 +78,7 @@ export function RecordPicker({ id, label, kind, value, options, placeholder, inv
       >
         <Command shouldFilter={false} label={label}>
           <Command.Input value={search} onValueChange={setSearch} placeholder={words.search} className="input h-9" />
-          <Command.List className="mt-1 max-h-[220px] overflow-y-auto">
+          <Command.List label={texts.shell.suggestions} className="mt-1 max-h-[220px] overflow-y-auto">
             {matches.map((option) => (
               <Command.Item
                 key={option.id}

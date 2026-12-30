@@ -42,6 +42,9 @@ export const en = {
     cancel: "Cancel",
     choose: "Choose",
     none: "None",
+    /** Sonner's region for messages, and cmdk's list in a picker. Only screen readers hear them. */
+    notifications: "Notifications",
+    suggestions: "Suggestions",
   },
 
   signIn: {
@@ -306,6 +309,12 @@ export const en = {
         lost: "Marked as Lost. Close date set to today.",
       },
       nowCustomer: (name: string) => `${name} is now a customer.`,
+      /** What screen readers hear during a drag. */
+      pickedUp: (name: string) => `Picked up ${name}.`,
+      over: (name: string, stage: string) => `${name} is over ${stage}.`,
+      offBoard: (name: string) => `${name} is no longer over a column.`,
+      dropped: (name: string, stage: string) => `${name} was dropped in ${stage}.`,
+      cancelled: (name: string) => `Moving ${name} was cancelled.`,
     },
 
     dashboard: {

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { OrganizationForm } from "../crm/forms/OrganizationForm";
-import { mockApi, renderApp, user } from "../test-utils";
+import { inGerman, mockApi, renderApp, user } from "../test-utils";
 import { FormDialog } from "./FormDialog";
 import { RecordPicker, type PickerOption } from "./RecordPicker";
 
@@ -152,5 +152,15 @@ describe("adding from a picker inside a form", () => {
     await waitFor(() => expect(screen.getByRole("combobox", { name: "Organization" }).textContent).toContain("Acme"));
     expect(screen.getByRole("heading", { name: "Add deal" })).toBeTruthy();
     expect(onOuterSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe("in German", () => {
+  it("names its search, its list and its empty message in German", async () => {
+    inGerman();
+    renderApp(<Picker />);
+    await user().click(screen.getByRole("combobox", { name: "Organization" }));
+    expect(await screen.findByRole("listbox", { name: "Vorschläge" })).toBeTruthy();
+    expect(screen.getByPlaceholderText("Organisationen durchsuchen")).toBeTruthy();
   });
 });

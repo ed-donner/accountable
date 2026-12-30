@@ -45,6 +45,8 @@ export const de: Texts = {
     cancel: "Abbrechen",
     choose: "Auswählen",
     none: "Keine",
+    notifications: "Benachrichtigungen",
+    suggestions: "Vorschläge",
   },
 
   signIn: {
@@ -318,6 +320,11 @@ export const de: Texts = {
         lost: "Als verloren markiert. Abschlussdatum auf heute gesetzt.",
       },
       nowCustomer: (name) => `${name} ist jetzt Kunde.`,
+      pickedUp: (name) => `${name} aufgenommen.`,
+      over: (name, stage) => `${name} ist über ${stage}.`,
+      offBoard: (name) => `${name} ist über keiner Spalte mehr.`,
+      dropped: (name, stage) => `${name} wurde in ${stage} abgelegt.`,
+      cancelled: (name) => `Verschieben von ${name} abgebrochen.`,
     },
 
     dashboard: {

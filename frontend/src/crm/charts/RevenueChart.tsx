@@ -3,7 +3,15 @@ import { Area, CartesianGrid, ComposedChart, Line, Tooltip, XAxis, YAxis } from 
 import { useLanguage } from "../../lib/language";
 import type { Dashboard } from "../queries";
 import { ChartTooltip } from "./ChartTooltip";
-import { MONEY_LABEL, REVENUE_MARGIN, moneyLabelOnFill, revenueEdges, revenueY, useSize } from "./geometry";
+import {
+  MONEY_LABEL,
+  REVENUE_MARGIN,
+  moneyLabelOnFill,
+  revenueEdges,
+  revenueRight,
+  revenueY,
+  useSize,
+} from "./geometry";
 import { MonthsTable } from "./MonthsTable";
 
 const AXIS_TEXT = { fontSize: 12, fontFamily: "var(--font-mono)", fontWeight: 500 };
@@ -64,7 +72,9 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
   const last = months.length - 1;
   const shown =
     size.width > REVENUE_MARGIN.left + REVENUE_MARGIN.right && size.height > REVENUE_MARGIN.top + REVENUE_MARGIN.bottom;
-  const edges = revenueEdges(size.width, size.height, months.length, top);
+  const ticks = [0.25, 0.5, 0.75, 1].map((share) => top * share);
+  const right = revenueRight(ticks.map((tick) => format.shortMoney(tick)));
+  const edges = revenueEdges(size.width, size.height, months.length, top, right);
   const fillTop = revenueY(months[last].revenue, size.height, top, edges.bottom);
 
   const rows: Row[] = [
@@ -102,7 +112,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
               width={size.width - REVENUE_MARGIN.left}
               vertical={false}
               stroke="var(--color-grid)"
-              horizontalValues={[0.25, 0.5, 0.75, 1].map((share) => top * share)}
+              horizontalValues={ticks}
             />
             <XAxis
               type="number"
@@ -119,7 +129,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
             <YAxis
               orientation="right"
               domain={[edges.bottom, top]}
-              ticks={[0.25, 0.5, 0.75, 1].map((share) => top * share)}
+              ticks={ticks}
               mirror
               axisLine={false}
               tickLine={false}

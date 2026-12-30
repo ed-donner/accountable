@@ -11,12 +11,15 @@ import {
   type DragEndEvent,
   type DragMoveEvent,
   type DragStartEvent,
+  type Announcements,
   type KeyboardCoordinateGetter,
+  type UniqueIdentifier,
 } from "@dnd-kit/core";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { useLanguage } from "../../lib/language";
+import type { Texts } from "../../texts/en";
 import { STAGES, columns as toColumns, type Move } from "../deals";
 import type { Deal, Stage } from "../queries";
 import { Column } from "./Column";
@@ -114,6 +117,21 @@ function stageOf(columns: Record<Stage, Deal[]>, dealId: number): Stage | undefi
 /** The card below this one in its column, or null if it's the last. */
 function idAfter(column: Deal[], dealId: number): number | null {
   return column[column.findIndex((deal) => deal.id === dealId) + 1]?.id ?? null;
+}
+
+/** What screen readers hear during a drag, by the deal's name and the column's, in the chosen language (G4). */
+function announcementsFor(deals: Deal[], texts: Texts): Announcements {
+  const words = texts.crm.pipeline;
+  const name = (id: UniqueIdentifier) => deals.find((deal) => deal.id === id)?.name ?? "";
+  const stage = (id: UniqueIdentifier) => texts.crm.stages[id as Stage] ?? "";
+  return {
+    onDragStart: ({ active }) => words.pickedUp(name(active.id)),
+    onDragOver: ({ active, over }) =>
+      over ? words.over(name(active.id), stage(over.id)) : words.offBoard(name(active.id)),
+    onDragEnd: ({ active, over }) =>
+      over ? words.dropped(name(active.id), stage(over.id)) : words.cancelled(name(active.id)),
+    onDragCancel: ({ active }) => words.cancelled(name(active.id)),
+  };
 }
 
 type ColumnsProps = {
@@ -340,9 +358,17 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
 
   const activeDeal = draggingId === null ? undefined : deals.find((deal) => deal.id === draggingId);
   const { texts } = useLanguage();
+  const accessibility = useMemo(
+    () => ({
+      announcements: announcementsFor(deals, texts),
+      screenReaderInstructions: { draggable: texts.crm.pipeline.instructions },
+    }),
+    [deals, texts],
+  );
 
   return (
     <DndContext
+      accessibility={accessibility}
       sensors={sensors}
       collisionDetection={columnUnderCard}
       autoScroll={AUTO_SCROLL}

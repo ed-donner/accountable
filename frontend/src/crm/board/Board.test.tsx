@@ -334,5 +334,7 @@ describe("switching language with cards on screen", () => {
     expect(within(column("proposal")).getByText("Angebot")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Verhandlung" })).toBeTruthy();
     expect(within(column("proposal")).getByRole("button", { name: "Deal zu Angebot hinzufügen" })).toBeTruthy();
+    // dnd-kit's own instructions for screen readers follow the language too.
+    expect(document.querySelector('[id^="DndDescribedBy"]')?.textContent).toContain("Leertaste");
   });
 });

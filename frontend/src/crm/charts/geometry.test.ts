@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { MONEY_LABEL, REVENUE_MARGIN, funnelWidths, moneyLabelOnFill, revenueEdges, revenueY } from "./geometry";
+import {
+  MONEY_LABEL,
+  REVENUE_MARGIN,
+  funnelWidths,
+  moneyLabelOnFill,
+  revenueEdges,
+  revenueRight,
+  revenueY,
+} from "./geometry";
 
 // The mockup's funnel figures, and the funnel's width at each window size.
 const VALUES = [1920500, 1573500, 1100500, 754500, 494500];
@@ -44,7 +52,24 @@ describe("funnelWidths", () => {
   });
 });
 
+describe("revenueRight", () => {
+  it("keeps the usual margin for labels up to five figures, such as $100k", () => {
+    expect(revenueRight(["$25k", "$50k", "$75k", "$100k"])).toBe(REVENUE_MARGIN.right);
+  });
+
+  it("makes room for longer labels, so the current month's dot stays clear", () => {
+    expect(revenueRight(["25.000 $", "50.000 $", "75.000 $", "100.000 $"])).toBeCloseTo(9 * 7.2 + 28, 5);
+    expect(revenueRight(["$62.5k", "$125k", "$187.5k", "$250k"])).toBeCloseTo(7 * 7.2 + 28, 5);
+  });
+});
+
 describe("revenueEdges", () => {
+  it("puts the current month at a wider right margin when given one", () => {
+    const edges = revenueEdges(992, 335, 12, 100000, 90);
+    const xAt = (month: number) => ((month - edges.left) / (edges.right - edges.left)) * 992;
+    expect(xAt(11)).toBeCloseTo(992 - 90, 5);
+  });
+
   const { top, right, bottom, left } = REVENUE_MARGIN;
 
   it.each([

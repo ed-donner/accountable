@@ -94,6 +94,7 @@ describe("the top bar", () => {
     ]);
     expect(screen.getByText("31.10.2026")).toBeTruthy();
     expect(screen.getByText("Accountable")).toBeTruthy();
+    expect(screen.getByRole("region", { name: /^Benachrichtigungen/ })).toBeTruthy();
   });
 
   it("marks the Dashboard as the section you're in on the Dashboard only", () => {

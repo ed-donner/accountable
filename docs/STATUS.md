@@ -411,4 +411,10 @@ Built on the `internationalization` branch, following `docs/changes/internationa
 - **Fit in German:** walking every screen in German at 1280 by 800 found two labels that didn't fit. The funnel's last stage was too narrow for Gewonnen, so `funnelWidths` in `charts/geometry.ts` now keeps the last stage wide enough for its name, which leaves English's Won as it was. The Deals table's Probability column was too narrow for Wahrscheinlichkeit, so its German header is Chance, and the form keeps Wahrscheinlichkeit.
 - **Tests:** `lib/language.test.ts`, `texts/texts.test.ts`, `components/LanguagePicker.test.tsx` and `e2e/language.spec.ts` are new, with German cases added to the formatter, Shell, UserMenu, SignIn, Timeline, Dashboard, Deals, Board, forms, server-errors and deals tests. A unit test that switches language right after a drag presses the switch until it takes, because dnd-kit swallows clicks for 50ms after a drag.
 
+**ui-check** went through every page in English and German, light and dark, at 1440 by 900 and 1280 by 800. It found three things, now fixed:
+
+- In German, the current month's dot on the revenue chart sat on the axis label "100.000 $". `revenueRight` in `charts/geometry.ts` now widens the chart's right margin for labels longer than five figures, so English's usual labels, such as $100k, keep the margin they had.
+- Three texts for screen readers came from libraries in English: dnd-kit's instructions and drag announcements on the board, Sonner's "Notifications" region and cmdk's "Suggestions" list in the pickers. They now come from the texts. The drag announcements name the deal and the column, where dnd-kit's said "draggable item 12".
+- Not fixed, because it was there before this change and is the same in both languages: in dark mode, the top money label on the revenue chart is half on the fill and half off it when the fill's edge runs through it, as with the sample data's 108,500 against the 100k line, so its upper half is hard to read.
+
 Left for the project owner: going through every screen in German in the local copy and in the shared app (success criterion 3), and judging the German wording.

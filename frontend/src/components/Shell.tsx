@@ -52,7 +52,11 @@ export function Shell({ search }: { search: ReactNode }) {
       <main className="flex min-h-0 flex-1 flex-col">
         <Outlet />
       </main>
-      <Toaster position="bottom-center" toastOptions={{ className: "font-sans" }} />
+      <Toaster
+        position="bottom-center"
+        containerAriaLabel={texts.shell.notifications}
+        toastOptions={{ className: "font-sans" }}
+      />
     </div>
   );
 }

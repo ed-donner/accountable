@@ -66,13 +66,29 @@ export function moneyLabelOnFill(gridLine: number, fillTop: number) {
   return middle >= fillTop;
 }
 
+// The money labels are 12px JetBrains Mono, about 7.2px a figure, and end 12px inside
+// the chart's right edge. Past the longest, the current month's dot, 5px across, keeps
+// about 11px clear.
+const MONEY_FIGURE = 7.2;
+const DOT_ROOM = 28;
+
+/**
+ * Room to the right of the current month for the money labels, so its dot never sits on
+ * one. Labels such as $100k fit the usual margin. Longer ones, such as German's 100.000 $
+ * or $187.5k, push the months left (G12).
+ */
+export function revenueRight(labels: string[]) {
+  const longest = Math.max(0, ...labels.map((label) => label.length));
+  return Math.max(REVENUE_MARGIN.right, longest * MONEY_FIGURE + DOT_ROOM);
+}
+
 /**
  * The margins are in pixels, but the axes work in months and dollars. The fill runs
  * past the months on both sides and below zero, to the panel's edges, so this says how
  * far that is at this size. Fixed shares would only line up at one window size.
  */
-export function revenueEdges(width: number, height: number, months: number, top: number) {
-  const { top: above, right, bottom, left } = REVENUE_MARGIN;
+export function revenueEdges(width: number, height: number, months: number, top: number, right = REVENUE_MARGIN.right) {
+  const { top: above, bottom, left } = REVENUE_MARGIN;
   const last = months - 1;
   const perMonth = (width - left - right) / last;
   return {

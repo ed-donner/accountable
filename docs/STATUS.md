@@ -413,7 +413,7 @@ Built on the `internationalization` branch, following `docs/changes/internationa
 
 **ui-check** went through every page in English and German, light and dark, at 1440 by 900 and 1280 by 800. It found three things, now fixed:
 
-- In German, the current month's dot on the revenue chart sat on the axis label "100.000 $". `revenueRight` in `charts/geometry.ts` now widens the chart's right margin for labels longer than five figures, so English's usual labels, such as $100k, keep the margin they had.
+- In German, the current month's dot on the revenue chart sat on the axis label "100.000 $". `revenueRight` in `charts/geometry.ts` now widens the chart's right margin for labels longer than five characters. English labels up to five, such as $100k, keep the margin they had, but six-character ones, such as $62.5k or $1.25M, widen it in English too. That's still open (see below).
 - Three texts for screen readers came from libraries in English: dnd-kit's instructions and drag announcements on the board, Sonner's "Notifications" region and cmdk's "Suggestions" list in the pickers. They now come from the texts. The drag announcements name the deal and the column, where dnd-kit's said "draggable item 12".
 - Not fixed, because it was there before this change and is the same in both languages: in dark mode, the top money label on the revenue chart is half on the fill and half off it when the fill's edge runs through it, as with the sample data's 108,500 against the 100k line, so its upper half is hard to read.
 
@@ -427,5 +427,15 @@ Built on the `internationalization` branch, following `docs/changes/internationa
 **Second review fix:** a field the backend refused for a reason other than its usual one got the field's usual text, so a close date in the future, refused because the server's today was a day behind, read "Choose a close date", and a name with a NUL read "Enter a name". A 422 now carries `codes` beside `fields`, from `schemas.REASONS` in the backend (`plain_text`, `future_close`, `contact_or_deal`, `record_gone`), and `showSaveError` writes the text for the code, falling back to the field's usual text. `test_records_api.py`, `server-errors.test.tsx` and `DealForm.test.tsx` check it.
 
 Not fixed, and left for the project owner to decide: the review also found that `RecordPicker`, `DataTable` and `MissingRecord` in `components/` now know about CRM record kinds through the texts' types, against the architecture rule for shared components.
+
+Still open from the second review, all nits: `revenueRight` changes the English layout for six-character labels, as above. The German "Deal zu Gewonnen hinzufügen" and "Nur Deals in Neu" read awkwardly. `MENU_ITEM` lives in `LanguagePicker.tsx`, though `UserMenu` shares it. No test shows that English now refuses `48,000` as a value.
+
+**Harness round** (`docs/IMPROVE.md`): the branch's seven sessions, its two reviews and its hook results were gone through.
+
+- Two rules added. AGENTS.md now says that a prompt written for the person names the files that already say something rather than repeating them, because the owner asked three times on this branch for a shorter prompt. REVIEW.md's Bugs pass now checks that everything worked out from a setting follows a switch, because the table search and the messages both kept the old language.
+- The independent review is now in the harness. REVIEW.md says how it's run and that its findings go to `independent-review.md` in the change's folder, and AGENTS.md points there. The owner had asked twice how it's run, which only the course notes said, and this branch's Codex findings were pasted into the chat.
+- Five new entries under Seen once: no packages in a new worktree, a timer outliving its component, refusals mapped by field rather than by reason, "unchanged" not checked, and the agent staging a file.
+- IMPROVE.md step 1 now names `independent-review.md` and says which log entries to leave out and which count as corrections.
+- STATUS's note on `revenueRight` was wrong about English and now says what it does.
 
 Left for the project owner: going through every screen in German in the local copy and in the shared app (success criterion 3), and judging the German wording.

@@ -10,12 +10,17 @@ Read `docs/spec.md` first. It summarizes the whole product as it stands today, h
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
 - `docs/IMPROVE.md`: how to improve this harness. Follow it at Deploy, after the review fixes and before the merge
+- `docs/REVIEW.md`: the review policy, and how an independent review by another model is run and recorded
 
-Each change has a folder, `docs/changes/<branch name>/`, holding its `intent.md` and `plan.md`. Read only the folder for the current branch. The others are records of past changes.
+Each change has a folder, `docs/changes/<branch name>/`, holding its `intent.md` and `plan.md`, and `independent-review.md` once one is done. Read only the folder for the current branch. The others are records of past changes.
 
 Update `docs/STATUS.md` when you finish a piece of work. If the work adds or changes behavior, a file or a test, update every spec file it affects in the same change, so the spec still describes the whole product: the area files in `docs/specs/` that describe it, and `docs/spec.md` if the summary, terms, quality rules or index change. A new file also goes in the file tree in `docs/specs/architecture.md`, and a new test in `docs/specs/testing.md`. A new area gets its own file and a line in the index. A note in STATUS.md doesn't count.
 
 The project owner makes the commits. Don't commit unless asked, and don't put commits in a plan.
+
+## Prompts for the person
+
+When the person asks for a prompt for the next phase, for a subagent or for another coding agent, give only what's specific to this step: what to do, what's in or out of bounds, and what to report. Leave out what this file, the change's `intent.md` and `plan.md`, `docs/REVIEW.md`, or the agents and skills in `.claude/` already say, and name the file instead. Those tools read them on their own.
 
 ## Working on this computer
 

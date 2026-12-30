@@ -5,7 +5,7 @@ Part of the [spec](../spec.md), which has the summary, the terms, the quality ru
 ## Tables
 
 - **T1.** Organizations, Contacts and Deals each have a search box, sortable column headings, an Add button, and Edit and Delete on every row. Clicking a row opens the record.
-- **T2.** Search updates as you type, ignores case, and matches any text column.
+- **T2.** Search updates as you type, ignores case, and matches any text column. Stages and statuses match their label as shown in the chosen language.
 - **T3.** Clicking a heading sorts ascending, then descending, and a further click never clears the sort. Blank values sort last either way. The Stage column sorts in pipeline order, and the Status column sorts Lead, Qualified, Customer.
 - **T4.** Search, sort and page stay in the address, so coming back from a record returns to the same view.
 - **T5.** Tables show 50 rows a page. Search and sort cover every row, not just the current page.

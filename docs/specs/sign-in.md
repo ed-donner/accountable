@@ -33,10 +33,10 @@ Where the names show is in [R6](records.md#record-pages), [A7](activities.md#act
 
 ### Sign-in screen
 
-The page background in the current mode, with one panel in the middle, 400px wide. The panel holds the Accountable wordmark, set as in the top bar, then "Sign in" as a section heading.
+The page background in the current mode, with one panel in the middle, 400px wide. The panel holds the Accountable wordmark, set as in the top bar, then "Sign in" as a section heading. At the panel's top right sits the language dropdown ([G1](language.md#language)): a small secondary button in the page color showing the current language, with lucide-react's languages icon, labeled "Language" for screen readers. It opens the languages below it, built and styled like the menu ([Shell](shell.md#shell)), with a check mark beside the current one.
 
 In the shared app, the panel has Email and Password fields, labeled, and a full-width Sign in button in Sea Green with Midnight text. Field errors sit beside their field, as in F2: "Enter your email" and "Enter your password". The messages in U2 and U6 sit above the button, in ink, on the page color, rounded like inputs. Enter in either field signs in.
 
 In the local copy, the panel says "This is a local copy with made-up data. Choose who to sign in as." in muted ink, then lists the four teammates as full-width buttons. Each shows the person's initials in the same circle as the menu button ([Shell](shell.md#shell)), their name, and their email in muted ink below it. Hover takes the page color, like the section links.
 
-The theme is this browser's saved choice ([L2](shell.md#theme)), and there's no menu to change it until someone signs in.
+The theme is this browser's saved choice ([L2](shell.md#theme)), and there's no menu to change it until someone signs in. The language is this browser's saved choice too ([G2](language.md#language)), and the dropdown changes it.

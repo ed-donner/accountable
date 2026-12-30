@@ -119,7 +119,7 @@ Numbers are always in JetBrains Mono, so columns of figures line up. Instrument 
 - **Sales funnel:** stacked segments narrowing from top to bottom, in stage colors, with 2px gaps and softly rounded corners. The top edge of each segment is as wide as the value that reached it, and the last segment tapers a little further so the shape ends in a neat spout. Each stage name sits inside its segment in the stage's text color. Its full value sits to the right in ink, joined by a dotted leader line in the line color. The percentage carried forward sits in a pill in the page color, level with the join between two stages, because it describes the step between them. Built with Recharts' `FunnelChart` and a custom `shape`.
 - **Pipeline band:** compact blocks, 76px tall, sized by value with 2px gaps. A small stage keeps a minimum width so its label still fits.
 - **All charts:** one axis per chart, so revenue and deal count are never on the same one. Faint horizontal grid lines only, in the grid color. Direct labels on the current month only, which is usually the highest in the sample data. Text is in ink, never the series color, apart from Midnight text on the bright fills. Each chart has a hover tooltip, on the raised surface.
-- **Money on axes:** shortened with the currency, such as `$40k` and `$1.2M`.
+- **Money on axes:** shortened with the currency, such as `$40k` and `$1.2M`, and in other languages as in [Formats](language.md#formats).
 
 ### Motion
 
@@ -127,7 +127,7 @@ The revenue line and its fill draw in once on load. Cards slide apart while one 
 
 ### Words
 
-Plain business English, short labels, no exclamation marks.
+Plain business language, short labels, no exclamation marks. The texts below are the English ones. Each language has the same texts in its own file ([G9](language.md#language)).
 
 | Where | Text |
 |---|---|
@@ -156,7 +156,7 @@ Plain business English, short labels, no exclamation marks.
 | Failed read, with something already showing | Couldn't refresh this, so it may be out of date. |
 | Delete dialog | Delete Harbor & Pine? Its 4 contacts and 3 deals will stay, with no organization. This can't be undone. |
 
-Money always carries its currency, as in `$48,000`. Dates read `Oct 31, 2026`, and times read `Oct 31, 3:20 PM`.
+Money always carries its currency, as in `$48,000`. Dates read `Oct 31, 2026`, and times read `Oct 31, 3:20 PM`. Other languages write them as in [Formats](language.md#formats).
 
 ## Design reference
 

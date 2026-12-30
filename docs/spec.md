@@ -10,7 +10,7 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ## What Accountable is
 
-Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a complete sales CRM for a small team, shared on the web: a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a complete sales CRM for a small team, shared on the web: a private Salesforce that does the everyday CRM essentials really well. It speaks English, the default, and German, and more languages can be added. It should feel sharp, modern and professional, and be a pleasure to use.
 
 **Who uses it:** a small sales team, sharing one Accountable every day with their own real data. Each person signs in with their own email and password, everyone works on the same records, and each record shows who added it. They start from the sample data to look around, then clear it and type in their own records. No other systems are involved yet.
 
@@ -26,7 +26,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 | Deals | The potential sales, each with its stage, value, close date and timeline |
 | Pipeline | The deals as cards on a board, one column per stage, moved by dragging |
 
-Around them, a search box in the top bar finds any organization, contact or deal, and a menu under your initials holds the theme and Sign out.
+Around them, a search box in the top bar finds any organization, contact or deal, and a menu under your initials holds the theme, the language and Sign out.
 
 **Four kinds of record:**
 
@@ -46,7 +46,10 @@ Around them, a search box in the top bar finds any organization, contact or deal
 - A layout for phones
 - AI features
 - Email, calendar or phone integrations
-- Currencies other than US dollars
+- Languages other than English and German
+- Translating the sample data, or the records the team types in
+- Remembering the language per teammate across devices
+- Currencies other than US dollars, or converting amounts
 - Reports beyond the dashboard
 - Tags or custom fields
 - Changing the pipeline stages
@@ -65,6 +68,8 @@ Around them, a search box in the top bar finds any organization, contact or deal
 | Added by, last changed by | The teammate who added a record, and the one whose save last changed it |
 | Theme | Light, Dark or System, chosen in the menu. System follows the device's setting. |
 | Mode | What's on screen, light or dark, set by the theme |
+| Language | The language on screen, chosen in the menu or on the sign-in screen and saved in the browser. English unless another is chosen. |
+| Key | The English word a stage, contact status or activity type is stored and sent as, such as `won`. Only its label is translated. |
 | Today | The date in the team's time zone. The backend takes it from `TZ`, which `render.yaml` sets, or from the computer's own zone without it. The browser takes it from the device, which for the team is the same zone. |
 | Open deal | Stage is New, Qualified, Proposal or Negotiation |
 | Closed deal | Stage is Won or Lost |
@@ -102,6 +107,7 @@ Each area of the product has a file in `docs/specs/` with its requirements and, 
 | File | What it covers | Requirements |
 |---|---|---|
 | [shell.md](specs/shell.md) | The top bar, addresses, missing pages, the connection message, failed reads, the menu, the theme, and the shell's screen | N1 to N7, L1 to L5 |
+| [language.md](specs/language.md) | The languages: choosing and remembering one, what's translated, where the texts live, and the formats for amounts and dates | G1 to G13 |
 | [sign-in.md](specs/sign-in.md) | Signing in and out, names and initials, who added and changed each record, the local copy's made-up teammates, and the sign-in screen | U1 to U16 |
 | [search.md](specs/search.md) | The top bar's search, and its screen | K1 to K8 |
 | [records.md](specs/records.md) | Organizations, contacts and deals: the tables, adding and editing, deleting, the record pages, and their screens | T1 to T10, F1 to F12, D1 to D3, R1 to R6 |
@@ -118,6 +124,6 @@ Each area of the product has a file in `docs/specs/` with its requirements and, 
 | [visual-design.md](specs/visual-design.md) | Color tokens and contrast, stage and chart colors, type, shapes, charts, motion, words, and the design reference |
 | [architecture.md](specs/architecture.md) | How the parts connect in each copy, every file and folder, the layout rules and the libraries |
 | [backend.md](specs/backend.md) | The data model, including users and who added each record, the backend rules and the API |
-| [frontend.md](specs/frontend.md) | Server data, signing in, today's date, instant updates, board figures, dragging, dialogs inside dialogs, search and the theme |
+| [frontend.md](specs/frontend.md) | Server data, signing in, today's date, instant updates, board figures, dragging, dialogs inside dialogs, search, the theme and the language |
 | [security.md](specs/security.md) | Signing in and the token check, keys and settings, row-level security, and which addresses can reach the app |
 | [testing.md](specs/testing.md) | The type checks, tests, code checks, hooks, subagents and CI, and which tests cover which requirements |

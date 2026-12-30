@@ -89,8 +89,9 @@ frontend/index.html               the page, with a short script that applies the
 frontend/src/
   main.tsx, App.tsx, styles.css   styles.css holds every color, as light and dark tokens
   test-utils.tsx, test-setup.ts   the unit tests' helpers, and test-supabase.ts, which stands in for Supabase's client
+  texts/                          every text on screen, one file per language with the same keys, en.ts and de.ts (G9)
   lib/                            fetch client, session, query defaults, money and date formatting, useToday, validation,
-                                  the saved theme
+                                  the saved theme, and language.ts, the saved language with its texts and formatters
   components/                     Shell, SignIn, UserMenu, DataTable, RecordPicker, ConfirmDelete, LoadFailed, Chip and others
   crm/
     queries.ts, deals.ts, Timeline.tsx, Search.tsx and others
@@ -112,7 +113,7 @@ Accountable will grow from a sales CRM into a Business OS, including ERP, so the
 - **The top level holds only what every area needs.** Signing in and people are needed by every area, so `auth.py` and `users.py` sit there. `crm/` can import `db.py`, `auth.py` and `users.py`, but they never import `crm/`, so `main.py` passes `db.py` the function that fills a new database. Only `main.py`, `cli.py` and the migrations name `crm/`.
 - **One database setup.** All tables share one `metadata` and one migration history, and anything specific to SQLite or Postgres stays in `db.py` and the migrations. There's no raw SQL, check constraints included, apart from turning on row-level security in the migrations, which SQLAlchemy can't say.
 - **A router file holds its routes and their queries.** The dashboard's figures and funnel live in its router, and search lives in its own. A module outside `routers/` exists only because several files use it.
-- **`components/` and `lib/` hold only what any area could use.** Anything that knows about deals or contacts goes in `crm/`. The search box knows about records, so it's in `crm/`, and `App.tsx` hands it to the shell.
+- **`components/` and `lib/` hold only what any area could use.** Anything that knows about deals or contacts goes in `crm/`. The one exception is `texts/`, which holds every area's texts so each language is one file: it's grouped by area, and a later business area adds its own group. The search box knows about records, so it's in `crm/`, and `App.tsx` hands it to the shell.
 - **Only `lib/api.ts` talks to the backend,** so every reply gets the same error handling, **and only `lib/session.ts` talks to Supabase.**
 - **No extra layers.** No service or repository classes, base classes, generic routers that build routes for each record, or a folder per record type. Split a file when it's become hard to work in, not before.
 - **Tests stay flat for now.** Nothing imports them, so moving them later costs nothing.
@@ -133,7 +134,7 @@ Versions were checked on 2026-10-31. All of them accept React 19.3, and Tailwind
 | Searchable pickers | `cmdk` with Radix Popover, because Radix has no combobox |
 | Styling | Tailwind CSS 4, with the brand as theme tokens |
 | Forms | React Hook Form 7, Zod 4, `@hookform/resolvers` to connect them |
-| Dates | date-fns |
+| Dates | date-fns, with its own locales for languages other than English |
 | Messages | Sonner 2 |
 | Icons | The design reference's own icons in `components/Icon.tsx`, and lucide-react for any it doesn't show |
 | Fonts | `@fontsource-variable/instrument-sans`, `@fontsource/instrument-serif`, `@fontsource-variable/jetbrains-mono` (OFL-1.1, the font files ship in the packages) |
@@ -152,4 +153,5 @@ Versions were checked on 2026-10-31. All of them accept React 19.3, and Tailwind
 - **ESLint 9:** `eslint-plugin-jsx-a11y` doesn't support ESLint 10 yet.
 - **Migrations:** Alembic is here because people have real data in the database, and later features will change the tables. Without migrations, the only way to pick up a new column would be a reset that wipes that data. Migrations run by themselves when the backend starts, on both databases.
 - **Sign-in and Postgres:** these three came with sign-in. `@supabase/supabase-js` is Supabase's own client, and handles signing in, keeping the session and renewing the token, which would otherwise be hand-written against Supabase Auth's API. psycopg is what SQLAlchemy needs to reach Postgres at all. PyJWT checks token signatures against Supabase's public keys, which isn't something to hand-roll.
+- **Languages:** they need no new library. Dates use the locales that ship in date-fns, money and counts use the browser's built-in `Intl.NumberFormat`, and the texts are plain TypeScript objects, so the type check finds a missing translation.
 - **Fonts in the shared app:** the same Fontsource files are built into `frontend/dist`, so the shared app loads nothing from outside its own address but Supabase.

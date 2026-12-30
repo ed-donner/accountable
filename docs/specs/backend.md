@@ -127,7 +127,7 @@ All routes are under `/api` and use JSON. Every route needs a valid token in the
 | Method and path | Purpose |
 |---|---|
 | `GET /me` | The signed-in person's name, email and initials (U8) |
-| `GET /meta` | Stages in order with usual probabilities, statuses, activity types |
+| `GET /meta` | Stages in order as keys with usual probabilities, and the status and activity type keys. No labels: the frontend has those in each language (G5) |
 | `GET /organizations` | All rows, with contact count, open deal count, open value, last activity |
 | `POST /organizations` | Add |
 | `GET /organizations/{id}` | One record with its contacts and deals |
@@ -157,4 +157,6 @@ The single-record replies for organizations, contacts and deals carry `created_b
 
 The list routes return every row, and the table does its searching, sorting and paging in the browser. At these limits that's small and quick, and it makes typing in the search box feel instant.
 
-A timeline merges activities and stage changes in the backend, removes duplicates and sorts them newest first. Each entry says what it is, so the frontend can show the right controls: stage-change entries have no Edit or Delete.
+A timeline merges activities and stage changes in the backend, removes duplicates and sorts them newest first. Each entry says what it is, so the frontend can show the right controls: stage-change entries have no Edit or Delete. A stage-change entry carries `from_stage` and `to_stage` as keys and no description, and the frontend writes the sentence in the chosen language (G7). The dashboard's recent activity uses the same entries.
+
+The backend sends no text meant for the screen. Its 404 and 422 messages stay in English, for anyone reading the API, and the frontend shows its own text for each kind of error and each field (G8). Nothing in the backend knows which language is chosen.

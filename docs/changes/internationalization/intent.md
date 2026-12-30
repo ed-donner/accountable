@@ -6,11 +6,11 @@ Accountable only speaks English, and the team works in German. Amounts and dates
 
 ## Proposed outcome
 
-Accountable supports German and English. German is the new default. A dropdown switches the language, and every text, amount and date on screen follows the chosen language.
+Accountable supports German and English. English stays the default. A dropdown switches the language, and every text, amount and date on screen follows the chosen language.
 
 ## Constraints
 
-- German is the default language. English looks exactly as it does today.
+- English is the default language, and looks exactly as it does today.
 - All texts live in one place, one file per language, so a text is changed in one spot and a missing translation is easy to find.
 - Amounts and dates are formatted for the chosen language, such as 1.234 $ and 30.12.2026 in German.
 - The values stored in the database don't change. Stages, statuses and activity types stay English keys, and only their labels are translated.
@@ -19,7 +19,7 @@ Accountable supports German and English. German is the new default. A dropdown s
 ## Decisions
 
 - **Currency:** amounts stay in US dollars. Only the format follows the language: `1.234 $` in German and `$1,234` in English. Nothing is converted.
-- **Remembering the choice:** saved in the browser's own storage, like the theme, not in the database. No backend change for it. Another browser starts in German, and `npm run seed` and `npm run empty` leave the choice alone.
+- **Remembering the choice:** saved in the browser's own storage, like the theme, not in the database. No backend change for it. Another browser starts in English, and `npm run seed` and `npm run empty` leave the choice alone.
 - **Dropdown:** in the menu under your initials, next to the theme. The sign-in screen has the same dropdown, so the language can be changed before signing in.
 - **What's translated:** every text on screen, including the sign-in screen, dialogs, messages and error messages, and the names of stages, contact statuses and activity types, such as Won → Gewonnen and Call → Anruf.
 - **Form of address:** the German texts use the informal "du", never "Sie".

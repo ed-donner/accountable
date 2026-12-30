@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { describe, expect, it, vi } from "vitest";
 
 import { todayIso } from "../../lib/dates";
-import { META, mockApi, renderApp, user } from "../../test-utils";
+import { META, messages, mockApi, renderApp, user } from "../../test-utils";
 import type { Deal } from "../queries";
 import { DealForm } from "./DealForm";
 
@@ -94,7 +94,7 @@ describe("adding a deal", () => {
     ]);
   });
 
-  it.each(["-5", "12.5", "lots"])("refuses a value of %s", async (value) => {
+  it.each(["-5", "12.5", "12,50", "48,000", "$48000", "lots"])("refuses a value of %s", async (value) => {
     api();
     renderApp(<DealForm onClose={vi.fn()} />);
     await ready();
@@ -121,7 +121,7 @@ describe("adding a deal", () => {
     await user().type(field("Name"), "New deal");
     await choose("Organization", "Harbor & Pine");
     await choose("Main contact", /Sam Carter/);
-    await user().type(field("Value"), "$48,000");
+    await user().type(field("Value"), "48000");
     await user().type(field("Close date"), "2026-12-01");
     await user().click(screen.getByRole("button", { name: "Save deal" }));
 
@@ -489,7 +489,7 @@ describe("when something goes wrong", () => {
     api({ "GET /contacts": () => ({ status: 500, body: { detail: "Something went wrong." } }) });
     renderApp(<DealForm onClose={onClose} />);
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(failure).toHaveBeenCalledWith("Couldn't open the form. Try again.", expect.anything());
+    expect(messages(failure)).toEqual(["Couldn't open the form. Try again."]);
   });
 
   it("does the same for the organizations list and the stages", async () => {

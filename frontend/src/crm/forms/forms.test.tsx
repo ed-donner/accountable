@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { toast } from "sonner";
 import { describe, expect, it, vi } from "vitest";
 
-import { META, inGerman, mockApi, renderApp, user } from "../../test-utils";
+import { META, inGerman, messages, mockApi, renderApp, user } from "../../test-utils";
 import type { ContactDetail, Deal, OrganizationDetail, TimelineEntry } from "../queries";
 import { EditActivity, LogActivity } from "./ActivityForm";
 import { ContactForm } from "./ContactForm";
@@ -156,7 +156,7 @@ describe.each(FORMS)("the $name form", ({ form, field, save, route, reply }) => 
     await retype(field, "Better words");
     await user().click(screen.getByRole("button", { name: save }));
 
-    await waitFor(() => expect(failure).toHaveBeenCalledWith("Something went wrong."));
+    await waitFor(() => expect(messages(failure)).toEqual(["Something went wrong."]));
     expect(onClose).not.toHaveBeenCalled();
     expect(box(field).value).toBe("Better words");
     expect((screen.getByRole("button", { name: save }) as HTMLButtonElement).disabled).toBe(false);
@@ -220,7 +220,7 @@ describe("the contact form", () => {
     mockApi({ "GET /organizations": () => ({ status: 500, body: { detail: "Something went wrong." } }) });
     renderApp(<ContactForm onClose={onClose} />);
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(failure).toHaveBeenCalledWith("Couldn't open the form. Try again.", expect.anything());
+    expect(messages(failure)).toEqual(["Couldn't open the form. Try again."]);
   });
 
   it("keeps what's typed when a new organization is added from the picker", async () => {
@@ -275,7 +275,7 @@ describe("in German", () => {
     await user().type(await screen.findByLabelText("Beschreibung"), "Angerufen");
     await user().click(screen.getByRole("button", { name: "Aktivität speichern" }));
 
-    await waitFor(() => expect(failure).toHaveBeenCalledWith("Prüfe das Formular."));
+    await waitFor(() => expect(messages(failure)).toEqual(["Prüfe das Formular."]));
   });
 
   it("writes its own field errors in German", async () => {
@@ -301,7 +301,7 @@ describe("the activity form", () => {
     await user().type(await screen.findByLabelText("Description"), "Called them");
     await user().click(screen.getByRole("button", { name: "Save activity" }));
 
-    await waitFor(() => expect(failure).toHaveBeenCalledWith("That record no longer exists"));
+    await waitFor(() => expect(messages(failure)).toEqual(["That record no longer exists"]));
     expect(onClose).not.toHaveBeenCalled();
     expect(box("Description").value).toBe("Called them");
   });
@@ -478,7 +478,7 @@ describe.each(DELETES)("the $name delete dialog", ({ dialog, impact, counts, con
     const onClose = vi.fn();
     renderApp(dialog(onClose));
     await user().click(await button());
-    await waitFor(() => expect(failure).toHaveBeenCalledWith("Something went wrong."));
+    await waitFor(() => expect(messages(failure)).toEqual(["Something went wrong."]));
     expect(onClose).not.toHaveBeenCalled();
 
     broken = false;

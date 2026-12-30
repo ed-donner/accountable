@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { LanguageProvider } from "../../lib/language";
 import { queryDefaults } from "../../lib/queryDefaults";
-import { META, inGerman, mockApi, user } from "../../test-utils";
+import { LanguageSwitch, META, inGerman, mockApi, renderApp, user } from "../../test-utils";
 import type { Deal } from "../queries";
 import { Deals } from "./Deals";
 
@@ -175,6 +175,24 @@ describe("the deals table", () => {
     await user().type(await screen.findByRole("searchbox", { name: "Deals durchsuchen" }), "gewonnen");
     expect(await names()).toEqual(["Renewal"]);
     expect(screen.getByRole("columnheader", { name: "Abschlussdatum" })).toBeTruthy();
+  });
+
+  it("finds deals by the new language's stage labels after switching (T2)", async () => {
+    mockApi({ "GET /deals": DEALS, ...FORM_READS });
+    renderApp(
+      <>
+        <LanguageSwitch />
+        <Deals />
+      </>,
+    );
+    const search = await screen.findByRole("searchbox");
+    await user().type(search, "propos");
+    expect(await names()).toEqual(["Annual support"]);
+
+    await user().click(screen.getByRole("button", { name: "Switch to German" }));
+    await user().clear(search);
+    await user().type(search, "angebot");
+    expect(await names()).toEqual(["Annual support"]);
   });
 });
 

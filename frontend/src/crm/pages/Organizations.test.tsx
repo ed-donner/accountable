@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { useLocation } from "react-router";
 import { describe, expect, it } from "vitest";
 
-import { mockApi, renderApp, user } from "../../test-utils";
+import { inGerman, mockApi, renderApp, user } from "../../test-utils";
 import type { OrganizationRow } from "../queries";
 import { Organizations } from "./Organizations";
 
@@ -79,6 +79,17 @@ describe("the organizations table", () => {
     expect(harbor.getByText("2")).toBeTruthy();
     expect(harbor.getByText("$48,500")).toBeTruthy();
     expect(harbor.getByText("Oct 30, 2026")).toBeTruthy();
+  });
+
+  it("writes the counts the way German does (G6)", async () => {
+    inGerman();
+    mockApi({
+      "GET /organizations": [organization(1, "Harbor & Pine", { contact_count: 1000, open_deal_count: 1200 })],
+    });
+    renderApp(<Organizations />);
+    const harbor = await rowOf("Harbor & Pine");
+    expect(harbor.getByText("1.000")).toBeTruthy();
+    expect(harbor.getByText("1.200")).toBeTruthy();
   });
 
   it("links to the website without its scheme, in a new tab", async () => {

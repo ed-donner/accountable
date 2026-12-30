@@ -1,4 +1,4 @@
-import type { Texts } from "../texts/en";
+import { en, type Texts } from "../texts/en";
 import type { Deal, Meta, MoveResult, Stage } from "./queries";
 
 export const STAGES: Stage[] = ["new", "qualified", "proposal", "negotiation", "won", "lost"];
@@ -66,6 +66,11 @@ export function moveMessage({ deal, changes }: MoveResult, texts: Texts): string
   const words = texts.crm.pipeline;
   const marked = words.moved[deal.stage];
   return changes.new_customer ? `${marked} ${words.nowCustomer(changes.new_customer)}` : marked;
+}
+
+/** Whether a move gets a message at all, which doesn't depend on the language (P8). */
+export function hasMoveMessage(result: MoveResult): boolean {
+  return moveMessage(result, en) !== null;
 }
 
 /**

@@ -243,9 +243,12 @@ export function DataTable<T extends RowData>({
     });
   }
 
-  const columnDefs = useMemo(
-    () =>
-      columns.map((column) => ({
+  // The table keeps each row's values until the data changes, not the columns. So the
+  // rows go in afresh with new columns, as after a language switch, for search and sort
+  // to use the new labels (T2).
+  const { columnDefs, data } = useMemo(
+    () => ({
+      columnDefs: columns.map((column) => ({
         id: column.id,
         header: column.header,
         accessorFn: (row: T) => blankToUndefined(column.value(row)),
@@ -257,15 +260,15 @@ export function DataTable<T extends RowData>({
           : (a: Row<typeof features, T>, b: Row<typeof features, T>, id: string) =>
               compare(a.getValue<string | number>(id), b.getValue<string | number>(id), locale),
       })),
-    [columns, locale],
+      data: [...(rows ?? [])],
+    }),
+    [columns, locale, rows],
   );
 
   const searchable = useMemo(
     () => new Set(columns.filter((column) => column.searchable).map((column) => column.id)),
     [columns],
   );
-
-  const data = useMemo(() => rows ?? [], [rows]);
 
   const table = useTable({
     features,

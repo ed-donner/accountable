@@ -2,7 +2,7 @@ import { toast } from "sonner";
 
 import { ConfirmDelete } from "../../components/ConfirmDelete";
 import { errorText } from "../../lib/api";
-import { useLanguage, type LanguageContextValue } from "../../lib/language";
+import { translated, useLanguage, type LanguageContextValue } from "../../lib/language";
 import {
   useDeleteActivity,
   useDeleteImpact,
@@ -18,17 +18,16 @@ type Word = "organization" | "contact" | "deal";
 
 function useRemove(kind: "organizations" | "contacts" | "deals", word: Word, { id, onClose, onDeleted }: Props) {
   const remove = useDeleteRecord(kind, id);
-  const { texts } = useLanguage();
   return {
     pending: remove.isPending,
     confirm: async () => {
       try {
         await remove.mutateAsync();
-        toast.success(texts.crm.delete.deleted[word]);
+        toast.success(translated((texts) => texts.crm.delete.deleted[word]));
         onClose();
         onDeleted?.();
       } catch (error) {
-        toast.error(errorText(error, texts.errors));
+        toast.error(translated((texts) => errorText(error, texts.errors)));
       }
     },
   };
@@ -109,10 +108,10 @@ export function DeleteActivity({ id, description, onClose }: { id: number; descr
       onConfirm={async () => {
         try {
           await remove.mutateAsync(id);
-          toast.success(words.deleted.activity);
+          toast.success(translated((texts) => texts.crm.delete.deleted.activity));
           onClose();
         } catch (error) {
-          toast.error(errorText(error, texts.errors));
+          toast.error(translated((texts) => errorText(error, texts.errors)));
         }
       }}
       onClose={onClose}

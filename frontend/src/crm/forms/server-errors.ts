@@ -2,6 +2,7 @@ import type { FieldValues, Path, UseFormGetValues, UseFormSetError } from "react
 import { toast } from "sonner";
 
 import { ApiError, errorText } from "../../lib/api";
+import { translated } from "../../lib/language";
 import type { Texts } from "../../texts/en";
 
 export type FieldErrorKey = keyof Texts["crm"]["forms"]["errors"];
@@ -36,19 +37,15 @@ export type OwnErrors = Partial<Record<string, FieldErrorKey>>;
  * English (G8), and anything else in a message. An error on a field this form doesn't
  * have would otherwise never be seen.
  */
-export function showSaveError<T extends FieldValues>(
-  error: unknown,
-  { setError, getValues }: Form<T>,
-  { texts, own }: { texts: Texts; own: OwnErrors },
-) {
+export function showSaveError<T extends FieldValues>(error: unknown, { setError, getValues }: Form<T>, own: OwnErrors) {
   if (error instanceof ApiError && error.kind === "fields") {
     const fields = getValues();
     for (const field of Object.keys(error.fields)) {
       const key = own[field];
       if (field in fields) setError(field as Path<T>, { type: "server", message: key ?? "checkField" });
-      else toast.error(key ? texts.crm.forms.errors[key] : texts.errors.fields);
+      else toast.error(translated((texts) => (key ? texts.crm.forms.errors[key] : texts.errors.fields)));
     }
     return;
   }
-  toast.error(errorText(error, texts.errors));
+  toast.error(translated((texts) => errorText(error, texts.errors)));
 }

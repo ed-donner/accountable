@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { Field } from "../../components/Field";
 import { FormDialog } from "../../components/FormDialog";
-import { useLanguage } from "../../lib/language";
+import { translated, useLanguage } from "../../lib/language";
 import {
   useAddActivity,
   useEditActivity,
@@ -91,10 +91,10 @@ function ActivityFields({ entry, save, pending, onClose }: FieldsProps) {
         follow_up_date: values.follow_up_date || null,
         follow_up_done: values.follow_up_date ? values.follow_up_done : false,
       });
-      toast.success(words.activity.saved);
+      toast.success(translated((texts) => texts.crm.forms.activity.saved));
       onClose();
     } catch (error) {
-      showSaveError(error, { setError, getValues }, { texts, own: OWN_ERRORS });
+      showSaveError(error, { setError, getValues }, OWN_ERRORS);
     }
   }
 

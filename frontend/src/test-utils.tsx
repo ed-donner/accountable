@@ -3,7 +3,7 @@ import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
-import { vi } from "vitest";
+import { vi, type MockInstance } from "vitest";
 
 import { LANGUAGE_KEY, LanguageProvider, useLanguage } from "./lib/language";
 import { queryDefaults } from "./lib/queryDefaults";
@@ -72,6 +72,16 @@ export function renderApp(ui: ReactNode) {
     </LanguageProvider>,
   );
   return { ...view, client };
+}
+
+/** What each message sent to a spied-on toast says, in the chosen language. */
+export function messages(toastSpy: MockInstance): string[] {
+  return toastSpy.mock.calls.map(([message]) => {
+    const view = render(<LanguageProvider>{message as ReactNode}</LanguageProvider>);
+    const text = view.container.textContent ?? "";
+    view.unmount();
+    return text;
+  });
 }
 
 /** Starts the test in German, as if it had been chosen in this browser before. test-setup.ts clears it. */

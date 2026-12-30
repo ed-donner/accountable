@@ -92,6 +92,7 @@ export function DealsWonChart({ months }: { months: Dashboard["months"] }) {
             domain={[0, ticks[ticks.length - 1]]}
             ticks={ticks}
             allowDecimals={false}
+            tickFormatter={(deals: number) => format.count(deals)}
             axisLine={false}
             tickLine={false}
             tick={AXIS_TEXT}

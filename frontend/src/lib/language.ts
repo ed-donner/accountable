@@ -114,3 +114,17 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 export function useLanguage(): LanguageContextValue {
   return useContext(LanguageContext);
 }
+
+type Pick = (texts: Texts) => string;
+
+function Translated({ pick }: { pick: Pick }) {
+  return pick(useLanguage().texts);
+}
+
+/**
+ * A message's text, written in the language chosen while it shows rather than the one
+ * when it was sent. A message can outlast a switch, and the screen that sent it (G4).
+ */
+export function translated(pick: Pick): ReactNode {
+  return createElement(Translated, { pick });
+}

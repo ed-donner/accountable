@@ -11,11 +11,11 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { api } from "../lib/api";
-import { useLanguage } from "../lib/language";
+import { translated } from "../lib/language";
 import { todayIso } from "../lib/dates";
 import { isSharedApp } from "../lib/session";
 import { useToday } from "../lib/useToday";
-import { applyMove, moveMessage, type Move } from "./deals";
+import { applyMove, hasMoveMessage, moveMessage, type Move } from "./deals";
 
 export type Stage = "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
 export type Status = "lead" | "qualified" | "customer";
@@ -313,7 +313,6 @@ const confirmedDeals = new WeakMap<QueryClient, Deal[]>();
 export function useMoveDeal() {
   const client = useQueryClient();
   const meta = useMeta();
-  const { texts } = useLanguage();
 
   const place = (deals: Deal[], move: Move) => applyMove(deals, move, meta.data?.stages ?? [], todayIso());
 
@@ -355,13 +354,12 @@ export function useMoveDeal() {
         confirmedDeals.set(client, landed);
         show(landed, move);
       }
-      const message = moveMessage(result, texts);
-      if (message) toast.success(message);
+      if (hasMoveMessage(result)) toast.success(translated((texts) => moveMessage(result, texts) ?? ""));
     },
     onError: (_error, move) => {
       const confirmed = confirmedDeals.get(client);
       if (confirmed) show(confirmed, move);
-      toast.error(texts.errors.moveFailed);
+      toast.error(translated((texts) => texts.errors.moveFailed));
     },
     onSettled: () => {
       if (client.isMutating({ mutationKey: MOVE_KEY }) !== 1) return;
@@ -411,9 +409,8 @@ function byDueDate(a: FollowUp, b: FollowUp) {
  */
 export function useTickFollowUp() {
   const client = useQueryClient();
-  const { texts } = useLanguage();
   // The shared app is reached over the internet, and the local copy runs on this computer (N5).
-  const failed = texts.errors.saveFailed[isSharedApp ? "shared" : "local"];
+  const failed = translated((texts) => texts.errors.saveFailed[isSharedApp ? "shared" : "local"]);
   return useMutation({
     mutationKey: TICK_KEY,
     scope: { id: "follow-up-ticks" },

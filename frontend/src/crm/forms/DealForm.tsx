@@ -8,7 +8,7 @@ import { Field } from "../../components/Field";
 import { FormDialog } from "../../components/FormDialog";
 import { RecordPicker, type PickerOption } from "../../components/RecordPicker";
 import { todayIso } from "../../lib/dates";
-import { useLanguage } from "../../lib/language";
+import { translated, useLanguage } from "../../lib/language";
 import { STAGES, isOpen } from "../deals";
 import {
   useContacts,
@@ -45,11 +45,8 @@ function dealSchema(record?: Deal) {
       organization_id: link(record !== undefined && record.organization_id === null, errorKey("organization")),
       main_contact_id: link(record !== undefined && record.main_contact_id === null, errorKey("mainContact")),
       stage: z.enum(["new", "qualified", "proposal", "negotiation", "won", "lost"]),
-      value: z
-        .string()
-        .transform((text) => text.replace(/[$,\s]/g, ""))
-        .pipe(z.string().regex(/^\d+$/, errorKey("value")))
-        .transform(Number),
+      // No separators in any language, so "12,50" can't be read as 1250 (F6).
+      value: z.string().trim().regex(/^\d+$/, errorKey("value")).transform(Number),
       probability: z
         .string()
         .trim()
@@ -146,11 +143,11 @@ function LoadedDealForm({ record, onClose, onSaved, meta, contacts, organization
   async function submit(values: Output) {
     try {
       const saved = await save.mutateAsync(values);
-      toast.success(words.deal.saved);
+      toast.success(translated((texts) => texts.crm.forms.deal.saved));
       onSaved?.(saved);
       onClose();
     } catch (error) {
-      showSaveError(error, { setError, getValues }, { texts, own: OWN_ERRORS });
+      showSaveError(error, { setError, getValues }, OWN_ERRORS);
     }
   }
 

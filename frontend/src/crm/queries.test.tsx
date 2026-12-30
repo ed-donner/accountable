@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { SignedIn } from "../components/SignIn";
 import { queryDefaults } from "../lib/queryDefaults";
 import { signOut } from "../lib/session";
-import { META, mockApi, startSignedIn, user, type Call } from "../test-utils";
+import { META, messages, mockApi, startSignedIn, user, type Call } from "../test-utils";
 import {
   useDashboard,
   useDeals,
@@ -80,7 +80,7 @@ describe("moves that overlap", () => {
     });
 
     await waitFor(() => expect(success).toHaveBeenCalledTimes(2));
-    expect(success.mock.calls.map(([message]) => message)).toEqual([
+    expect(messages(success)).toEqual([
       "Marked as Won. Close date set to today.",
       "Marked as Lost. Close date set to today.",
     ]);
@@ -99,7 +99,7 @@ describe("moves that overlap", () => {
     });
 
     await waitFor(() => expect(failure).toHaveBeenCalledOnce());
-    expect(failure).toHaveBeenCalledWith("Couldn't move that deal, so it's back where it was.");
+    expect(messages(failure)).toEqual(["Couldn't move that deal, so it's back where it was."]);
     await waitFor(() => expect(success).toHaveBeenCalledOnce());
     expect(calls.filter((call) => call.method === "POST")).toHaveLength(2);
   });
@@ -495,7 +495,7 @@ describe("what a failed tick says", () => {
     const { result } = renderHook(() => useTick(), { wrapper });
     act(() => result.current.mutate({ id: 1, done: true }));
     await waitFor(() => expect(failure).toHaveBeenCalledOnce());
-    return failure.mock.calls[0][0];
+    return messages(failure)[0];
   }
 
   it("says to check Accountable is running in the local copy", async () => {

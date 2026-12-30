@@ -417,4 +417,13 @@ Built on the `internationalization` branch, following `docs/changes/internationa
 - Three texts for screen readers came from libraries in English: dnd-kit's instructions and drag announcements on the board, Sonner's "Notifications" region and cmdk's "Suggestions" list in the pickers. They now come from the texts. The drag announcements name the deal and the column, where dnd-kit's said "draggable item 12".
 - Not fixed, because it was there before this change and is the same in both languages: in dark mode, the top money label on the revenue chart is half on the fill and half off it when the fill's edge runs through it, as with the sample data's 108,500 against the 100k line, so its upper half is hard to read.
 
+**Review fixes:** the branch review found four bugs, now fixed:
+
+- A deal's value accepted separators and dropped them, so the German `12,50` was saved as $1,250. It now takes digits only, in every language, as F6 and the Formats section say. `$48,000` is refused too, where English used to take it.
+- After a switch, table search still matched the old language's stage and status labels, because TanStack Table keeps each row's values until the data changes. `DataTable` now hands over the rows afresh when the columns change.
+- Messages kept the language they were sent in, including ones from a move finishing after the board had gone. They're now sent as `translated(pick)` from `lib/language.ts`, which reads the texts while the message shows. `messages()` in `test-utils.tsx` reads what a spied-on toast says, and `server-errors.test.ts` became `.tsx` for it.
+- The Organizations table's contact and open-deal counts, and the deals-won chart's axis, didn't use `format.count`, so German showed 1000 for 1.000.
+
+Not fixed, and left for the project owner to decide: the review also found that `RecordPicker`, `DataTable` and `MissingRecord` in `components/` now know about CRM record kinds through the texts' types, against the architecture rule for shared components.
+
 Left for the project owner: going through every screen in German in the local copy and in the shared app (success criterion 3), and judging the German wording.

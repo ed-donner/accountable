@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { useLocation } from "react-router";
 import { describe, expect, it } from "vitest";
 
-import { mockApi, renderApp, user } from "../../test-utils";
+import { LanguageSwitch, mockApi, renderApp, user } from "../../test-utils";
 import type { ContactRow } from "../queries";
 import { Contacts } from "./Contacts";
 
@@ -104,6 +104,24 @@ describe("the contacts table", () => {
     await showContacts();
     await user().type(await screen.findByRole("searchbox"), "harbor");
     expect(names()).toEqual(["Ben Ito", "Sam Carter"]);
+  });
+
+  it("finds contacts by the new language's status labels after switching (T2)", async () => {
+    mockApi({ "GET /contacts": CONTACTS, ...FORM_READS });
+    renderApp(
+      <>
+        <LanguageSwitch />
+        <Contacts />
+      </>,
+    );
+    const search = await screen.findByRole("searchbox");
+    await user().type(search, "customer");
+    expect(names()).toEqual(["Sam Carter"]);
+
+    await user().click(screen.getByRole("button", { name: "Switch to German" }));
+    await user().clear(search);
+    await user().type(search, "kunde");
+    expect(names()).toEqual(["Sam Carter"]);
   });
 });
 

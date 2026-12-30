@@ -7,7 +7,7 @@ import { z } from "zod";
 import { Field } from "../../components/Field";
 import { FormDialog } from "../../components/FormDialog";
 import { RecordPicker } from "../../components/RecordPicker";
-import { useLanguage } from "../../lib/language";
+import { translated, useLanguage } from "../../lib/language";
 import { isEmail } from "../../lib/validate";
 import { useOrganizations, useSaveContact, type Contact, type ContactDetail, type Status } from "../queries";
 import { link } from "./links";
@@ -92,11 +92,11 @@ export function ContactForm({ record, defaultName, defaultOrganizationId, onClos
         job_title: values.job_title || null,
         status: values.status,
       });
-      toast.success(words.contact.saved);
+      toast.success(translated((texts) => texts.crm.forms.contact.saved));
       onSaved?.(saved);
       onClose();
     } catch (error) {
-      showSaveError(error, { setError, getValues }, { texts, own: OWN_ERRORS });
+      showSaveError(error, { setError, getValues }, OWN_ERRORS);
     }
   }
 

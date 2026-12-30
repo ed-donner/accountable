@@ -36,13 +36,21 @@ export function Organizations() {
             </a>
           ),
       },
-      { id: "contacts", header: words.contacts, value: (row) => row.contact_count, numeric: true, width: "w-[100px]" },
+      {
+        id: "contacts",
+        header: words.contacts,
+        value: (row) => row.contact_count,
+        numeric: true,
+        width: "w-[100px]",
+        cell: (row) => format.count(row.contact_count),
+      },
       {
         id: "open_deals",
         header: words.openDeals,
         value: (row) => row.open_deal_count,
         numeric: true,
         width: "w-[110px]",
+        cell: (row) => format.count(row.open_deal_count),
       },
       {
         id: "open_value",

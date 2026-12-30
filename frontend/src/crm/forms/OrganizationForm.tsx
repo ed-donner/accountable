@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { Field } from "../../components/Field";
 import { FormDialog } from "../../components/FormDialog";
-import { useLanguage } from "../../lib/language";
+import { translated, useLanguage } from "../../lib/language";
 import { isWebsite } from "../../lib/validate";
 import { useSaveOrganization, type Organization, type OrganizationDetail } from "../queries";
 import { errorKey, fieldError, showSaveError, type OwnErrors } from "./server-errors";
@@ -60,11 +60,11 @@ export function OrganizationForm({ record, defaultName, onClose, onSaved }: Prop
         industry: values.industry || null,
         notes: values.notes || null,
       });
-      toast.success(words.organization.saved);
+      toast.success(translated((texts) => texts.crm.forms.organization.saved));
       onSaved?.(saved);
       onClose();
     } catch (error) {
-      showSaveError(error, { setError, getValues }, { texts, own: OWN_ERRORS });
+      showSaveError(error, { setError, getValues }, OWN_ERRORS);
     }
   }
 

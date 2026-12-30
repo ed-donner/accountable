@@ -6,7 +6,15 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { LANGUAGES, LANGUAGE_KEY, LanguageProvider, savedLanguage, useLanguage, type LanguageCode } from "./language";
+import {
+  LANGUAGES,
+  LANGUAGE_KEY,
+  LanguageProvider,
+  savedLanguage,
+  translated,
+  useLanguage,
+  type LanguageCode,
+} from "./language";
 
 function storageRefuses(method: "getItem" | "setItem") {
   vi.spyOn(Storage.prototype, method).mockImplementation(() => {
@@ -89,6 +97,14 @@ describe("the language provider", () => {
     render(createElement(LanguageProvider, null, createElement(Sample)));
     choose("de");
     expect(screen.getByText(/^Abmelden/)).toBeTruthy();
+  });
+
+  it("rewrites a message already on screen, made before the switch (G4)", () => {
+    const message = translated((texts) => texts.errors.moveFailed);
+    render(createElement(LanguageProvider, null, createElement(Sample), createElement("output", null, message)));
+    expect(screen.getByRole("status").textContent).toBe("Couldn't move that deal, so it's back where it was.");
+    choose("de");
+    expect(screen.getByRole("status").textContent).toBe(LANGUAGES[1].texts.errors.moveFailed);
   });
 
   it("leaves English in place without a provider", () => {

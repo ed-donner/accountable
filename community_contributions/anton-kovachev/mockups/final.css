@@ -1,0 +1,105 @@
+/* Chosen design: Ledger shell and dashboard, Today board, improved Stages funnel. */
+.top { display: flex; align-items: center; gap: 32px; padding: 20px 32px; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.top nav a { padding: 7px 14px; border-radius: 999px; font-weight: 600; }
+.top nav a[aria-current] { background: var(--ink); color: #fff; }
+.top .who { margin-left: auto; white-space: nowrap; }
+main { padding: 0 32px 40px; max-width: 1440px; margin: 0 auto; }
+.panel { background: var(--panel); border-radius: 12px; padding: 20px 24px; min-width: 0; }
+.panel h2 { margin-bottom: 14px; }
+
+.dashboard { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.figures, .activity { grid-column: 1 / -1; }
+.figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.figures .num { display: block; font-size: 34px; font-weight: 500; letter-spacing: -0.02em; }
+.funnel { grid-column: span 7; display: flex; flex-direction: column; }
+.followups { grid-column: span 5; }
+.revenue, .count { grid-column: span 6; }
+
+.steps { flex: 1; display: grid; grid-template-rows: auto repeat(5, minmax(60px, 1fr)); row-gap: 3px; }
+.step {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 44px 96px 92px;
+  grid-template-areas: "name shape count value rate";
+  column-gap: 12px;
+  align-items: center;
+}
+.step > :nth-child(1) { grid-area: name; font-weight: 700; }
+.step > :nth-child(2) { grid-area: shape; align-self: stretch; }
+.step > :nth-child(3) { grid-area: count; text-align: right; font-size: 20px; font-weight: 700; }
+.step > :nth-child(4) { grid-area: value; text-align: right; }
+.step > :nth-child(5) { grid-area: rate; text-align: right; color: var(--muted); }
+.step.head { padding-bottom: 6px; }
+.step.head > * { font: 600 13px var(--sans); color: var(--muted); }
+.shape i {
+  display: block;
+  height: 100%;
+  background: var(--stage);
+  clip-path: polygon(calc(50% - var(--top)) 0, calc(50% + var(--top)) 0, calc(50% + var(--bottom)) 100%, calc(50% - var(--bottom)) 100%);
+}
+.lost { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 14px; border-radius: 8px; background: var(--page); }
+.lost::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: var(--lost); }
+
+.group { font-weight: 700; margin: 10px 0 2px; }
+.group.overdue { color: var(--raspberry-text); }
+.followups li { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; }
+.followups li span:nth-child(2) span { display: block; }
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 600; color: var(--muted); padding: 0 12px 8px; }
+td { padding: 8px 12px; vertical-align: middle; }
+tbody tr:nth-child(odd) { background: var(--page); }
+
+.board-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.board-head h1 { font-size: 24px; font-weight: 500; line-height: 1.5; }
+.board-head .num { font-weight: 700; }
+.board { display: grid; grid-template-columns: repeat(6, minmax(176px, 1fr)); gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+.column { background: var(--panel); border-radius: 18px; padding: 10px; scroll-snap-align: start; }
+.column > header { padding: 4px 4px 12px; min-height: 112px; }
+.column h2 { font-size: 18px; }
+.meter { height: 8px; border-radius: 999px; background: var(--mist); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 999px; background: var(--stage); }
+.column header .meter { height: 6px; margin: 6px 0 8px; }
+.column header .meter i { width: 100%; }
+.column header p { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+.card { background: var(--page); border-radius: 12px; padding: 12px; margin-bottom: 6px; }
+.card h3 { line-height: 1.3; }
+.card .value { font-size: 19px; font-weight: 700; margin-top: 10px; }
+.card .meter { margin: 2px 0 8px; }
+.card .meta { font-size: 12px; }
+.card footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.card summary { background: var(--panel); }
+.add { width: 100%; padding: 8px; }
+
+@media (max-width: 1100px) {
+  .funnel, .followups { grid-column: 1 / -1; }
+}
+
+@media (max-width: 767px) {
+  .top { flex-wrap: wrap; gap: 10px; padding: 16px; }
+  .top nav { order: 1; width: 100%; }
+  main { padding: 0 16px 24px; }
+  .panel { padding: 16px; }
+  .dashboard { grid-template-columns: minmax(0, 1fr); }
+  .dashboard > * { grid-column: 1 / -1; }
+  .figures { order: -2; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .figures .num { font-size: 24px; }
+  .followups { order: -1; }
+  .revenue, .count { grid-column: 1 / -1; }
+  .step {
+    grid-template-columns: 86px minmax(0, 1fr) 68px 40px;
+    grid-template-areas: "name shape count rate" "name shape value rate";
+    column-gap: 8px;
+    grid-template-rows: 1fr 1fr;
+  }
+  .step > :nth-child(3) { align-self: end; font-size: 16px; }
+  .step > :nth-child(4) { align-self: start; font-size: 12px; }
+  .step.head { grid-template-rows: auto; grid-template-areas: "name shape count rate"; }
+  .step.head > :nth-child(3) { align-self: end; font-size: 13px; }
+  .step.head > :nth-child(4) { display: none; }
+  .activity thead { display: none; }
+  .activity tr { display: block; padding: 6px 0; }
+  .activity td { display: block; padding: 0 12px; }
+  .board { display: flex; }
+  .column { flex: 0 0 82vw; }
+}

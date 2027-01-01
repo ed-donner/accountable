@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accountable: Ledger dashboard</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="ledger.css">
+</head>
+<body>
+  <header class="top">
+    <span class="wordmark">Accountable</span>
+    <nav aria-label="Main"></nav>
+    <span class="who"></span>
+  </header>
+  <main class="dashboard">
+    <section class="panel figures" aria-label="Headline figures"></section>
+    <section class="panel funnel"><h2>Sales funnel</h2><div id="funnel"></div></section>
+    <section class="panel followups"><h2>Follow-ups</h2><div id="followups"></div></section>
+    <section class="panel revenue">
+      <h2>Won revenue by month</h2>
+      <div class="chart" id="revenue" data-label="Line chart of won revenue for January to December 2026"></div>
+    </section>
+    <section class="panel count">
+      <h2>Deals won by month</h2>
+      <div class="chart" id="count" data-label="Bar chart of deals won for January to December 2026"></div>
+    </section>
+    <section class="panel activity"><h2>Recent activity</h2><div id="activity"></div></section>
+  </main>
+  <script src="data.js"></script>
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    $("nav").innerHTML = navLinks("ledger", "Dashboard");
+    $(".who").textContent = `${SALESPERSON}, ${day(TODAY)}`;
+
+    $(".figures").innerHTML = [
+      ["Open pipeline", money(HEADLINE.openValue)],
+      ["Expected revenue", money(HEADLINE.openExpected)],
+      ["Won this month", money(HEADLINE.wonRevenue)],
+      ["Deals won this month", HEADLINE.wonCount],
+    ].map(([label, figure]) => `<div>${label}<span class="num">${figure}</span></div>`).join("");
+
+    $("#funnel").innerHTML = `<table>
+      <thead><tr><th>Reached</th><th class="track"></th><th class="right">Deals</th><th class="right">Forecast value</th></tr></thead>
+      <tbody>${FUNNEL.map((s) => `<tr class="stage-${s.id}"><td>${s.name}</td>
+        <td class="track"><div class="fill" style="width:${(s.count / FUNNEL[0].count) * 100}%"></div></td>
+        <td class="right num">${s.count}</td><td class="right num">${money(s.value)}</td></tr>`).join("")}
+      </tbody></table>
+      <p>Lost deals: <span class="num">${money(LOST_VALUE)}</span></p>`;
+
+    $("#followups").innerHTML = ["Overdue", "Today", "Upcoming"].map((group) => `
+      <p class="group ${group.toLowerCase()}">${group}</p>
+      <ul>${FOLLOW_UPS.filter((f) => f.group === group).map((f) => `<li>
+        <span class="num">${day(f.date)}</span>
+        <span><strong>${f.task}</strong><span class="muted">${f.record}</span></span>
+        <button type="button">Mark done</button></li>`).join("")}</ul>`).join("");
+
+    revenueChart($("#revenue"));
+    countChart($("#count"));
+
+    $("#activity").innerHTML = `<table>
+      <thead><tr><th>Date</th><th>Type</th><th>Record</th><th>Description</th></tr></thead>
+      <tbody>${ACTIVITIES.map((a) => `<tr><td class="num">${day(a.date)}</td><td>${a.type}</td>
+        <td><strong>${a.record}</strong></td><td>${a.text}</td></tr>`).join("")}</tbody></table>`;
+  </script>
+</body>
+</html>

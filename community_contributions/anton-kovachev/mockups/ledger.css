@@ -1,0 +1,75 @@
+.top { display: flex; align-items: center; gap: 32px; padding: 20px 32px; }
+.top nav { display: flex; gap: 4px; overflow-x: auto; }
+.top nav a { padding: 7px 14px; border-radius: 999px; font-weight: 600; }
+.top nav a[aria-current] { background: var(--ink); color: #fff; }
+.top .who { margin-left: auto; white-space: nowrap; }
+main { padding: 0 32px 40px; max-width: 1440px; margin: 0 auto; }
+.panel { background: var(--panel); border-radius: 12px; padding: 20px 24px; min-width: 0; }
+.panel h2 { margin-bottom: 14px; }
+
+.figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.figures .num { display: block; font-size: 34px; font-weight: 500; letter-spacing: -0.02em; }
+
+.dashboard { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.figures, .activity { grid-column: 1 / -1; }
+.funnel { grid-column: span 7; }
+.followups { grid-column: span 5; }
+.revenue, .count { grid-column: span 6; }
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 600; color: var(--muted); padding: 0 8px 8px 0; }
+td { padding: 9px 8px 9px 0; vertical-align: middle; }
+td.right, th.right { text-align: right; padding-right: 0; }
+.funnel .track { width: 55%; }
+.funnel td { padding-block: 19px; }
+.funnel .fill { height: 32px; border-radius: 4px; background: var(--stage); }
+.funnel p { margin-top: 12px; }
+
+.group { font-weight: 700; margin: 10px 0 2px; }
+.group.overdue { color: var(--raspberry-text); }
+.followups li { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; }
+.followups li span:nth-child(2) span { display: block; }
+
+.activity tbody tr:nth-child(odd) { background: var(--page); }
+.activity td { padding: 8px 12px; }
+.activity th { padding-left: 12px; }
+
+.board-head { display: flex; flex-wrap: wrap; align-items: end; gap: 32px; margin-bottom: 16px; }
+.board-head h1 { margin-right: auto; }
+.board-head .num { display: block; font-size: 24px; font-weight: 500; }
+.board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.column > header { background: var(--panel); border-radius: 12px; padding: 12px; margin-bottom: 8px; min-height: 104px; }
+.column h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.column h2::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: var(--stage); }
+.column h2 .num { margin-left: auto; font-size: 13px; color: var(--muted); }
+.totals { display: grid; grid-template-columns: auto 1fr; margin-top: 8px; font-size: 12px; }
+.totals dd { text-align: right; }
+.card { background: var(--panel); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+.card h3 { line-height: 1.3; }
+.card .value { font-size: 18px; font-weight: 500; margin-top: 8px; }
+.card .line { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; }
+.card footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.add { width: 100%; background: transparent; padding: 8px; }
+
+@media (max-width: 1100px) {
+  .board { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .column { flex: 0 0 240px; scroll-snap-align: start; }
+}
+
+@media (max-width: 767px) {
+  .top { flex-wrap: wrap; gap: 10px; padding: 16px; }
+  .top nav { order: 1; width: 100%; flex-wrap: wrap; }
+  main { padding: 0 16px 24px; }
+  .dashboard { grid-template-columns: minmax(0, 1fr); }
+  .dashboard > * { grid-column: 1 / -1; }
+  .figures { order: -2; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .figures .num { font-size: 24px; }
+  .followups { order: -1; }
+  .funnel .track { width: 30%; }
+  .funnel td { padding-block: 8px; }
+  .funnel .fill { height: 16px; }
+  .activity thead { display: none; }
+  .activity tr { display: block; padding: 6px 0; }
+  .activity td { display: block; padding: 0 12px; }
+  .column { flex-basis: 85vw; }
+}

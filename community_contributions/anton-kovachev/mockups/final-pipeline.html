@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accountable: pipeline</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="final.css">
+</head>
+<body>
+  <header class="top">
+    <span class="wordmark">Accountable</span>
+    <nav aria-label="Main"></nav>
+    <span class="who"></span>
+  </header>
+  <main>
+    <div class="board-head"></div>
+    <div class="board"></div>
+  </main>
+  <script src="data.js"></script>
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    $("nav").innerHTML = navLinks("final", "Pipeline");
+    $(".who").textContent = `${SALESPERSON}, ${day(TODAY)}`;
+
+    $(".board-head").innerHTML = `<h1><span class="num">${HEADLINE.openCount}</span> open deals with a
+      forecast value of <span class="num">${money(HEADLINE.openValue)}</span> and expected revenue of
+      <span class="num">${money(HEADLINE.openExpected)}</span>.</h1>
+      <button type="button" class="primary">Add deal</button>`;
+
+    const largest = Math.max(...COLUMNS.flatMap((c) => c.cards.map((d) => d.value)));
+    const card = (d) => `<article class="card stage-${d.stage}">
+      <h3>${d.name}</h3>
+      <p class="muted">${d.org}</p>
+      <p class="value num">${money(d.value)}</p>
+      <div class="meter" aria-hidden="true"><i style="width:${(d.value / largest) * 100}%"></i></div>
+      <p class="meta"><span class="num">${d.probability}%</span> likely</p>
+      <p class="meta">${isOpen(d) ? "Closes" : "Closed"} <span class="num">${day(d.close)}</span></p>
+      ${d.actual != null ? `<p class="meta">Actual <span class="num">${money(d.actual)}</span></p>` : ""}
+      <footer><span>${isLate(d) ? '<span class="late">Late</span>' : ""}</span>${moveMenu(d)}</footer>
+    </article>`;
+
+    $(".board").innerHTML = COLUMNS.map((c) => `<section class="column stage-${c.id}">
+      <header>
+        <h2>${c.name}</h2>
+        <div class="meter" aria-hidden="true"><i></i></div>
+        <p><span>Forecast</span><span class="num">${money(c.value)}</span></p>
+        <p><span>Expected</span><span class="num">${money(c.expected)}</span></p>
+        ${c.actual != null ? `<p><span>Actual</span><span class="num">${money(c.actual)}</span></p>` : ""}
+      </header>
+      ${c.cards.map(card).join("")}
+      <button type="button" class="add">Add deal</button>
+    </section>`).join("");
+  </script>
+</body>
+</html>

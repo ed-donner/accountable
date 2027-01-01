@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accountable: Ledger pipeline</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="ledger.css">
+</head>
+<body>
+  <header class="top">
+    <span class="wordmark">Accountable</span>
+    <nav aria-label="Main"></nav>
+    <span class="who"></span>
+  </header>
+  <main>
+    <div class="board-head"></div>
+    <div class="board"></div>
+  </main>
+  <script src="data.js"></script>
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    $("nav").innerHTML = navLinks("ledger", "Pipeline");
+    $(".who").textContent = `${SALESPERSON}, ${day(TODAY)}`;
+
+    $(".board-head").innerHTML = `<h1>Pipeline</h1>
+      <div>Open deals<span class="num">${HEADLINE.openCount}</span></div>
+      <div>Forecast value<span class="num">${money(HEADLINE.openValue)}</span></div>
+      <div>Expected revenue<span class="num">${money(HEADLINE.openExpected)}</span></div>
+      <button type="button" class="primary">Add deal</button>`;
+
+    const card = (d) => `<article class="card">
+      <h3>${d.name}</h3>
+      <p class="muted">${d.org}</p>
+      <p class="value num">${money(d.value)}</p>
+      <p class="line"><span>Probability</span><span class="num">${d.probability}%</span></p>
+      <p class="line"><span>${isOpen(d) ? "Closes" : "Closed"}</span><span class="num">${day(d.close)}</span></p>
+      ${d.actual != null ? `<p class="line"><span>Actual</span><span class="num">${money(d.actual)}</span></p>` : ""}
+      <footer><span>${isLate(d) ? '<span class="late">Late</span>' : ""}</span>${moveMenu(d)}</footer>
+    </article>`;
+
+    $(".board").innerHTML = COLUMNS.map((c) => `<section class="column stage-${c.id}">
+      <header>
+        <h2>${c.name}<span class="num">${c.cards.length}</span></h2>
+        <dl class="totals">
+          <dt>Forecast</dt><dd class="num">${money(c.value)}</dd>
+          <dt>Expected</dt><dd class="num">${money(c.expected)}</dd>
+          ${c.actual != null ? `<dt>Actual</dt><dd class="num">${money(c.actual)}</dd>` : ""}
+        </dl>
+      </header>
+      ${c.cards.map(card).join("")}
+      <button type="button" class="add">Add deal</button>
+    </section>`).join("");
+  </script>
+</body>
+</html>

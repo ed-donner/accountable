@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accountable: dashboard</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="final.css">
+</head>
+<body>
+  <header class="top">
+    <span class="wordmark">Accountable</span>
+    <nav aria-label="Main"></nav>
+    <span class="who"></span>
+  </header>
+  <main class="dashboard">
+    <section class="panel figures" aria-label="Headline figures"></section>
+    <section class="panel funnel">
+      <h2>Sales funnel</h2>
+      <div class="steps" role="table" aria-label="Deals that reached each stage"></div>
+      <p class="lost"></p>
+    </section>
+    <section class="panel followups"><h2>Follow-ups</h2><div id="followups"></div></section>
+    <section class="panel revenue">
+      <h2>Won revenue by month</h2>
+      <div class="chart" id="revenue" data-label="Line chart of won revenue for January to December 2026"></div>
+    </section>
+    <section class="panel count">
+      <h2>Deals won by month</h2>
+      <div class="chart" id="count" data-label="Bar chart of deals won for January to December 2026"></div>
+    </section>
+    <section class="panel activity"><h2>Recent activity</h2><div id="activity"></div></section>
+  </main>
+  <script src="data.js"></script>
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    $("nav").innerHTML = navLinks("final", "Dashboard");
+    $(".who").textContent = `${SALESPERSON}, ${day(TODAY)}`;
+
+    $(".figures").innerHTML = [
+      ["Open pipeline", money(HEADLINE.openValue)],
+      ["Expected revenue", money(HEADLINE.openExpected)],
+      ["Won this month", money(HEADLINE.wonRevenue)],
+      ["Deals won this month", HEADLINE.wonCount],
+    ].map(([label, figure]) => `<div>${label}<span class="num">${figure}</span></div>`).join("");
+
+    // Half of each band's width, as a percentage; small steps stay visible.
+    const half = (step) => Math.max((step.count / FUNNEL[0].count) * 50, 2);
+    const row = (cells, className) => `<div class="step ${className}" role="row">${cells}</div>`;
+    $(".steps").innerHTML = row(
+      ["Stage", "", "Deals", "Forecast value", "From previous"]
+        .map((label) => `<span role="columnheader">${label}</span>`).join(""),
+      "head",
+    ) + FUNNEL.map((step, i) => row(`
+      <span role="cell">${step.name}</span>
+      <span class="shape" role="cell"><i style="--top:${half(step)}%;--bottom:${half(FUNNEL[i + 1] ?? step)}%"></i></span>
+      <span class="num" role="cell">${step.count}</span>
+      <span class="num" role="cell">${money(step.value)}</span>
+      <span class="num" role="cell">${i && FUNNEL[i - 1].count ? `${Math.round((step.count / FUNNEL[i - 1].count) * 100)}%` : ""}</span>`,
+      `stage-${step.id}`,
+    )).join("");
+
+    const lostDeals = DEALS.filter((d) => d.stage === "lost");
+    $(".lost").innerHTML = `<span>Lost: <span class="num">${lostDeals.length}</span> deals,
+      <span class="num">${money(LOST_VALUE)}</span></span>`;
+
+    $("#followups").innerHTML = ["Overdue", "Today", "Upcoming"].map((group) => `
+      <p class="group ${group.toLowerCase()}">${group}</p>
+      <ul>${FOLLOW_UPS.filter((f) => f.group === group).map((f) => `<li>
+        <span class="num">${day(f.date)}</span>
+        <span><strong>${f.task}</strong><span class="muted">${f.record}</span></span>
+        <button type="button">Mark done</button></li>`).join("")}</ul>`).join("");
+
+    revenueChart($("#revenue"));
+    countChart($("#count"));
+
+    $("#activity").innerHTML = `<table>
+      <thead><tr><th>Date</th><th>Type</th><th>Record</th><th>Description</th></tr></thead>
+      <tbody>${ACTIVITIES.map((a) => `<tr><td class="num">${day(a.date)}</td><td>${a.type}</td>
+        <td><strong>${a.record}</strong></td><td>${a.text}</td></tr>`).join("")}</tbody></table>`;
+  </script>
+</body>
+</html>

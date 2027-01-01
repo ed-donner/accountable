@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accountable: Today dashboard</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="today.css">
+</head>
+<body>
+  <aside class="side">
+    <span class="wordmark">Accountable</span>
+    <nav aria-label="Main"></nav>
+    <span class="muted"></span>
+  </aside>
+  <main class="dashboard">
+    <section class="brief" aria-label="Headline figures"></section>
+    <section class="panel followups"><h2>Follow-ups</h2><div id="followups"></div></section>
+    <section class="panel funnel"><h2>Sales funnel</h2><div id="funnel"></div></section>
+    <section class="panel revenue">
+      <h2>Won revenue by month</h2>
+      <div class="chart" id="revenue" data-height="230" data-label="Line chart of won revenue for January to December 2026"></div>
+    </section>
+    <section class="panel count">
+      <h2>Deals won by month</h2>
+      <div class="chart" id="count" data-height="230" data-label="Bar chart of deals won for January to December 2026"></div>
+    </section>
+    <section class="panel activity"><h2>Recent activity</h2><ul id="activity"></ul></section>
+  </main>
+  <script src="data.js"></script>
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    $("nav").innerHTML = navLinks("today", "Dashboard");
+    $(".side .muted").textContent = `${SALESPERSON}, ${day(TODAY)}`;
+
+    $(".brief").innerHTML = `<p>Your open pipeline is <span class="num">${money(HEADLINE.openValue)}</span>,
+      with expected revenue of <span class="num">${money(HEADLINE.openExpected)}</span>.</p>
+      <p>This month you won <span class="num won">${money(HEADLINE.wonRevenue)}</span>
+      from <span class="num won">${HEADLINE.wonCount}</span> deals.</p>`;
+
+    $("#followups").innerHTML = ["Overdue", "Today", "Upcoming"].map((group) => `
+      <div class="group ${group.toLowerCase()}"><h3>${group}</h3>
+      <ul>${FOLLOW_UPS.filter((f) => f.group === group).map((f) => `<li class="task">
+        <input type="checkbox" aria-label="Mark done: ${f.task}">
+        <div><strong>${f.task}</strong>${f.record}, ${f.org}</div>
+        <span class="num">${day(f.date)}</span></li>`).join("")}</ul></div>`).join("");
+
+    $("#funnel").innerHTML = `<ul>${FUNNEL.map((s) => `<li class="stage-${s.id}">
+      <div><span class="num">${s.count}</span><strong>${s.name}</strong><span class="num">${money(s.value)}</span></div>
+      <div class="meter" aria-hidden="true"><i style="width:${(s.count / FUNNEL[0].count) * 100}%"></i></div></li>`).join("")}
+      </ul><p class="muted">Lost deals: <span class="num">${money(LOST_VALUE)}</span></p>`;
+
+    revenueChart($("#revenue"));
+    countChart($("#count"));
+
+    $("#activity").innerHTML = ACTIVITIES.map((a) => `<li>
+      <span class="num">${day(a.date)}</span><span aria-hidden="true"></span>
+      <div><strong>${a.record}</strong> <span class="muted">${a.type}</span><p>${a.text}</p></div></li>`).join("");
+  </script>
+</body>
+</html>
